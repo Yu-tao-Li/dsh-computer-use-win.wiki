@@ -1,6 +1,6 @@
 [简体中文](使用指南) | **English**
 
-How DSH carries out a computer-use task, what appears on screen while it works, and how to phrase tasks so they succeed.
+How DSH carries out a computer-use task, what appears on screen while it works, and how to use per-chat engine switching, `/wincu` commands, human handoffs, cross-lane handoff, and turn actions.
 
 ## How a task runs
 
@@ -9,21 +9,23 @@ Each step follows a Look → Locate → Act → Confirm loop:
 | Stage | What DSH does |
 |---|---|
 | Look | Lists windows and tabs, reads the control tree (Windows UI Automation) or a page outline, or uses OCR and screenshots |
-| Locate | Finds the button, input box or page element to use |
+| Locate | Finds the button, input box, or page element to use |
 | Act | Works on controls or the page directly in the background first, and briefly borrows the mouse and keyboard only when needed |
-| Confirm | Waits for the expected change, then checks the result |
+| Confirm | Attaches a delta observation or waits for the expected change, then checks the result |
 
-Clicks and typing usually only report "sent" (`verification: "sent"`): the input was delivered, which does not mean the goal was reached. Only when `wait_for` sees the expected window, control or text does a result report "observed" (`verification: "observed"`). So say **what counts as done** when you give a task, and DSH will check it.
+In `v0.7.0`, both web and desktop lanes return a unified four-state outcome (`confirmed` / `unconfirmed` / `pending` / `rejected`). Interactive tools support `observeAfter` for inline delta observations, paired with **13** inline `expectEffect` checks or **6** `wait_for` conditions (`window`, `element`, `text`, `url`, `network_idle`, `network_status`) to verify that the window or page actually changed. Saying **what counts as done** in your prompt remains the best way to keep verification tight.
 
 ## Tips for giving tasks
 
 1. **State the goal and how to tell it is done.** "…then confirm that 'Settings saved' appears" is more reliable than "…then click Save".
-2. **Name the window, app or site.** For example "in the open Calculator" or "open github.com in the connected Edge".
+2. **Name the window, app, or site.** For example "in the open Calculator" or "open github.com in the connected Edge".
 3. **Leave web tasks to the browser lane.** With the [browser extension](Browser-Use#browser-extension-recommended) installed, web tasks run in your own browser with your existing sign-ins; actions inside the page do not move the mouse or take the foreground.
-4. **Type passwords and verification codes yourself.** When a sign-in is needed, DSH asks you to sign in in the browser yourself.
-5. **Spell out steps that send, buy or delete.** The plugin tells DSH to ask you before such actions, but the model is what follows that rule: the plugin cannot tell from the arguments whether an ordinary page button sends a message or makes a payment. See [Safety and Privacy](Safety-and-Privacy).
-6. **Save repeated procedures.** After a run works, ask DSH to save it as a [saved workflow](Workflows-and-Learning) and replay it by name later. When a task went smoothly, say "learn this".
-7. **Pick the right work mode.** The default, Low disruption, works in the background so you can keep using the PC; for full isolation, use a [virtual machine](Work-Modes-and-VMs).
+4. **Combine browser and desktop steps in one task.** For example, download a CSV from a web page, check it in local Excel, and upload the saved file back—the plugin bridges files via `$artifact:` and data snippets via `$snippet:`.
+5. **Hint `grid: "coords"` for pure-bitmap windows (VM / RDP / VNC).** When automating a VM console, remote desktop window, or canvas app with no accessibility tree, ask the agent to capture a screenshot with a pixel coordinate grid (`grid: "coords"`, `#165`) before clicking or dragging.
+6. **Let human handoff handle sign-ins, OTPs, CAPTCHAs, and payments.** Sensitive prompts automatically pause with a Privacy Curtain instead of hitting a 90-second tool timeout.
+7. **Spell out steps that send, buy, or delete.** Rules require confirmation before high-impact actions, and Browser Connector `0.2.0` adds Class B confirmations, though the business meaning of an ordinary page button still depends on your instructions. See [Safety and Privacy](Safety-and-Privacy).
+8. **Save repeated procedures in one click.** After a run succeeds, click **Save as Workflow** in the turn summary (or type `/wincu save-workflow`) to create a [saved workflow](Workflows-and-Learning) and replay it by name later; when a task went smoothly, say "learn this".
+9. **Pick the right work mode.** The default, Low disruption, works in the background so you can keep using the PC; for full isolation, use a [virtual machine](Work-Modes-and-VMs).
 
 ### Example prompts
 
@@ -39,9 +41,17 @@ Web:
 
 > In the connected Edge, open the GitHub notifications page and list the titles of unread notifications. Do not click any button.
 
+Desktop + Browser handoff:
+
+> Download the latest monthly report CSV from the current web page, open it in local Excel to check the summary row, save it, and upload the updated file back on the upload page.
+
+Pure-bitmap window (VM / RDP):
+
+> Take a screenshot of the open RDP window with the pixel coordinate grid (`grid: "coords"`), then find and click the Connect button in the bottom-right corner.
+
 Saved workflows:
 
-> Save the steps you just did (fill in the city, click Save and check for "Settings saved") as a workflow named "Save settings".
+> Save the steps you just did (fill in the city, click Save, and check for "Settings saved") as a workflow named "Save settings".
 
 > Run the workflow "Save settings", this time with the city Harbin.
 
@@ -49,12 +59,12 @@ Saved workflows:
 
 | Element | What it is | Where to set it |
 |---|---|---|
-| Task list | Shows this turn's tasks and the current step at the bottom of the chat. **Plan** (default) has DSH list the main tasks before its first action; **Auto** groups consecutive actions of the same kind, with no extra model output. | Takeover cues and stopping → Task list |
-| Progress overlay | A semi-transparent window in a screen corner that shows DSH's reasoning and replies step by step, and stays 20 seconds after the turn ends. Locked by default, so clicks pass through. | Takeover cues and stopping → Progress overlay |
-| Takeover cues | Appear the first time a turn uses the real mouse or keyboard: a glow on the screen edges, a banner and the DSH pointer. Web-only work, reading the screen and background actions do not show them. | Takeover cues and stopping |
-| Shrink DSH | Only in Foreground mode: the DSH main window shrinks to the top-right corner and is restored when the turn ends. | Takeover cues and stopping → Shrink DSH |
-| Blue-framed browser | The DSH browser has a blue window frame; the tab DSH is working in shows a blue arrow icon; a small glowing arrow on the page marks where DSH clicks. | Web and browser |
-| "DSH" tab group | When DSH works through the browser extension, tabs it opens for a task go into a blue "DSH" tab group. | Web and browser → Your browser |
+| Task list | Shows this turn's tasks and current step at the bottom of the chat, plus an inline handoff card when manual input is needed. **Plan** (default) lists main tasks first; **Auto** groups consecutive actions of the same kind without extra model output. | Takeover cues and stopping → Task list |
+| Progress overlay | A semi-transparent corner overlay displaying `DSH · Step N · <brief> · Thinking` (or the active client name such as `Antigravity` in standalone mode), staying 20 seconds after completion. Scales on high-DPI screens, yields to Chinese IME candidate windows, and lets clicks pass through when locked. | Takeover cues and stopping → Progress overlay |
+| Compact takeover capsule & softer edge glow | Appears the first time a turn uses the real mouse or keyboard, alongside the DSH pointer. Press `Pause` or hover over the pause zone for 300 ms for a non-activating soft pause. Web-only work, reading the screen, and background actions do not show them. | Takeover cues and stopping |
+| Shrink DSH | Only in Foreground mode: the DSH main window shrinks to the top-right corner and restores when the turn ends. | Takeover cues and stopping → Shrink DSH |
+| Blue-framed browser | The DSH browser has a blue window frame; the active tab shows a blue arrow icon; a small glowing arrow on the page marks where DSH clicks. | Web and browser |
+| "DSH" tab group & side panel | Through the browser extension, newly opened tabs go into a blue "DSH" tab group. Extension `0.2.0` adds a 4-tab side panel (Live Tasks / Recording / Library / Access & Diagnostics) and task-scoped borrowing of existing tabs. | Web and browser → Your browser |
 
 ![The live task list at the bottom of the chat](https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/desktop-task-list-en.png)
 
@@ -66,40 +76,108 @@ Saved workflows:
 - **Content**: **Source** (default) shows the existing output step by step with no extra tokens; **AI summary** uses the chat's model to sum up progress in a sentence or two, which costs extra tokens.
 - **It shows only the chat currently using computer use.** When the model gives no reasoning text, it shows only the status.
 
+## Human handoff and Privacy Curtain
+
+When a task hits a **password field, one-time code (OTP), CAPTCHA, QR sign-in, or payment step**—or when you pause manually—it transitions to **human handoff**:
+
+- **Detached from 90-second tool timeouts:** Waiting for your input does not expire after a 90-second MCP tool timeout, so you can sign in or verify without losing the turn.
+- **Privacy Curtain:** While handoff is active, screenshots and page reads are paused so passwords, verification codes, and payment details are not captured.
+- **Unified controls:** Manage handoffs from the inline chat card, the global bottom dock (hidden automatically whenever the active chat already shows an inline card), the extension side panel, the `Ctrl+Shift+K` Quick Command Palette, overlay soft pause (`Pause` key or 300 ms hover), or `/wincu pause` / `/wincu resume`.
+- **Read-only verification before resuming:** Click **I'm done, continue** (or send the continue prompt if the turn already ended) or run `/wincu resume`. The plugin enforces a read-only check (`resuming_verify`) to confirm the current page or window state before allowing new writes, never blindly replaying the prior write.
+
+## Desktop and Browser handoff (files and snippets)
+
+When a single workflow spans both web pages and desktop apps, two cross-lane bridges keep transfers structured and safe:
+
+- **File bridge (`$artifact:<id>`):** Browser downloads and desktop outputs are registered and passed across lanes as `$artifact:<id>`. The bridge computes a streaming full-file SHA-256 hash (up to **256 MiB**) and blocks **45** executable, script, and macro file extensions (also enforced on native `#32770` OS file dialogs). You can also convert web pages to PDF via `print_to_pdf` for downstream steps.
+- **Bidirectional snippets (`$snippet:`):** Structured text or extracted data (up to **256 KiB** per snippet) passes directly between Desktop and Browser while inheriting CaMeL taint provenance, keeping large payloads out of the chat prompt while preserving cross-origin safety checks.
+
 ## After the turn
 
 When the turn ends, the task list folds into a **step summary**: expand it to check each step, click **View screenshot** to open local screenshots, and read the final answer. Screenshots come back as local PNG files rather than base64 in the chat context.
 
+The turn summary row also includes three action buttons:
+
+| Button | What it does |
+|---|---|
+| **Copy summary** | Copies a redacted diagnostic summary ready to paste into an issue report |
+| **Save as Workflow** | Compiles the completed browser, desktop, or hybrid turn into a zero-plaintext v2 workflow draft (automatically linking downloaded `$artifact:` files) that you can review, name, and replay |
+| **Export Replay Report** | Writes a self-contained, strict-CSP offline HTML report with step outcomes, Privacy Curtain placeholders, and cross-lane file handoff entries for offline review or troubleshooting |
+
 ![Step summary, screenshots and the final answer](https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/desktop-search-steps-hd-en.png)
 
-## Stopping
+## Stopping and soft pause
 
-| How | When it works |
-|---|---|
-| **Esc** or the extra stop key | After the turn has used the real mouse or keyboard (while the takeover cues show). It still works with the banner turned off. |
-| DSH's **Stop** button | Any time, including web work, reading the screen and background actions. |
-| Corner failsafe | Rest the mouse in the top-left corner of the screen for 500 ms and further foreground physical input is refused; move away to resume. |
-| **Stop** in the extension menu, or **Cancel** on the browser's debugging bar | When DSH works in your own browser through the extension. |
+| How | When it works | What happens |
+|---|---|---|
+| **Pause** key or 300 ms hover on the takeover capsule's pause zone | While takeover cues or the overlay are shown | **Soft pause:** pauses automation without stealing focus and opens human handoff; click **I'm done, continue** or run `/wincu resume` to continue |
+| **Esc** or the extra stop key | After the turn has used the real mouse or keyboard (still active with the banner hidden) | **Stops the turn at once:** no automatic retry; queued messages stay, and the next task or "continue" resumes automatically |
+| DSH's **Stop** button | Any time, including web work, reading the screen, and background actions | Cancels the current turn |
+| Corner failsafe | Rest the mouse in the top-left corner of the screen for 500 ms | Refuses further foreground physical input until you move the pointer away |
+| **Stop** in the extension menu, or **Cancel** on the browser's debugging bar | When working in your own browser through the extension | In extension `0.2.0`, clicking **Cancel** on Chrome/Edge's debugging bar sets a persistent safety lock blocking reconnects until you click **Unlock and reconnect** in the extension popup |
+| **Stop this instance** / `Pause` in standalone mode | Non-DSH local `stdio` clients (e.g., Antigravity, Cursor) | Stops only that client instance (physical `Esc` stays global); resume via `wcu-settings resume --harness <id> --pid <PID>` or restart the instance |
 
-A turn stopped with Esc is not retried automatically, and queued messages are kept. It resumes by itself when you start the next task or send "continue"; there is nothing to reset in Settings. Record an extra stop key with **Add key** next to **Esc to stop** on the **Takeover cues and stopping** card, for example F8 or Ctrl+Alt+K.
+Record an extra stop key with **Add key** next to **Esc to stop** on the **Takeover cues and stopping** card, for example `F8` or `Ctrl+Alt+K`.
 
-## Per-chat control
+## Per-chat control and engine selection
 
-After you set **Main switches → Chat switch** to **Default on** or **Default off**, a switch appears beside the input box. It turns both on or off together, or you can open its menu to switch desktop and browser control separately. You can also type in the chat:
+### Default-on composer switch and mutual exclusion (DSH `0.3.0-rc.3+`)
 
-```text
-/wincu desktop off
-/wincu browser on
-```
+**Main switches → Chat switch** now defaults to **Default on**, paired with **Default control engine** (`desktopEngine`, default `wincu`).
 
-- With **Default off**, chats created afterwards that have no choice of their own start without computer use; click the switch to turn it on. Chats that existed before are not affected.
-- With **Hidden** (the default), every chat follows the global settings and `/wincu` is not registered.
+Because DSH `0.3.0-rc.3` enables its built-in Computer Use by default, each chat chooses **one engine only**—either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive):
+
+- **Top-level master toggle (`Computer Use`) states:** `On`, `No lane selected`, `Off`, `Inactive`.
+- **Selecting CUWin Plugin:** Automatically hides official `cua_run_code`/`cua` tools and the ~16.5 KB official prompt without editing official config, and exposes separate **Desktop Computer Use** and **Browser Use** sub-switches. Turning off both sub-switches shows **No lane selected** and **keeps the menu open** so you can turn either lane back on directly.
+- **Switching to DSH Official:** Pauses and hides all CUWin tools, prompts, learned recall, and CUWin-only quick actions while remembering your previous CUWin lane combination across reloads and restarts (without ever re-enabling globally disabled lanes). If official Computer Use is disabled in DSH, the switch displays **Inactive** explicitly instead of falling back to CUWin.
+- **`WCU_ENGINE_BUSY` scope:** Only blocks overlapping cross-engine tool calls within the same chat session while a tool call from the previous engine is still running; it does not lock the whole turn or prevent clicking the engine switch.
+- **Chat preset note:** DSH `0.3.0-rc.3`'s built-in **Chat** preset allows web search only—switch to a standard or agent mode for Computer Use.
+
+Other **Chat switch** options:
+
+- **Default off:** chats created afterwards that have no choice of their own start without computer use until you click the switch; earlier chats are unaffected.
+- **Hidden:** every chat follows the global settings and per-chat toggle arguments (`on`/`off`/`toggle`/`desktop`/`browser`/`engine`) are disabled, while earlier chat choices are kept and restored if you show the switch again.
 - A capability turned off globally cannot be turned on in a chat.
 
-## Only one chat can use the desktop at a time
+### Permanent `/wincu` local commands
 
-While another chat is using the desktop, new calls return `COMPUTER_USE_BUSY`. Wait for that turn to end, or stop it first, then try again.
+Starting in `v0.7.0`, `/wincu` stays permanently registered regardless of whether **Chat switch** is visible. Six local operations commands execute directly in the plugin and consume **zero model tokens**:
+
+| Command | Alias | What it does |
+|---|---|---|
+| `/wincu status` | — | Show this chat's control state, selected engine, and idle hibernation state |
+| `/wincu doctor` | — | Run the 4-layer Connection Doctor check immediately |
+| `/wincu pause` | — | Pause active automation and start human handoff |
+| `/wincu resume` | — | Tell DSH you finished the manual step (verifies read-only first) |
+| `/wincu workflows` | `/wincu wf` | List saved local workflows |
+| `/wincu save-workflow` | `/wincu save-wf` | Save the current turn as a workflow draft |
+
+When **Chat switch** is shown, per-chat toggle commands also work:
+
+```text
+/wincu on
+/wincu off
+/wincu toggle
+/wincu desktop off
+/wincu browser on
+/wincu engine official
+```
+
+### Quick Command Palette (`Ctrl+Shift+K`)
+
+Press **`Ctrl+Shift+K`** (IME-safe) anywhere in DSH Settings or the plugin UI to open the Quick Command Palette and filter commands or workflows:
+
+- Run Connection Doctor
+- Pause / resume automation
+- Export the latest offline HTML turn report
+- Toggle **Compact / Full** settings view
+- Jump to the Workflows workbench or quick-launch a saved workflow
+
+## Multi-chat concurrency: browser tabs vs. desktop lock
+
+- **Browser tab concurrency across chats:** Separate chats working on **different** browser tabs interleave automatically via per-RPC turn ownership switching. If another chat has an in-flight browser RPC, incoming calls queue for up to **15 seconds**; only two chats targeting the **same tab** return `COMPUTER_USE_BUSY` immediately.
+- **Desktop exclusivity and early wake-up:** Only one chat can drive the desktop mouse and foreground windows at a time; another chat trying to use the desktop receives `COMPUTER_USE_BUSY`. A waiting chat calling passive `wait` wakes up early as soon as the lock releases, and hardware `Esc` wakes and cancels queued calls immediately.
 
 ## Related pages
 
-[Settings Guide](Settings-Guide) · [Work Modes and VMs](Work-Modes-and-VMs) · [Browser Use](Browser-Use) · [Safety and Privacy](Safety-and-Privacy)
+[Settings Guide](Settings-Guide) · [Work Modes and VMs](Work-Modes-and-VMs) · [Browser Use](Browser-Use) · [Workflows and Learning](Workflows-and-Learning) · [Safety and Privacy](Safety-and-Privacy) · [Error Codes](Error-Codes)

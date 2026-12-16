@@ -36,6 +36,7 @@
 
 **链接**
 
+- [官方网站 (computeruse.win)](https://computeruse.win)
 - [GitHub 仓库](https://github.com/Yu-tao-Li/dsh-computer-use-win)
 - [版本发布](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases)
 - [讨论区](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions)

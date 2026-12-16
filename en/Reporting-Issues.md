@@ -1,54 +1,78 @@
 [简体中文](反馈问题指南) | **English**
 
-A good report helps the maintainer reproduce and fix a problem faster. This page explains how to export the diagnostics file, what to put in a report, and where to send it.
+Clear diagnostics and reproduction steps help the maintainer pinpoint and fix problems faster. This page covers the diagnostic tools available in `v0.7.0`, the issue template, privacy checks before posting, and where to submit feedback.
 
 ## Check first
 
-- You have [fully quit and reopened DSH](Troubleshooting#do-these-three-things-first), and the problem is still there.
-- You are on the latest version. Click **Check for updates** in **Settings → Computer Use**, or see [Releases and Compatibility](Releases-and-Compatibility).
-- You searched the [FAQ](FAQ), [Troubleshooting](Troubleshooting) and [existing issues](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues?q=is%3Aissue) for the same problem. If an issue already exists, add your environment and diagnostics there.
+- You ran [Connection Doctor and fully quit/reopened DSH](Troubleshooting#start-with-connection-doctor) (or ran `wcu-settings doctor` and restarted your standalone client), and the problem persists.
+- You are on the latest version (`v0.7.0`). Click **Check for updates** in **Settings → Computer Use**, or run `npm install -g dsh-computer-use-win@latest`; see [Releases and Compatibility](Releases-and-Compatibility).
+- You searched the [FAQ](FAQ), [Troubleshooting](Troubleshooting), and [existing issues](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues?q=is%3Aissue). If a matching issue exists, add your environment and redacted diagnostics as a comment there.
 
-## Export the diagnostics file
+## Diagnostic tools in `v0.7.0`
 
-1. Do it right after the problem happens if you can; don't restart DSH first.
-2. Open **Settings → Computer Use** and click **Report a problem** to the right of the title.
-3. The plugin saves a TXT to your Downloads folder, selects it in File Explorer, and asks your default browser to open GitHub's new-issue page. If the Downloads folder can't be written, Windows asks you where to save the diagnostics file.
+Capture diagnostics right after the problem occurs if possible—before restarting DSH or your client.
 
-### What's in the diagnostics file
+### 1. Copy summary (fast redacted snippet)
+
+Click **Copy summary** in the **Connection doctor** bar at the top of **Settings → Computer Use**, or on a completed **turn summary** row, to copy a compact redacted block ready to paste into a GitHub Issue or comment.
+
+- Automatically redacts Windows account SIDs (`S-1-5-21-*` and `S-1-12-1-*`) to **`<sid>`** (`#180`) and excludes typed plaintext.
+- Best for quick connection reports, error codes, and follow-up comments.
+
+### 2. Export full diagnostics TXT (`Report a problem`)
+
+For complex bugs, crashes, or bridge issues, export the full diagnostics TXT:
+
+1. Open **Settings → Computer Use** and click **Report a problem** to the right of the title.
+2. The plugin saves a TXT file to your Downloads folder, selects it in File Explorer, and asks your default browser to open GitHub's new-issue page. If Downloads cannot be written, Windows prompts you to choose another location.
 
 | Content | Notes |
 |---|---|
-| Environment | Windows, DSH and plugin versions and so on |
-| Related settings | The Computer Use setting values |
-| Self-check | The plugin's self-check results |
-| The last 30 tool calls | Typed text keeps only its length |
-| Up to 200 lines of plugin log | Entries that cannot be reliably redacted are left out |
-| Summaries of DSH's last 3 crash reports | Only the source, stage, version, the first lines of the error, and lines that mention this plugin |
+| Environment | Windows, DSH, and plugin versions, engine state, etc. |
+| Related settings | Computer Use setting values |
+| Self-check | Plugin self-check and Connection Doctor results |
+| The last 30 tool calls | Typed text keeps only its length, never plaintext |
+| Up to 200 lines of plugin log | Entries that cannot be reliably redacted are omitted |
+| Summaries of DSH's last 3 crash reports | Only the source, stage, version, opening error lines, and lines mentioning this plugin |
 
-Console output from DSH's renderer process is never included. Screenshots are not attached automatically; add them yourself if needed.
+Console output from DSH's renderer process is never included. Screenshots are not attached automatically; redact and attach them manually if helpful.
 
-> **Note**: The diagnostics file is redacted as far as possible, but **open and check it yourself before uploading** to make sure it has no window titles, URLs, file paths or account details you don't want to make public. Issues are public.
+### 3. Export Replay Report (offline HTML)
+
+For multi-step web/desktop drift or cross-lane issues, click **Export Replay Report** on a completed **turn summary** row (or open the `Ctrl+Shift+K` command palette to export the latest report). This produces a **single-file, offline self-contained HTML turn replay report** containing the step timeline and metadata for offline review or issue attachment.
+
+### 4. Standalone AI client diagnostics (`wcu-settings doctor`)
+
+When running CUWin outside DSH (Antigravity, Cursor, Codex, Claude Code, etc.), run in PowerShell:
+
+```powershell
+wcu-settings doctor
+```
+
+If you also use the multi-harness setup CLI, you can run `wcu-install doctor` and include the redacted output together with your client ID (`WCU_HARNESS_ID`) and Node.js version.
+
+> **Privacy check before posting**: Diagnostics TXT files, copied summaries, and offline HTML Replay Reports are redacted where possible, but **always inspect them yourself before uploading**. **Never** paste unredacted passwords, cookies, private tokens, sensitive URLs, private paths, or screenshots containing private data into public Issues or Discussions.
 
 ## Write a good report
 
 ### Title
 
-Describe the symptom in one sentence, for example "Characters are dropped when typing Chinese into Notepad in Low disruption mode", rather than "It doesn't work".
+State the concrete symptom in one sentence, for example "Extension `0.2.0` stays locked (`canceledLock`) after clicking Cancel on Edge debugging bar", rather than "It doesn't work".
 
 ### Body template
 
-Copy the template below, fill it in and submit:
+Copy, fill in, and submit:
 
 ```markdown
 ## Environment
 - Windows version: (e.g. Windows 11 Pro 24H2)
-- DSH version: (e.g. DSH Desktop 0.2.2)
-- Plugin version: (e.g. 0.6.11)
-- Work mode: Low disruption / Foreground / Virtual machine (connection)
-- Browser (required for web problems): browser name and version, extension version or DSH browser
+- Client / Host version: (e.g. DSH Desktop 0.3.0-rc.3 / Antigravity / Cursor)
+- CUWin version: (e.g. 0.7.0)
+- Engine & work mode: CUWin Plugin / DSH Official; Low disruption / Foreground / Virtual machine (connection)
+- Browser (required for web issues): browser name & version, Browser Connector version (0.1.2 / 0.2.0) or DSH browser
 
 ## What happened
-(What happened, with the exact error message or code)
+(Describe what occurred, including the exact error message or upper-case error code)
 
 ## Steps to reproduce
 1.
@@ -58,17 +82,17 @@ Copy the template below, fill it in and submit:
 ## Expected result
 (What should have happened)
 
-## Attachments
-- Diagnostics TXT (checked)
-- Screenshots or a recording (optional)
+## Diagnostics & attachments
+- Copy summary / `wcu-settings doctor` output (reviewed)
+- Diagnostics TXT or offline Export Replay Report HTML (reviewed, optional)
+- Redacted screenshots or recording (optional)
 ```
 
 ### Tips
 
-- **Include the error code**: the upper-case code at the start of an error (such as `BROWSER_PROFILE_IN_USE`) is the most useful part; you can look it up in [Error Codes](Error-Codes) first.
-- **Name the app or site**: the same action can behave very differently in different apps.
-- **Write steps if you can reproduce it**: ideally, steps anyone can follow to see the same problem.
-- **One problem per issue**.
+- **Include the error code**: the upper-case code at the start of an error (such as `WCU_ENGINE_BUSY`, `EXTENSION_UPGRADE_REQUIRED`, or `storage_untrusted`) is the fastest clue; check [Error Codes](Error-Codes) first.
+- **Name the app or site**: desktop UI frameworks and web editors behave very differently.
+- **Provide reproducible steps**, and keep **one problem per issue**.
 
 ## Where to send it
 
@@ -78,9 +102,7 @@ Copy the template below, fill it in and submit:
 | Feature ideas | [Ideas discussions](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/ideas) |
 | Questions | [Q&A discussions](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/q-a) |
 | Sharing how you use it | [Show and tell discussions](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/show-and-tell) |
-| The experimental remote Windows (WinRM) connection | [#101](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/101) |
-
-**Don't** post passwords, tokens, private page content or screenshots with private information in public issues or discussions.
+| Experimental remote Windows (WinRM) | [#101](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/101) |
 
 ## Related pages
 

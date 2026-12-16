@@ -1,16 +1,16 @@
 [简体中文](工作方式与虚拟机) | **English**
 
-DSH can work in the background on your desktop, take over the foreground, or work inside a virtual machine. Switch under **Settings → Computer Use → Work mode**; it takes effect immediately without a restart.
+CUWin (`v0.7.0`, 2026-12-16) can work in the background on your desktop, take over the foreground, or work inside a virtual machine. Switch under **Settings → Computer Use → Work mode** (or via `wcu-settings web --harness <id>` for standalone AI clients); changes take effect immediately without a restart.
 
 ## Three work modes
 
 | | Low disruption (default) | Foreground | Virtual machine |
 |---|---|---|---|
 | Best when | You keep using the PC | You step away from the PC | You want isolation and to leave this PC alone |
-| Windows | Apps DSH opens go to an invisible hidden desktop | DSH keeps its working window in front | Inside the VM's or remote Windows' desktop |
+| Windows | Apps opened with `launch_app` go to an invisible hidden desktop | The working window stays in front | Inside the VM's or remote Windows' desktop |
 | Mouse and keyboard | UI Automation in the background first; real input is borrowed briefly and given back | Used directly, without waiting for you or restoring after each step | The VM's own |
 | Speed and stability | Slower than Foreground; sometimes waits for you | Fastest and steadiest; menus are not interrupted | Depends on the VM |
-| Cues | From the first time a turn uses the real mouse or keyboard | A banner at the top says DSH is working in the foreground and asks you not to touch the mouse and keyboard | Stop with DSH's stop button on the host |
+| Cues | Compact takeover capsule and softer edge glow from the first real mouse or keyboard step | Foreground takeover capsule at the top; press Esc to stop at any time | Stop with DSH's stop button on the host |
 
 In Low disruption and Foreground, web tasks go through the browser lane first and run in background tabs, see [Browser Use](Browser-Use). In Virtual machine mode, the browser also runs inside the VM.
 
@@ -18,27 +18,29 @@ In Low disruption and Foreground, web tasks go through the browser lane first an
 
 ### Hidden desktop
 
-Apps DSH opens with `launch_app` go to an invisible hidden desktop in your current Windows session. They keep your account, file permissions, installed software and DSH's environment, but they do not pop up in front of you. `list_windows` marks those windows `desktop:"background"`.
+Apps opened with `launch_app` run on an invisible hidden desktop in your current Windows session. They keep your account, file permissions, installed software and environment, without popping up in front of you. `list_windows` marks those windows `desktop:"background"`.
 
-Apps on the hidden desktop only take UI Automation and window messages. Coordinate clicks, drags, system key chords, clipboard paste and full-screen captures cannot reach them; such calls return `WCU_BACKGROUND_DESKTOP_LIMIT`.
+`v0.7.0` improves hidden-desktop support for modern Windows 11 apps:
 
+- **MSIX and multi-process window capture**: hidden-desktop `launch_app` captures Win11 MSIX and multi-process child windows (such as Win11 `notepad.exe`), immediately populates the known-window cache, and displays the active client's brand banner on the hidden desktop. It also fixes `150% DPI` hidden-desktop click double-scaling and PowerShell 5.1 single/empty window list unwrapping edge cases.
+- **Hidden-desktop limits**: apps on the hidden desktop only take UI Automation and window messages. Coordinate clicks, drags, system key chords, clipboard paste and full-screen captures cannot reach them; such calls return `WCU_BACKGROUND_DESKTOP_LIMIT`.
 - If an app such as Word or Excel needs real input to edit or save, keep the unsaved work in the background window, open a separate copy on your desktop with `desktop:"current"`, then check the file that was actually saved.
-- Shortcuts, Store apps and installed apps opened by name can only open on your desktop.
-- A single-instance app already running on your desktop opens its new window on your desktop.
-- Ordinary settings changes and plugin reconnects keep the apps on the hidden desktop. **Choosing Virtual machine or quitting DSH closes them, and unsaved work is lost.**
+- Shortcuts, Store apps and installed apps opened by name can only open on your desktop; a single-instance app already running on your desktop opens its new window there.
+- Ordinary settings changes and plugin reconnects keep the apps on the hidden desktop. **Choosing Virtual machine or quitting DSH closes them—the plugin checks for unsaved markers and active dialogs before shutdown, but unsaved work is still lost when the hidden desktop closes.**
 
 ### Borrowing the mouse and keyboard
 
-Steps the background cannot do (shortcuts, drags, drawing, apps that only accept real input) borrow your mouse and keyboard right away, without waiting for you to stop: the window DSH works on comes to the front briefly, and afterwards the window and the pointer go back where they were.
+Steps the background cannot do (shortcuts, drags, drawing, apps that only accept real input) borrow your mouse and keyboard right away, without waiting for you to stop: the working window comes to the front briefly, and afterwards the window and the pointer go back where they were.
 
-- Keys you press and clicks you make during that moment are held and replayed to your window afterwards; nothing is lost and nothing lands in DSH's window.
-- Esc still stops DSH.
-- If a menu or dialog DSH opened stays in front and you keep typing, the window is given back to you first and your typing goes to your own window.
+- Keys you press and clicks you make during that moment are held and replayed to your window afterwards; nothing is lost and nothing lands in the automated window.
+- The **compact takeover capsule and softer screen edge glow** appear only from the first step that uses the real mouse or keyboard (silent background browser `batch` runs no longer trigger the desktop border).
+- `Esc` still stops the turn; press `Pause` or hover the native overlay pause zone for **300 ms** for a soft pause; hold the physical mouse in the top-left corner for 500 ms for the corner failsafe emergency stop (`WCU_FAILSAFE`, enabled by default).
+- If a menu or dialog opened during automation stays in front and you keep typing, the window is given back to you first and your typing goes to your own window.
 - Low disruption never keeps a window pinned in front.
 
 It waits only when interrupting would break what you are doing:
 
-| You are… | What DSH does |
+| You are… | What the plugin does |
 |---|---|
 | Holding a key or mouse button (for example, dragging) | Waits for you to let go; after 10 seconds it sends nothing for this step and returns `WCU_USER_INPUT_HELD` |
 | Typing with an input method whose text is not committed yet (pinyin) | Waits up to 5 seconds |
@@ -48,15 +50,27 @@ These two errors affect only the step that needs real input; element actions sti
 
 ### Background element actions
 
-Element actions that can run in the background do not move the mouse or take the foreground: `BM_CLICK` for Win32 buttons, `EM_REPLACESEL` for input boxes, `WM_VSCROLL` for controls with scroll bars, and UI Automation for other controls. A few apps bring themselves to the front or move the mouse during a UI Automation call; the plugin gives them back right away. Pasted text stays out of Windows clipboard history (Win+V), and the previous clipboard is restored after pasting.
+Element actions that can run in the background do not move the mouse or take the foreground: `BM_CLICK` for Win32 buttons, `EM_REPLACESEL` for input boxes, `WM_VSCROLL` for controls with scroll bars, and UI Automation for other controls. A few apps bring themselves to the front or move the mouse during a UI Automation call; the plugin gives them back right away. `v0.7.0` expands native desktop capabilities:
+
+- **Win11 multi-tab Notepad, File Explorer, and Office apps**: File Explorer exposes active-tab `tabs[]` and XAML breadcrumb `folderPath`, supports `ScrollPattern` virtualized list searches while keeping `ListItem` IDs stable, and keeps focus during `F2` / `Ctrl+Shift+N` inline rename; Win11 multi-tab Notepad adds `ContentDialog` detection and largest-visible `Document` fallback; UWP child `CoreWindow` handles canonicalize to `ApplicationFrameWindow` and pin child PIDs across `batch` steps (`BATCH_TARGET_CHANGED`). Native `#32770` file dialog fast relay (`<15 ms`), bounded (`<= 350 ms`) read-only Office/WPS COM structural outlines, WeChat 4.0 / WPS Qt accessibility wake (`WM_GETOBJECT`), and password-gated `LegacyIAccessible` (MSAA) fallback are also included.
+- **Win+V-excluded multi-format clipboard**: upgraded to 6-attempt backoff locking and multi-format snapshot/restore (1 MB per format, 16 MB bitmaps, 24 MB total; skips unsafe GDI/OLE handles), writes `Win+V` clipboard history and cloud-clipboard exclusion flags during both paste and restore, supports `CF_HDROP` / `CF_HTML` delayed rendering, and restores your previous clipboard afterward.
+- **Raw BGRA WinRT OCR**: skips PNG encode/decode round-trips with an LRU cache and dark/low-contrast preprocessing for faster text reads on sparse UIA surfaces.
 
 ## Foreground
 
-For when you step away from the PC. DSH keeps its working window in front and uses the mouse and keyboard directly, without waiting for you or restoring after each step, so it is the fastest and steadiest mode.
+For when you step away from the PC. The working window stays in front and uses the mouse and keyboard directly, without waiting for you or restoring after each step, so it is the fastest and steadiest mode.
 
-- A banner at the top of the screen says DSH is working in the foreground and asks you not to touch the mouse and keyboard; press Esc to stop at any time.
+- A softer screen edge glow and compact takeover capsule appear at the top; press `Esc` to stop at any time, use `Pause` or a 300 ms overlay hover for soft pause, or hold the physical mouse in the top-left corner for 500 ms to trip `WCU_FAILSAFE`.
 - With **Shrink DSH** on (the default), the DSH main window shrinks to the top-right corner the first time a turn uses the mouse or keyboard, and is restored afterwards, see [Settings Guide](Settings-Guide#takeover-cues-and-stopping).
 - During the turn, the Windows pointer turns into the DSH triangle; your pointer scheme comes back when the turn ends, is stopped or the plugin exits.
+- **Keep PC awake (`preventSleepDuringTasks`, off by default)**: for long unattended runs, turn on **Keep PC awake** under [Settings Guide](Settings-Guide#takeover-cues-and-stopping). It enables `ES_SYSTEM_REQUIRED` while tasks run (allowing the display to sleep) and restores power policy immediately when the task ends or stops.
+
+## Pure-bitmap windows and coordinate grid
+
+For pure-bitmap surfaces whose UIA tree is empty or visual-only (VMware, Hyper-V, VirtualBox viewer windows, RDP, VNC, canvases, games, and PDF views), use UIA only to target the window (`nativeWindowHandle`), then switch to visual targeting:
+
+- **Pixel coordinate ruler grid (`grid: "coords"`, #165)**: `screenshot` supports an opt-in pixel-coordinate ruler grid on both desktop and Chrome/Edge/Firefox BiDi captures, with customizable `gridStep`, `gridMajorStep`, and `gridLabels`, multi-monitor negative coordinates, overlap-safe adaptive labels, and lossless `clip` + `zoom` (1–4×).
+- The coordinate grid automatically skips password areas and is drawn only on the image returned to the model, without polluting local OCR (Raw BGRA WinRT OCR) or visual-control inputs.
 
 ## Virtual machine
 
@@ -96,7 +110,7 @@ One-time setup:
 
 **Configure connection** signs in to the VM, checks for a desktop signed in with that account and for Node.js 22+, and tells you which step to fix. If the credentials work but the desktop sign-in or Node.js is missing, the credentials are already saved; fix that step and click **Configure connection** again.
 
-When the VM is off or saved, DSH starts it when needed; in other states it returns `WCU_HYPERV_VM_UNAVAILABLE`. With no signed-in desktop in the VM, it returns `WCU_HYPERV_DESKTOP_REQUIRED`.
+When the VM is off or saved, DSH starts it when needed; in other states it returns `WCU_HYPERV_VM_UNAVAILABLE`. With no signed-in desktop in the VM, it returns `WCU_HYPERV_DESKTOP_REQUIRED`. When the guest is signed in but at the lock screen or secure desktop, `v0.7.0` specifically reports **`WCU_HYPERV_DESKTOP_LOCKED`** instead of a generic timeout (unlock the guest desktop to continue). Hyper-V relay chunks are also raised to 1 MB for faster screenshot transfer.
 
 ### Windows Sandbox (WSB)
 
@@ -106,13 +120,13 @@ For a temporary clean desktop without building your own VM. No account, password
 2. **Install Node.js 22+ on this PC**: the sandbox maps this PC's Node.js and the plugin's runtime files read-only, so nothing is installed inside it.
 3. **Check readiness**: click **Check readiness**; no name or address is needed.
 
-DSH starts the sandbox the first time a desktop tool is called in it. **Closing the sandbox discards every change inside it**, so save files you need to the host first. If another sandbox is already running, DSH asks you to try again later (`WCU_WSB_ALREADY_RUNNING`).
+DSH starts the sandbox the first time a desktop tool is called in it, reporting staged startup progress and using 1 MB relay chunks in `v0.7.0`. **Closing the sandbox discards every change inside it**, so save files you need to the host first. If another sandbox is already running, DSH asks you to try again later (`WCU_WSB_ALREADY_RUNNING`).
 
 ### VirtualBox (local)
 
 Works on Windows Home, without a guest IP, port forwarding or WinRM.
 
-1. Start the guest, install Oracle **Guest Additions** and Node.js 22 or newer, and sign in to the Windows desktop to control.
+1. Start the guest, install Oracle **Guest Additions** (detected automatically in `v0.7.0`) and Node.js 22 or newer, and sign in to the Windows desktop to control.
 2. Back on the settings page, refresh the list under **Work mode → Virtual machine → VirtualBox (local)** and pick the VM (selecting it saves it).
 3. Click **Configure connection** and enter the account and password you signed in to the guest with.
 
@@ -149,10 +163,30 @@ If the credentials are right but you still get "access denied", check `(Get-PSSe
 ### While working in a VM
 
 - To stop, use DSH's stop button on the host.
-- When connecting, signing in or starting fails, the turn pauses; error codes are explained in [Error Codes](Error-Codes#virtual-machines).
+- When connecting, signing in, unlocking (`WCU_HYPERV_DESKTOP_LOCKED`) or starting fails, the turn pauses; error codes are explained in [Error Codes](Error-Codes#virtual-machines).
 - To return to this PC, choose **Low disruption** or **Foreground** under **Work mode**.
 - In Virtual machine mode, **Local icon detection** needs its Python environment inside the guest.
 
+## WSL2 environment
+
+When running inside WSL2, Connection doctor automatically shows a **WSL2 Diagnostics** card reporting the live networking mode (`NAT` vs. `Mirrored`), WSLg graphics status (`DISPLAY` / `WAYLAND_DISPLAY`), and the cross-OS boundary: the Windows Browser Connector extension uses a Windows Named Pipe and cannot cross the WSL2 VM boundary, and the plugin never overwrites Windows' native-host registration from inside WSL.
+
+Two recommended browser routes are supported under WSL2:
+
+1. **Route A (recommended): Native Linux browser inside WSL2**
+   - Install Linux Chrome, Chromium, or Microsoft Edge inside WSL2. The DSH browser communicates over same-OS `--remote-debugging-pipe` (no CDP TCP port, no `--no-sandbox`, no automatic download), keeping temporary profiles on POSIX filesystems away from `/mnt/<drive>`.
+   - Visible windows require WSLg; when absent, the plugin fails explicitly with `BROWSER_DISPLAY_UNAVAILABLE` so you can turn off **Show window** for headless mode. **Keep sign-ins** is not supported in WSL (`BROWSER_KEPT_PROFILE_UNSUPPORTED_IN_WSL`).
+2. **Route B: Connect to the host Windows browser (Mirrored networking + Remote debugging)**
+   - Add the following to `%USERPROFILE%\.wslconfig` on Windows:
+
+     ```ini
+     [wsl2]
+     networkingMode=mirrored
+     ```
+
+   - Run `wsl --shutdown` in Windows PowerShell to restart WSL2.
+   - In Settings, expand **Web and browser → Your browser → Can't install the extension? See alternatives** and enable **Remote debugging**. Read-only discovery via `wslpath` reports `natUnreachable` under `nat` mode; under `mirrored` mode, it connects over Windows `127.0.0.1` loopback (keeping the browser's Allow prompt) and maps Windows download paths back to Linux paths.
+
 ## Related pages
 
-[Settings Guide](Settings-Guide) · [Safety and Privacy](Safety-and-Privacy) · [Troubleshooting](Troubleshooting) · [Error Codes](Error-Codes)
+[Settings Guide](Settings-Guide) · [Browser Use](Browser-Use) · [Safety and Privacy](Safety-and-Privacy) · [Troubleshooting](Troubleshooting) · [Error Codes](Error-Codes)

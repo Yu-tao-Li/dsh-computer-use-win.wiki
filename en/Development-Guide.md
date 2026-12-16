@@ -1,6 +1,6 @@
 [简体中文](开发指南) | **English**
 
-How to set up a development environment, run tests and builds, and how CI and releases work. Components and code structure are in [Architecture](Architecture).
+How to set up a development environment, run tests and builds, and how CI and releases work. Component responsibilities and internals are in [Architecture](Architecture).
 
 ## Setup
 
@@ -14,74 +14,95 @@ cd dsh-computer-use-win
 npm ci
 ```
 
-The plugin has no third-party runtime dependencies. `npm ci` installs test dependencies: resolving the DSH bundle and starting real Node and Electron child processes through the official SDK.
+The plugin has no third-party runtime dependencies. `npm ci` installs test-only dependencies: parsing the DSH bundle and starting real Node and Electron child processes through the official SDK.
+
+## Repository layout
+
+| Folder / module | Contents |
+|---|---|
+| `mcp/` | Node runtime: MCP server (`server.mjs`), DSH adapter (`dsh-plugin.mjs`), tool catalog (`catalog.mjs`), plus v0.7.0 modules including multi-conversation scheduling (`activity.mjs`), cross-lane artifact bridge (`artifact-bridge.mjs`), CaMeL taint (`camel-taint.mjs`), Connection Doctor (`doctor.mjs`), multi-client extension Broker (`extension-broker.mjs`), human handoffs (`handoff-store.mjs`), OS dialog relay (`os-dialog-relay.mjs`), site recipes (`recipe-store.mjs`), local Web Settings UI (`settings-web-ui.mjs`), standalone settings store (`standalone-settings.mjs`), BEAP state graph (`state-graph.mjs`), engine mutual exclusion (`session-tools.mjs`), and offline Replay Reports (`turn-report.mjs`) |
+| `packages/harness-kit/` | Optional companion CLI package `dsh-computer-use-win-harnesses` (`wcu-install` covering 22 Windows AI Harnesses and Antigravity plugin templates) |
+| `client/` | DSH settings page and chat UI source (`src/`) plus symmetric **1,276**-key bilingual locale strings (`strings/zh.json`, `strings/en.json`) |
+| `extension/`, `extension-host/` | Chrome/Edge Browser Connector extension (Manifest V3) and C# / Node native hosts |
+| `recipes/` | Built-in declarative pure-JSON public site recipe manifests |
+| `scripts/` | PowerShell UIA desktop backend, takeover helper, C# sources for clipboard/OCR/native DLLs, VM scripts, vision worker, and build/pack checks |
+| `docs/` | Guides, `docs/tool-context-sizes.json` measurements, and `docs/wiki/` technical docs |
+| `test/` | **289** isolated regression suites, DSH host compatibility fixtures, and shard planner `test/ci-shards.mjs` |
 
 ## Common commands
 
 | Command | What it does |
 |---|---|
-| `npm run selftest` | Runs `node mcp/server.mjs --self-test`, which checks `health` and takes one snapshot |
-| `npm test` | Runs the full regression suite (`test/run-tests.mjs`) |
+| `npm run selftest` | Runs `node mcp/server.mjs --self-test`, checking `health` and taking one snapshot |
+| `npm test` | Runs the full isolated regression suite (`test/run-tests.mjs`) |
 | `npm run mcp-test` | MCP protocol tests |
 | `npm run e2e` | Notepad end-to-end test |
 | `npm run build:client` | Builds `client/src` into `mcp/client.js` |
 | `npm run check:client` | Checks that `mcp/client.js` matches the source |
-| `npm run check:build` | Checks generated files |
-| `npm run check:pack` | Checks the package contents |
+| `npm run build:harness-kit` | Builds/syncs `packages/harness-kit/` outputs |
+| `npm run check:harness-kit` | Verifies `packages/harness-kit/` generated files are up to date |
+| `npm run check:build` | Checks generated build outputs |
+| `npm run check:pack` | Checks the allowlisted package contents, built client, and native artifacts |
 | `npm run build:native` | Builds native components (`scripts/build-native.ps1`) |
-| `node test/measure-tool-context.mjs --write` | Measures tool definition sizes again and writes `docs/tool-context-sizes.json` |
-| `node assets/diagrams/render.mjs` | Regenerates the diagrams under `assets/diagrams/` |
-| `node test/browser-bidi.mjs --live` | Live Firefox BiDi check |
+| `node test/measure-tool-context.mjs --write` | Measures tool definition sizes and writes `docs/tool-context-sizes.json` |
+| `node assets/diagrams/render.mjs` | Regenerates diagrams under `assets/diagrams/` |
+| `node test/browser-bidi.mjs --live` | Live Firefox BiDi verification |
 
 ## Tests
 
-- `npm test` runs each test suite in its own process and its own temporary folder. v0.6.11 has 134 suites.
-- Tests send no real mouse or keyboard input; suites that need a real UI only open and close their own fixture windows. The one check that sends real input, `test/input-hold-live.mjs`, runs separately.
-- To run only some suites, list their names, separated by commas, in `WCU_TEST_SUITES`:
+- `npm test` runs each suite in its own process and temporary directory. v0.7.0 contains **289** isolated suites (run `node test/run-tests.mjs --list` to print all suite names) and checks full parity across all **1,276** locale keys in `client/strings/en.json` and `zh.json`.
+- Isolated suites send no real mouse or keyboard input; UI suites open and close only their own fixture windows. The one check that sends real input, `test/input-hold-live.mjs`, runs separately.
+- To run specific suites, pass a comma-separated list in `WCU_TEST_SUITES`:
 
   ```powershell
   $env:WCU_TEST_SUITES = 'data-paths,observation-budget'; npm test
   ```
 
+- To run a single weighted CI shard (scheduled by `test/ci-shards.mjs`), set `WCU_TEST_SHARD`:
+
+  ```powershell
+  $env:WCU_TEST_SHARD = '1/8'; npm test
+  ```
+
 - `WCU_TEST_OUTPUT` sets the root folder for test output; the default is the system temp folder.
-- Don't touch the mouse and keyboard while tests run, and don't use the fixture windows during tests.
+- Don't touch the mouse or keyboard while tests run, and don't interact with fixture windows.
 
 ## CI
 
-GitHub Actions runs on `windows-latest`, see [`.github/workflows/ci.yml`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/.github/workflows/ci.yml).
+GitHub Actions runs **25 jobs** on `windows-latest` (9 host-integration jobs + 16 desktop regression shards), defined in [`.github/workflows/ci.yml`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/.github/workflows/ci.yml).
 
-**The selftest job** runs once with Windows PowerShell 5.1 (`powershell.exe`) and once with PowerShell 7 (`pwsh.exe`):
+**`selftest` desktop shards (16 jobs)**: runs 8 parallel shards (`WCU_TEST_SHARD` `1/8` through `8/8`, planned by `test/ci-shards.mjs`) under both Windows PowerShell 5.1 (`powershell.exe`) and PowerShell 7 (`pwsh.exe`):
 
-1. `npm ci`, then download the Electron test runtime;
-2. the isolated regression suite `npm test` (25-minute limit);
-3. `npm run check:pack` to check the generated client and native artifacts;
-4. a live Firefox BiDi check;
-5. a real-input hold test for Low disruption mode;
-6. a test of the legacy settings page transport.
+1. `npm ci --no-audit --no-fund` and Electron test runtime download;
+2. isolated regression shard `npm test` (18-minute limit per shard);
+3. shard `1/8` also runs the legacy settings transport contract (`WCU_SETTINGS_TEST_API=legacy`);
+4. shard `2/8` also runs live Firefox BiDi verification (`node test/browser-bidi.mjs --live`);
+5. shard `3/8` also runs the Low-disruption live input-hold check (`node test/input-hold-live.mjs`);
+6. shard `4/8` also runs `npm run check:pack` to verify built client and native artifacts.
 
-**The host-integration job** checks compatibility and the approval flow on several DSH versions:
+**`host-integration` matrix (9 jobs)**: installs real host fixtures and verifies compatibility metadata, real MCP bridge approvals, settings matrices, conversation replay, engine mutual exclusion, learned recall, and the plugin hub across these 9 DSH versions:
 
-`0.1.0-rc.6`, `0.1.0-rc.7`, `0.2.1-rc.2`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5`, `0.3.0-alpha.1`
+`0.1.0-rc.6`, `0.1.0-rc.7`, `0.2.1-rc.2`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5`, `0.3.0-alpha.1`, `0.3.0-rc.2`, `0.3.0-rc.3`
 
 ## Releasing
 
-1. Update the version number and make sure `package.json`, `package-lock.json` and the version shown on the settings page agree.
-2. Run `node test/measure-tool-context.mjs --write` to update the tool definition sizes.
-3. Check with `npm pack --dry-run --json --ignore-scripts` that the package contains only the allowlisted runtime files.
-4. Push a `vX.Y.Z` tag. The release workflow first runs full CI on that commit; when it passes, it publishes to npm with npm trusted publishing (OIDC, with provenance) and attaches the npm tgz to the GitHub Release.
+1. Update version numbers and confirm `package.json`, `package-lock.json`, `packages/harness-kit/package.json`, and the version displayed in Settings agree.
+2. Run `node test/measure-tool-context.mjs --write` to update `docs/tool-context-sizes.json`, then verify `npm run check:pack` and `npm run check:harness-kit`.
+3. Run `npm pack --dry-run --json --ignore-scripts` to confirm only allowlisted runtime files are packaged with no test artifacts, credentials, or local machine paths.
+4. Push a `vX.Y.Z` tag. The release workflow runs full CI on that commit first, then publishes to npm with npm trusted publishing (OIDC with provenance) and attaches the npm tgz to the GitHub Release.
 
-The full checklist and the plugin market listing process are in [PUBLISH.md](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/PUBLISH.md).
+The full checklist and plugin market listing process are in [PUBLISH.md](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/PUBLISH.md).
 
 ## Development conventions
 
 - **No runtime dependencies**: don't add npm dependencies to runtime code.
-- **Rebuild after changing `client/src`**: run `npm run build:client` and commit the generated `mcp/client.js`.
-- **Measure again after changing tool definitions**: after changing tool descriptions or parameters, update `docs/tool-context-sizes.json`.
-- **Keep Chinese and English in sync**: UI strings live in `client/strings/zh.json` and `en.json`, and most documents are bilingual; change both languages together.
-- **Safety first**: new actions go through the approval and policy checks in `mcp/policy.mjs` and must not bypass the stopped, read-only or disabled states.
-- **Let evidence speak**: an action can only report "sent"; confirming its effect takes another observation.
+- **Keep generated outputs in sync**: run `npm run build:client` after changing `client/src` and commit `mcp/client.js`; run `npm run build:harness-kit` and `npm run check:harness-kit` when editing `packages/harness-kit`.
+- **Re-measure tool context**: after editing tool descriptions or schemas, update `docs/tool-context-sizes.json` with `node test/measure-tool-context.mjs --write`.
+- **Bilingual parity and branding**: keep all 1,276 keys in `client/strings/zh.json` and `en.json` and bilingual docs in sync; use **CUWin** / **CUWin Plugin** in user-visible UI and docs (never legacy mixed-case spellings), keeping `/wincu`, `mcp__wincu__`, `desktopEngine: "wincu"`, and `WCU_*` strictly for protocol, command, and config identifiers.
+- **Safety first and no local path leaks**: route new actions through `mcp/policy.mjs` (including `hardGate` rules enforced under Full Access) and `mcp/camel-taint.mjs`, never bypass stop, read-only, or disabled states, and never commit personal profiles or local machine paths.
+- **Evidence-backed outcomes**: report unified four-state `v7` outcomes (`confirmed`, `unconfirmed`, `pending`, `rejected`); dispatched input alone never proves business completion without observation or assertions.
 
-Background, pitfalls and performance data are in [docs/dev-notes.md](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/dev-notes.md) (Chinese).
+Background, pitfalls, and performance notes are in [docs/dev-notes.md](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/dev-notes.md) (Chinese).
 
 ## Related pages
 

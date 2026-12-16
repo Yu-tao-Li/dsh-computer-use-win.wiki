@@ -1,3 +1,3 @@
-[首页](Home) · [快速开始](快速开始) · [常见问题](常见问题) · [反馈问题](反馈问题指南) · [GitHub 仓库](https://github.com/Yu-tao-Li/dsh-computer-use-win)
+[首页](Home) · [官网](https://computeruse.win) · [快速开始](快速开始) · [常见问题](常见问题) · [反馈问题](反馈问题指南) · [GitHub 仓库](https://github.com/Yu-tao-Li/dsh-computer-use-win)
 
-本 wiki 对应插件 **v0.6.11**。发现错误或过时的内容，欢迎[提 Issue](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new)。
+本 wiki 对应插件 **v0.7.0**（2026-12-16）。发现错误或过时的内容，欢迎[提 Issue](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new)。

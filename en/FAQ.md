@@ -1,120 +1,164 @@
 [简体中文](常见问题) | **English**
 
-For specific errors, see [Troubleshooting](Troubleshooting) and [Error Codes](Error-Codes).
+For specific errors, see [Troubleshooting](Troubleshooting) and [Error Codes](Error-Codes). Illustrated guides are also available at [computeruse.win](https://computeruse.win/).
 
 ## Basics
 
 ### What does this plugin do?
 
-It lets DeepSeek Harness (DSH) see and operate your Windows desktop apps and web pages: read the UI, click, type, switch windows and fill in web forms, checking the result after each step. The plugin is open source under the MIT license and adapted from [cgissing/windows-computer-use](https://github.com/cgissing/windows-computer-use).
+The CUWin Plugin (`dsh-computer-use-win`, `v0.7.0`) lets DeepSeek Harness (DSH) and 22+ other Windows AI clients read and operate your Windows desktop apps and web pages: inspect controls, click, type, switch windows, fill web forms, bridge verified files and snippets between desktop and browser, and confirm each step. It is open source under the MIT license and adapted from [cgissing/windows-computer-use](https://github.com/cgissing/windows-computer-use).
 
-### How is it different from DSH's official Computer Use?
+### How does CUWin Plugin work with DSH `0.3.0-rc.3`'s built-in Computer Use?
 
-They take different technical approaches with different focuses; neither is simply better. The maintainer put together a detailed comparison table in [discussion #175](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/175) (Chinese), and you are welcome to add your experience there. According to that comparison, this plugin is Windows-only and focuses on reliability, low disruption and safety for tasks that mix web pages and local software: two browser lanes (the browser extension plus the DSH browser), UI Automation plus OCR and optional icon detection, a hidden desktop and several kinds of VM isolation, and saved workflows and learning.
+DSH `0.3.0-rc.3` enables its built-in Computer Use by default. In `v0.7.0`, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run simultaneously:
+
+- The composer switch beside the message box is enabled by default, with **CUWin Plugin** as the default control engine (`desktopEngine: "wincu"`). You can switch per chat at any time.
+- Selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~16.5 KB `computer-use:dsh-cua` system prompt section via `tools.guard` and `system-prompt/assemble` without editing official settings (uninstalling restores official CUA cleanly).
+- Selecting **DSH Official** pauses and hides all CUWin tools, prompts, learned recall, and CUWin-only quick actions while remembering your previous CUWin lane combination across reloads. If official CUA is disabled, it displays **Inactive** without silently falling back to CUWin.
+
+For a side-by-side comparison of technical focus, see [discussion #175](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/175) (Chinese).
+
+### Why are Computer Use tools unavailable in DSH `0.3.0-rc.3`'s Chat preset?
+
+DSH `0.3.0-rc.3`'s built-in **Chat** preset allows web search only. Switch to a standard or agent mode to use Computer Use.
+
+### Why does turning off both Desktop and Browser under CUWin Plugin show "No lane selected" and keep the menu open?
+
+Under **CUWin Plugin**, Desktop and Browser can be toggled independently. The top-level **Computer Use** master toggle has four states: `On`, `No lane selected`, `Off`, and `Inactive`. Turning off both sub-switches sets the state to **`No lane selected`** and **keeps the menu open** so you can turn either lane back on right away, without switching engines or dismissing the popover.
+
+### Can I use it outside DSH? Which Windows AI clients are supported?
+
+Yes. `v0.7.0` supports **22+ Windows AI clients** as a standard local `stdio` MCP server (`wcu-mcp`) with the optional companion CLI **`dsh-computer-use-win-harnesses`** (`wcu-install`) and a local Web Settings UI (**`wcu-settings web --harness <id>`**):
+
+- **Snippet-only clients (`snippet_only`, 15)**: **Antigravity** (`antigravity`, also supporting `wcu-install plugin antigravity --prefer-external-browser on` to install the native plugin and prefer your external browser), `codex` (TOML and `--use-cli`), `openclaw`, `autoclaw`, `workbuddy` (CodeBuddy), `trae`, `qoder`, `zcode`, `kimi-code`, `lobsterai`, `opencode`, `hermes`, `goose`, `kilocode`, and `copilot`; the overlay also recognizes QwenWork (`qwen-work`) and Doubao Work (`doubao-work`).
+- **Auto-merge JSON clients (7)**: `claude-code`, `claude-desktop`, `cursor`, `vscode`, `gemini-cli`, `windsurf`, and `cline`.
+
+Standalone clients isolate settings and data per `WCU_HARNESS_ID` and auto-connect to the local Chrome/Edge extension. See [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables).
 
 ### Which systems are supported?
 
-Only the Windows desktop. When `dsh web` runs inside WSL, the plugin can reach Windows `powershell.exe` through WSL interop to drive the desktop, see [Browser Use](Browser-Use#running-in-wsl). macOS is not supported.
+Windows desktop only. When running `dsh web` inside WSL2, the plugin can invoke Windows `powershell.exe` over WSL interop for desktop actions; for browser tasks, use a native Linux browser inside WSL2 or mirrored networking with remote debugging (see [Troubleshooting](Troubleshooting#browser) and [Browser Use](Browser-Use)). macOS is not supported.
 
 ### Do I need to install Node.js separately?
 
-Not with DSH Desktop, which ships its own runtime. You need Node.js 22 or newer:
+Not for DSH Desktop, which ships its own runtime. You need Node.js 22 or newer:
 
+- for standalone non-DSH Windows AI clients (Antigravity, Cursor, Codex, etc.) running `wcu-mcp` / `wcu-settings`, on this PC;
 - for `dsh web`, on this PC;
-- for Hyper-V, VirtualBox or remote Windows, inside the VM or on the target;
-- for Windows Sandbox, on this PC (it is mapped read-only into the sandbox).
+- for Hyper-V, VirtualBox, or remote Windows, inside the VM or on the target;
+- for Windows Sandbox, on this PC (mapped read-only into the sandbox).
 
 ### Does the plugin cost anything?
 
-The plugin is free and open source. Model usage costs depend on the model service you configured in DSH.
+The plugin is free and open source. Model usage costs depend on the model provider configured in DSH or your AI client.
 
 ## Using it
 
-### Can I keep using my PC while DSH works?
+### Can I keep using my PC while it works?
 
-Yes. The default **Low disruption** mode does most actions in the background with UI Automation and borrows the real mouse and keyboard only for steps that need them, then gives the window and pointer back; keys you press meanwhile are held and replayed. When you step away, you can switch to the faster **Foreground** mode. See [Work Modes and VMs](Work-Modes-and-VMs).
+Yes. The default **Everyday office (Default)** preset uses **Low disruption** mode, completing most steps in the background through UI Automation and borrowing the physical mouse/keyboard only when needed before returning focus and the pointer. Use **Privacy isolated** when screen sharing or isolating learning, or **Fast foreground** when you step away. See [Work Modes and VMs](Work-Modes-and-VMs).
 
 ### How do I stop it?
 
-Press Esc, click the stop button in DSH, or rest the mouse in the top-left corner of the screen. Web actions need DSH's stop button. See [Stop at any time](Safety-and-Privacy#stop-at-any-time).
+- During keyboard/mouse takeover: press `Esc` (or your custom stop key), or park the physical cursor in the top-left corner for 500 ms (physical corner failsafe).
+- During web or background actions: click DSH's stop button, click **Stop** in the extension menu, or click **Cancel** on the browser debugging bar.
+- In standalone clients (`#179`): clicking **Stop this instance** on the overlay or pressing `Pause` halts only that CUWin instance (physical `Esc` stays global); resume via `wcu-settings resume --harness <id> --pid <PID>` or restart that instance.
 
-### Which apps can it operate?
+See [Stop at any time](Safety-and-Privacy#stop-at-any-time).
 
-The plugin mainly reads and operates controls through Windows UI Automation (UIA), which most apps support:
+### Will login, QR codes, or CAPTCHAs hit a 90-second timeout?
+
+No. `v0.7.0` **human handoff** (`HandoffStore`) detaches login, password, OTP, payment, and CAPTCHA waits from the 90-second tool timeout and turns on the **Privacy Curtain** (pausing screenshots and DOM/UIA reads). After completing the step yourself, click **I'm done, continue** or send `/wincu resume`; CUWin performs a read-only verification (`resuming_verify`) before resuming writes and never blindly replays the previous write.
+
+### What do `Ctrl+Shift+K` and `/wincu` slash commands do?
+
+- **`Ctrl+Shift+K`**: opens the global quick command palette in DSH (IME-safe) to run Connection Doctor, pause or resume handoff, export the latest Replay Report, toggle **Compact / Full** view density, or launch saved workflows.
+- **`/wincu` local commands (zero model tokens)**: starting in `v0.7.0`, **6 local commands** stay registered even when the Chat switch is hidden: `/wincu status`, `/wincu doctor`, `/wincu pause`, `/wincu resume`, `/wincu workflows` (`wf`), and `/wincu save-workflow` (`save-wf`). When the Chat switch is shown, `/wincu on|off|toggle|desktop|browser|engine` also switch lanes or engines directly in chat.
+
+### Which apps can it operate? What about pure-bitmap VM or RDP/VNC windows?
+
+The plugin prefers Windows UI Automation (UIA) and also provides structured Office/WPS COM outlines (`<= 350 ms`), Win11 multi-tab Notepad/File Explorer support, and WeChat 4.0 Qt support:
 
 | App type | How well it works |
 |---|---|
-| Win32, WinForms, WPF | Clear controls; the most reliable |
-| UWP, WinUI (such as Calculator) | Rich controls; targeting by window handle is more reliable |
-| Electron and Chromium-based apps | Page controls can be read; the tree may be deep and slower |
-| Canvases, games, PDF readers | Few controls; it uses screenshots, OCR and coordinates instead |
+| Win32, WinForms, WPF | Clear controls; most reliable |
+| UWP, WinUI (such as Calculator, Win11 Notepad) | Rich controls; targeting by window handle is reliable |
+| Electron and Chromium-based apps | Page controls readable; deep trees compacted automatically |
+| Pure-bitmap windows (VM consoles, RDP/VNC, canvases, PDFs, games) | Minimal UIA trees; `v0.7.0` adds a pixel coordinate ruler grid **`grid: "coords"`** (`#165`) alongside WinRT OCR and optional local OmniParser |
 
 Apps running as administrator and UAC prompts are out of reach. See the repository document [App Technology Matrix](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/wiki/app-technology-matrix.md).
 
-### Can it use sites I'm already signed in to?
+### What is the difference between Browser Connector `0.1.2` and `0.2.0`? Which version is in the stores?
 
-Yes. Install the Browser Connector in Chrome or Edge, and DSH can work in your browser; it asks for your permission before acting on tabs you already have open. You can also turn on **Keep sign-ins** for the DSH browser and sign in once yourself. See [Browser Use](Browser-Use).
+Chrome Web Store and Microsoft Edge Add-ons **currently serve `0.1.2`**; **`0.2.0`** is submitted for store review alongside `v0.7.0` (available via store update once approved, or via local unpacked install from the plugin folder).
+
+- **Backward compatibility**: `0.1.2` continues to work for basic single-client control, but multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
+- **Features requiring `0.2.0`**: **Strict / Balanced / Trusted sites** 3-tier access modes + `#178` **Allow this site (session)** (in-memory same-origin grant up to 30 min, auto-detached on expiry or cross-origin nav, never granting close rights on user tabs), optional `notifications` permission, `chrome.storage.session` MV3 restart reconciliation, 4-tab side panel (**Live Tasks / Recording / Library / Access & Diagnostics**) + `Ctrl+K` palette, Level-4 PageOps (ProseMirror/Slate/Lexical/Feishu rich-text & virtual selects), task-scoped borrowing of up to 20 open tabs (`read_only`/`read_write`, never closing user tabs), Class B 6-factor confirmations (warning on up to 5 pre-checked checkboxes in the same `<form>`), multi-client Named Pipe Broker, Win11 Smart App Control Node-host fallback, popup **Reconnect now**, and the persistent debugging-bar Cancel lock.
+
+See [Browser Use](Browser-Use).
 
 ### Is Firefox supported?
 
-Experimentally. It runs only in the background (headless) and does not support keeping sign-ins for selected sites. Use Chrome or Edge when you need a window or a manual sign-in.
+**Browser Connector is Chrome/Edge only — Firefox has no browser extension.** DSH's dedicated browser supports Firefox experimentally via headless WebDriver BiDi (background only, no per-site sign-in persistence). Use Chrome or Edge when you need a visible window, signed-in local tabs, or manual sign-in.
+
+### Are portable or non-standard Chromium browsers like Chrome++ supported?
+
+Yes (`#159`). Enter the custom `.exe` path under **Settings → Computer Use → Web and browser** or click **Register browser** in Connection Doctor so CUWin registers the Native Messaging Host and supports both extension connectivity and dedicated browser launch.
 
 ### Are multiple monitors and high DPI supported?
 
-Yes. Coordinates are always physical pixels of the target desktop; monitors to the left of or above the primary one can have negative coordinates; when monitors use different scaling, each is converted separately.
+Yes. Coordinates are always physical pixels of the target desktop; monitors to the left of or above the primary monitor can have negative coordinates, and per-monitor DPI scaling is converted individually.
 
 ### Can it work in a VM? What about Windows Home?
 
-Yes. Pro, Enterprise and Education can use Hyper-V or Windows Sandbox; Home can use a local VirtualBox or remote Windows (WinRM, experimental). See [Work Modes and VMs](Work-Modes-and-VMs#virtual-machine).
+Yes. Pro, Enterprise, and Education can use Hyper-V or Windows Sandbox; Home can use local VirtualBox (7.2+) or remote Windows (WinRM, experimental). See [Work Modes and VMs](Work-Modes-and-VMs#virtual-machine).
 
 ### Can I save common procedures and reuse them?
 
-Yes. After a run works, ask DSH to save it as a workflow, or record it once in the browser. DSH can also write down what worked and use it next time. See [Workflows and Learning](Workflows-and-Learning).
+Yes. Click **Save as Workflow** on a completed turn summary (or send `/wincu save-workflow`) to compile a `v2` workflow draft without plaintext inputs (auto-linking `$artifact:` tokens and parameter slots). Replay limits controlled self-healing to read-only navigation steps (capped at 3 heals/run) while write and risky steps halt on page drift. Built-in read-only site recipes are also included; see [Workflows and Learning](Workflows-and-Learning).
 
 ## Performance and cost
 
 ### Do the tools take up a lot of context?
 
-You can choose a tool loading preset. Tool definition sizes measured on 0.6.11:
+You can pick a tool loading preset. Exact `v0.7.0` measurements from `docs/tool-context-sizes.json`:
 
-| Preset | Tools | Tool definitions (UTF-16 characters) |
-|---|---|---|
-| All (default) | 26 | 34,833 |
-| Lite | 12 | 17,784 |
-| Lazy | 1 | 703 |
+| Preset | Tools | `tools/list` (UTF-16 chars) | `instructions` (UTF-16 chars) |
+|---|---:|---:|---:|
+| `full` (All, default) | 26 | 43,281 | 1,968 |
+| `lite` (Lite) | 12 | 24,247 | 1,968 |
+| `lazy` (Lazy) | 1 | 1,785 | 2,166 |
+| `browserOnly` | 23 | 31,944 | 1,339 |
+| `desktopOnly` | 26 | 38,585 | 1,038 |
 
-Lazy saves the most context, but tools have to be loaded during the task; on 0.6.5 the same task took about 30% longer than with All. See [Tools Reference](Tools-Reference#loading-presets).
+In addition, selecting **CUWin Plugin** on DSH `0.3.0-rc.3` strips the ~16.5 KB official CUA prompt so the two prompts never stack, and runtime compaction (static-chrome outline folding, `@repeat(N)` sibling folding, `observeAfter` inline deltas, and `batch.collectObservations` under a `<10 KiB` whole-response budget) keeps per-turn payloads small. See [Tools Reference](Tools-Reference#loading-presets-and-context-budget).
 
 ### Will screenshots flood the chat?
 
-No. Screenshots come back as local PNG file paths. The Lazy preset also applies a 64 KiB observation budget by default, which limits the size of each read.
+No. Screenshots return as local PNG file paths rather than raw image bytes in text. `v0.7.0` also uses lossless PNG Sub filtering, exact frame-hash deduplication (`skipIfUnchanged`), and host-side compaction of older temporary screenshots.
 
 ## Privacy and safety
 
 ### Where does my screen content go?
 
-Reading the UI, OCR, icon detection, screenshots and input all happen on the Windows you chose, and the results go to DSH. Whether they are sent to a remote model depends on the model service you configured in DSH. See [Safety and Privacy](Safety-and-Privacy#data-and-privacy).
+UI reading, OCR, icon detection, screenshots, and input all run on the Windows desktop you chose, and results go to your client. Whether they are sent to a remote model depends on your client and model setup. See [Safety and Privacy](Safety-and-Privacy#data-and-privacy).
 
-### Could DSH pay for or delete something on its own?
+### Could it pay for or delete something on its own?
 
-Launching programs with arguments, reading local files, connecting to an existing browser and similar actions need your approval in DSH; acting on tabs you already have open needs your permission in the browser. But the plugin **cannot tell whether an ordinary button on a web page pays or deletes**; for those steps, the model follows the rule of asking you first. Say in the prompt which steps need your confirmation, or do risky tasks in a sandbox. See [Two layers of confirmation](Safety-and-Privacy#two-layers-of-confirmation).
+Even under DSH's **Full Access** preset, `v0.7.0` enforces Class A password/OTP/payment human blind takeover, desktop high-risk `hardGate` (such as `Shift+Delete`, destructive terminal commands, and admin/script hosts), CaMeL cross-origin taint and secret-egress blocking, and Browser Connector `0.2.0` site approvals and Class B 6-factor confirmations. Because automated checks still cannot infer the business meaning of every ordinary web button, state "confirm with me first" in your prompt for sends, payments, or deletions, and run risky work in a sandbox or VM. See [Two layers of confirmation](Safety-and-Privacy#two-layers-of-confirmation).
 
 ### Are passwords recorded?
 
-Not deliberately. When reading pages, password, code and card fields return only their length; workflows and learning records do not keep typed content; the diagnostics file keeps only the length of typed text. Type passwords and codes yourself when signing in.
+Not deliberately. Browser and desktop password/OTP fields are blocked pre-dispatch by Class A takeover; structured browser reads return length only for password, OTP, and card fields; workflows, notes, summaries, and diagnostics exclude typed plaintext, and shared summaries redact Windows account SIDs to `<sid>`.
 
 ## Other
 
-### Can I use it without DSH?
-
-Yes. The plugin is an MCP server, so other MCP clients can use it, see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables). Running standalone, there is no DSH settings page or approval UI, and sensitive actions are refused by default.
-
 ### Is PowerShell 7 supported?
 
-By default the plugin runs the desktop backend on the built-in Windows PowerShell 5.1, where OCR is tested and works. CI runs the tests under both PowerShell 5.1 and PowerShell 7, but OCR under PowerShell 7 is currently covered only by protocol tests.
+The desktop backend runs on the built-in Windows PowerShell 5.1 by default, where WinRT OCR is tested end-to-end. The CI matrix (9 DSH versions plus 16 parallel desktop shards across `powershell.exe` and `pwsh.exe`, 25 jobs total) tests both shells, though OCR under PowerShell 7 is currently covered by protocol tests only.
 
 ### How do I suggest something or report a problem?
 
 - Feature ideas: [Ideas discussions](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/ideas)
 - Questions: [Q&A discussions](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/q-a)
-- Problems: read [Reporting Issues](Reporting-Issues) first, then [open an issue](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new)
+- Bug reports: read [Reporting Issues](Reporting-Issues) first, then [open an issue](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new)

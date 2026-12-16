@@ -1,15 +1,15 @@
 [简体中文](快速开始) | **English**
 
-Install the plugin in about five minutes and let DSH finish its first computer-use task. Other ways to install, updates and uninstalling are in [Installation and Updates](Installation-and-Updates).
+Install `v0.7.0` in about five minutes and let DSH finish its first computer-use task. The official site [computeruse.win](https://computeruse.win/) also provides illustrated guides and a client config generator. Beyond DSH Desktop, the same package runs as a local `stdio` MCP server for **22+ Windows AI harnesses** (starting with **Antigravity**, plus Cursor, OpenClaw, Claude Code, Codex, and more); see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables). Other installation methods, updates, and uninstalling are in [Installation and Updates](Installation-and-Updates).
 
 ## Before you start
 
 | You need | Notes |
 |---|---|
 | A Windows PC | Windows 10 or Windows 11 |
-| DSH Desktop | Installed and able to chat |
-| Runtime | Nothing extra: the desktop backend uses the built-in Windows PowerShell 5.1, and DSH Desktop ships its own Node.js |
-| A browser (optional) | Edge or Chrome, for the companion browser extension |
+| DSH Desktop (or another AI client) | Installed and able to chat. Standalone Windows AI harnesses such as Antigravity require Node.js 22 or newer |
+| Runtime | Nothing extra for DSH Desktop: the desktop backend uses built-in Windows PowerShell 5.1, and DSH Desktop ships its own Node.js |
+| A browser (optional) | Edge or Chrome for the companion browser extension (Firefox has no browser extension) |
 
 ## Step 1: Install the plugin
 
@@ -21,6 +21,8 @@ Install the plugin in about five minutes and let DSH finish its first computer-u
    ```
 
 You can also search for `dsh-computer-use-win` in the plugin market in DSH settings.
+
+> **Using with other Windows AI harnesses:** If you use **Antigravity, Cursor, Claude Code, Codex**, or another local `stdio` MCP client, you do not need DSH Desktop first. Follow [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) or [Installation and Updates](Installation-and-Updates#using-in-other-ai-clients-optional) to install the core runtime and optional `dsh-computer-use-win-harnesses`.
 
 ## Step 2: Restart DSH completely
 
@@ -35,19 +37,29 @@ With the **dsh-computer-use-win Browser Connector** installed, web tasks run in 
 - Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jjoeekfcdjepbhjbkfaepdjoaihdnkga?hl=en)
 - Chrome (works for Edge too): [Chrome Web Store](https://chromewebstore.google.com/detail/gkkafiaamdmjfffnegnineckhabkbmgp?hl=en)
 
+> **Extension version and browser scope:**
+> - Chrome Web Store and Microsoft Edge Add-ons currently serve **`0.1.2`**, while **`0.2.0`** has been submitted for store review alongside `v0.7.0` and will roll out automatically once approved. Existing `0.1.2` installs still work for basic single-client control, while 3-tier access modes, the 4-tab side panel, multi-client Broker reuse, and task-scoped tab borrowing require `0.2.0` (you can load the unpacked `0.2.0` copy from the plugin folder via Settings while store review completes; see [Installation and Updates](Installation-and-Updates#browser-connector-extension-012-to-020)).
+> - Chrome and Edge only: **Firefox has no browser extension** (the dedicated DSH browser supports experimental headless Firefox WebDriver BiDi).
+
 After installing, click the extension icon in the browser toolbar and turn on **Let DSH control this browser**. The menu shows **Connected to DSH** once it is connected.
 
 It also works without the extension: when no local browser is connected, DSH starts its own separate **DSH browser** (a window with a blue frame). See [Browser Use](Browser-Use).
 
-## Step 4: Check that the plugin is loaded
+## Step 4: Verify loading, run Connection Doctor, and pick an engine
 
-Open **Settings → Computer Use** in DSH (the item with a mouse icon on the left). If the title shows the plugin version, the plugin is loaded.
+1. Open **Settings → Computer Use** in DSH (the item with a mouse icon on the left). When the title shows the plugin version (`v0.7.0`), the plugin is loaded.
+2. Check **Connection Doctor** at the top of Settings to confirm all four checks pass (**1. Desktop service & permissions**, **2. Local extension bridge**, **3. Browser extension**, **4. Target page connectivity**), or run `/wincu doctor` in chat (uses zero model tokens). Optionally pick a **scene preset** at the top (**Everyday office (Default)** / **Privacy isolated** / **Fast foreground**).
+
+> **DSH `0.3.0-rc.3+` engine choice and mode note:**
+> - DSH `0.3.0-rc.3` and later enable built-in Computer Use by default. In each chat, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run at the same time.
+> - The composer switch beside the message box is enabled by default so you can switch between **CUWin Plugin** (with separate Desktop and Browser toggles) and **DSH Official** at any time without modifying official config.
+> - DSH `0.3.0-rc.3`'s built-in **Chat** preset allows web search only; switch to a standard or agent mode to use Computer Use.
 
 You can also say in a new chat:
 
 > Use computer use's health check to look at the environment and tell me the result.
 
-`health` reports whether UI Automation, screenshots and input are available.
+`health` reports whether UI Automation, screenshots, input, and the browser lane are available.
 
 ## Step 5: Give it a first task
 
@@ -61,21 +73,23 @@ Start a new chat and try:
 
 While it works you will see:
 
-- the **task list** at the bottom of the chat, showing which step DSH is on;
+- the **task list** at the bottom of the chat, showing which step DSH is on (and an inline handoff card when login or verification is needed);
 - the semi-transparent **progress overlay** in a corner of the screen, which clicks pass through;
-- when DSH borrows the mouse and keyboard, a glow on the screen edges, a banner and the DSH pointer.
+- when DSH borrows the mouse and keyboard, a softer glow on the screen edges, a compact takeover capsule, and the DSH pointer.
 
-When the turn ends, the task list folds into a **step summary**. Expand it to check each step, and click **View screenshot** to open the local screenshots.
+When the turn ends, the task list folds into a **step summary**. Expand it to check each step and local screenshots, or click **Copy summary**, **Save as Workflow**, or **Export Replay Report** (a self-contained offline HTML report).
 
-## Stop at any time
+## Stop or pause at any time
 
 - While DSH uses your mouse and keyboard, press **Esc** (or the extra stop key you set) to stop the turn at once.
-- Web pages, reading the screen and background actions do not use Esc. To stop them, click DSH's own **Stop** button.
+- To pause and take over temporarily, press **Pause**, hover over the takeover capsule's pause zone for 300 ms, or type `/wincu pause`; once done, click **I'm done, continue** or type `/wincu resume`.
+- Web pages, reading the screen, and background actions do not use Esc. To stop them, click DSH's own **Stop** button.
 - Other ways to stop are in [Safety and Privacy](Safety-and-Privacy#stop-at-any-time).
 
 ## Next steps
 
-- Make tasks more reliable: [Usage Guide](Usage-Guide)
-- Adjust disruption, browsers and the overlay: [Settings Guide](Settings-Guide)
+- Per-chat engine switching, `/wincu` commands, human handoffs, and task tips: [Usage Guide](Usage-Guide)
+- Adjust scene presets, browsers, and the overlay: [Settings Guide](Settings-Guide)
 - Work in an isolated environment: [Work Modes and VMs](Work-Modes-and-VMs)
-- Having trouble: [FAQ](FAQ) · [Troubleshooting](Troubleshooting)
+- Connect Antigravity, Cursor, Codex, and 22+ Windows AI clients: [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables)
+- Having trouble: [FAQ](FAQ) · [Troubleshooting](Troubleshooting) · [computeruse.win](https://computeruse.win/)

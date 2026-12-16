@@ -1,35 +1,39 @@
 [简体中文](版本与兼容性) | **English**
 
-The current version is **v0.6.11** (2026-12-12). Details of each version are in [GitHub Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) and the [CHANGELOG](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/CHANGELOG.md).
+The current version is **v0.7.0** (2026-12-16), released alongside the official website [computeruse.win](https://computeruse.win/) and Browser Connector `0.2.0`. Details of each version are in [GitHub Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) and the [CHANGELOG](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/CHANGELOG.md).
 
 ## Compatibility
 
 | Item | Requirement |
 |---|---|
 | System | Windows 10 / 11; `dsh web` running inside WSL can also drive the Windows desktop |
-| DSH | `>=0.1.0-0` (compatible with DSH 0.3 from 0.6.11) |
+| DSH | `>=0.1.0-0` (v0.7.0 adapts to DSH `0.3.0-rc.3` with per-chat mutually exclusive **CUWin Plugin** / **DSH Official** switching) |
+| Other AI clients (Harnesses) | 22+ Windows AI Harnesses over local `stdio` MCP (such as Antigravity, Claude Code, Codex, Cursor), optionally configured with `dsh-computer-use-win-harnesses` |
 | Node.js | 22 or newer (DSH Desktop ships its own runtime; no separate install) |
-| PowerShell | The built-in Windows PowerShell 5.1 |
+| PowerShell | Built-in Windows PowerShell 5.1 (CI also verifies PowerShell 7 / `pwsh.exe`) |
 
-CI checks compatibility and the approval flow on these DSH versions:
+CI runs 25 jobs in total: compatibility and approval checks across these 9 DSH host versions, plus 16 parallel desktop regression shards (8 shards each on `powershell.exe` and `pwsh.exe`):
 
-`0.1.0-rc.6` · `0.1.0-rc.7` · `0.2.1-rc.2` · `0.2.2-rc.1` · `0.2.2-rc.3` · `0.2.2-rc.5` · `0.3.0-alpha.1`
+`0.1.0-rc.6` · `0.1.0-rc.7` · `0.2.1-rc.2` · `0.2.2-rc.1` · `0.2.2-rc.3` · `0.2.2-rc.5` · `0.3.0-alpha.1` · `0.3.0-rc.2` · `0.3.0-rc.3`
 
 ### Browser extension
 
-| Extension source | Plugin version needed |
-|---|---|
-| Chrome Web Store, developer mode | 0.6.6 or later |
-| Microsoft Edge Add-ons | 0.6.7 or later |
+| Extension source | Plugin version needed | Store status |
+|---|---|---|
+| Chrome Web Store, developer mode | 0.6.6 or later | Store currently serves **0.1.2**; **0.2.0** is submitted for store review alongside v0.7.0 (available via store update once approved, or local unpacked install from the plugin folder) |
+| Microsoft Edge Add-ons | 0.6.7 or later | Store currently serves **0.1.2**; **0.2.0** is submitted for store review alongside v0.7.0 |
+| Firefox | No browser extension | DSH's dedicated browser supports the experimental headless Firefox WebDriver BiDi lane |
 
-The current extension version is **0.1.2**. Recording web workflows needs extension 0.1.2; 0.1.1 returns `WORKFLOW_EXTENSION_UPDATE_REQUIRED`. Reading and writing cross-site iframes needs Chrome 125 or later.
+Existing **0.1.2** installations remain compatible for basic single-client control and web workflow recording (0.1.1 returns `WORKFLOW_EXTENSION_UPDATE_REQUIRED`). Multi-client Named Pipe Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` on `0.1.2`, and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`; 3-tier access modes, **Allow this site (session)** (`#178`), the 4-tab side panel, and Level-4 PageOps require extension **0.2.0**. Reading and writing cross-site iframes needs Chrome 125 or later.
 
 ## Known version issues
 
 | Situation | Effect | Fix |
 |---|---|---|
-| Plugin 0.6.10 with DSH 0.2.2-rc.5 | Learning recall used a retired message source and failed at the start of a session ([#155](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/155)) | Upgrade to 0.6.11 |
-| Upgrading from 0.6.10 to 0.6.11 | The old and new locks may conflict when both write the note files | Fully quit the old DSH before upgrading, see [the upgrade notes](Workflows-and-Learning#upgrading-to-0611) |
+| DSH `0.3.0-rc.3` built-in **Chat** preset | Allows web search only; computer use tools are not exposed in this preset | Switch the chat to a standard / agent mode before turning on Computer Use |
+| Plugin `v0.7.0` with Browser Connector `0.1.2` | Basic single-client control works; multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED`, and `browser_borrow` / `browser_return` return `BROWSER_EXTENSION_UPGRADE_REQUIRED` | Update from Chrome Web Store / Edge Add-ons once `0.2.0` finishes store review, or load the unpacked `extension/` folder locally |
+| Plugin 0.6.10 with DSH 0.2.2-rc.5 | Learning recall used a retired message source and failed at the start of a session ([#155](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/155)) | Upgrade to 0.6.11 or later |
+| Upgrading from 0.6.10 to 0.6.11 | The old and new locks may conflict when both write the note files | Fully quit the old DSH before upgrading, see [the upgrade notes](Workflows-and-Learning#historical-upgrade-note-0610--0611) |
 | 0.6.4 and earlier | Updating from the settings page waits for the plugin market (24 hours after release) | Install the new version once from the terminal; after that you can update from the settings page on release day |
 
 ## Which version added what
@@ -50,11 +54,13 @@ The current extension version is **0.1.2**. Recording web workflows needs extens
 | Web workflow recording, per-site sign-in isolation, WSL browser | 0.6.9 |
 | Screen-corner failsafe, shared allowlist sign-ins | 0.6.10 |
 | DSH 0.3 compatibility | 0.6.11 |
+| DSH `0.3.0-rc.3` **CUWin Plugin / DSH Official** mutual exclusion (`#168`), 22+ Windows AI Harnesses (`dsh-computer-use-win-harnesses` + `wcu-settings web`, `#179`), Extension `0.2.0` & `#178` same-origin session grants, portable Chrome++ (`#159`), pixel coordinate grid `grid: "coords"` (`#165`), multi-column virtual list locators & `batch.collectObservations` (`#136`), private ACL SID diagnostics (`#180`), timeout-detached human handoffs, v2 workflows & site recipes, offline HTML replay reports, Desktop ↔ Browser `$artifact:` / `$snippet:` synergy, 30%+ smaller tool context | 0.7.0 |
 
 ## Version history
 
 | Version | Date | Highlights |
 |---|---|---|
+| [v0.7.0](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases/tag/v0.7.0) | 2026-12-16 | DSH `0.3.0-rc.3` **CUWin Plugin / DSH Official** per-chat mutual exclusion (`#168`); standalone MCP for 22+ Windows AI Harnesses via `dsh-computer-use-win-harnesses` and local Web Settings UI `wcu-settings web` (`#179`); Browser Connector `0.2.0` (3-tier access modes, `#178` same-origin session grants, 4-tab side panel, multi-client Broker, tab borrowing); Chrome++ portable browser (`#159`), `grid: "coords"` ruler grid (`#165`), multi-column virtual lists & `batch.collectObservations` (`#136`), multi-conversation tab concurrency, `#180` ACL SID diagnostics; timeout-detached human handoffs, v2 workflows & site recipes, offline HTML replay reports, Desktop ↔ Browser `$artifact:` / `$snippet:` bridge, non-bypassable Full Access safety gates & CaMeL taint firewall, ~30%+ smaller tool context |
 | [v0.6.11](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases/tag/v0.6.11) | 2026-12-12 | DSH 0.3 and future compatibility, Session V4 recall fix, custom browser guide, OS-mutex experience lock and pipe diagnostics |
 | [v0.6.10](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases/tag/v0.6.10) | 2026-12-11 | Browser batch locators, shared allowlist SSO, corner failsafe, physical pixels, crash recovery and keypress `holdMs` |
 | [v0.6.9](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases/tag/v0.6.9) | 2026-12-10 | Browser workflow learning and extension 0.1.2, per-site sign-in isolation, WSL browser lane |

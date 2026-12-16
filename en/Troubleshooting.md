@@ -1,117 +1,180 @@
 [简体中文](故障排查) | **English**
 
-Find fixes by symptom. What specific error codes mean is in [Error Codes](Error-Codes); common questions are in the [FAQ](FAQ).
+Find fixes by symptom. For exact error code definitions, see [Error Codes](Error-Codes); for general questions, see the [FAQ](FAQ).
 
-## Do these three things first
+## Start with Connection Doctor
 
-1. **Fully quit and reopen DSH**: right-click the tray icon, choose **Quit**, then open DSH Desktop again. If you only close the window, DSH keeps the old plugin process running in the tray.
-2. **Let DSH check itself**: in a new chat, say "check whether computer use is working"; DSH calls the `health` tool to check whether the desktop tools and the browser lane are available.
-3. **Export diagnostics**: click **Report a problem** at the top right of **Settings → Computer Use**. The diagnostics TXT holds the self-check results, recent tool calls and plugin logs, see [Reporting Issues](Reporting-Issues).
+When something fails to connect or run, start with **Connection Doctor**:
+
+- **In DSH**: open **Settings → Computer Use** and check the **Connection doctor** bar at the top, run `/wincu doctor` directly in chat (zero model tokens), or press `Ctrl+Shift+K` and choose Connection doctor.
+- **In standalone AI clients (Antigravity, Cursor, Codex, etc.)**: run `wcu-settings doctor` (or `wcu-install doctor`) in PowerShell, or open the local Web Settings UI with `wcu-settings web --harness <id>`.
+
+Connection Doctor runs **4 health checks** with **8 fix actions** and one-click redacted summary copy:
+
+| Check | What it verifies | Available fix actions |
+|---|---|---|
+| **1. Desktop service & permissions** | Desktop backend health, control folder, `#180` private NTFS ACLs, and UIPI boundaries | Reconnect bridge, Restore control dir |
+| **2. Local extension bridge** | Native Messaging Host registration, named-pipe listener, and privilege match | Repair local bridge config |
+| **3. Browser extension** | Extension enabled state, `0.1.2` vs `0.2.0` version, custom browser path, and cancellation lock | Register browser, Open extension guide, Open extension store (Upgrade browser extension) |
+| **4. Target page connectivity** | Active browser liveness and reachability of the current target page | Clear stale browser, Re-probe target |
+
+If the issue persists:
+
+1. **Fully quit and reopen DSH**: right-click the tray icon → **Quit**, then reopen DSH Desktop (closing the window alone keeps the old plugin process running).
+2. **Copy a redacted summary**: click **Copy summary** in Connection Doctor or on a turn summary (Windows account SIDs are redacted to `<sid>` automatically).
+3. **Export full diagnostics**: click **Report a problem** at the top right of Settings to export a diagnostics TXT; see [Reporting Issues](Reporting-Issues).
 
 ## Installing and updating
 
 | Symptom | Cause and fix |
 |---|---|
-| The new version doesn't show after installing or updating | Most often DSH is still running the old version in the tray. Right-click the tray icon, **Quit**, reopen, and make sure you installed into the profile you use (`desktop` for the desktop app), see [Installation and Updates](Installation-and-Updates#check-the-installed-version) |
-| **Update** in Settings keeps waiting for the plugin market | 0.6.4 and earlier wait for the plugin market to list the new version (24 hours after release). Run the install command in DSH Terminal instead, see [Installation and Updates](Installation-and-Updates#064-and-earlier) |
-| The update says the folder is in use (`UPDATE_LOCKED`) | Quit and reopen DSH, close File Explorer windows showing the plugin folder, then try again |
-| Checking for updates fails (`NPM_CHECK_FAILED`) | Check the network and try again, or [update from the terminal](Installation-and-Updates#update-from-the-terminal) |
-| The **Auto-update** switch is greyed out | `dsh web` started from a command line has no package manager the plugin can use; update from the terminal |
-| An update was interrupted and the old version could not be fully restored | Keep the backup location shown on the settings page and [report it](Reporting-Issues) |
+| The new version does not appear after installing or updating | DSH is usually still running the old version in the tray. Right-click the tray icon → **Quit**, reopen, and confirm you installed into the active profile (`desktop` for DSH Desktop), see [Installation and Updates](Installation-and-Updates#check-the-installed-version). For standalone clients, run `npm install -g dsh-computer-use-win@latest` and restart the client |
+| **Update** in Settings keeps waiting for the plugin market | `0.6.4` and earlier wait for the plugin market listing (24 hours after release). Run the install command in DSH Terminal instead, see [Installation and Updates](Installation-and-Updates#064-and-earlier) |
+| Update fails with folder in use (`UPDATE_LOCKED`) | Quit and reopen DSH, close File Explorer windows open on the plugin folder, and retry |
+| Checking for updates fails (`NPM_CHECK_FAILED`) | Check network access and retry, or [update from the terminal](Installation-and-Updates#update-from-the-terminal-and-in-place-standalone-upgrades) |
+| **Auto-update** is greyed out | `dsh web` started from a CLI has no host package manager; update from the terminal |
+| Update interrupted and old version could not be fully restored | Keep the backup path shown in Settings and [report it](Reporting-Issues) |
 
-## The agent can't see the computer-use tools
+## Agent can't see tools or engine conflict
 
-Check in this order:
+Check in order:
 
-1. **Chat switch**: if **Chat switch** is set to **Default off**, new chats start without computer use. Click the switch next to the input box, or send `/wincu desktop on`.
-2. **Main switches**: when **Desktop control** or **Browser Use** is off, the matching tools are hidden. A capability turned off globally cannot be turned on in a chat.
-3. **Tool loading**: with **Lazy**, there is only 1 management tool at first and the agent loads the others before using them; that is normal. With **Custom**, make sure the tools you need are ticked.
-4. **The plugin is not loaded**: fully quit and reopen DSH.
+1. **DSH `0.3.0-rc.3` Chat preset**: the built-in **Chat** preset allows web search only. Switch to a standard or agent mode for Computer Use.
+2. **Engine choice and composer switch**: click the composer menu beside the input box and confirm **CUWin Plugin** is selected (mutually exclusive with **DSH Official**):
+   - If both Desktop and Browser sub-switches are turned off under **CUWin Plugin**, the top-level toggle displays **`No lane selected`** and keeps the menu open so you can re-enable a lane directly.
+   - If **DSH Official** is selected while official built-in Computer Use is disabled, the toggle displays **`Inactive`** without falling back to CUWin.
+   - If **Chat switch** is set to **Default off**, click the composer toggle or send `/wincu desktop on` / `/wincu browser on`.
+3. **Cross-engine overlap (`WCU_ENGINE_BUSY`)**: returned when a cross-engine tool call overlaps an **in-flight tool call from the previous engine in the same chat session**. It does **not** lock the entire turn or prevent clicking the UI switch—wait for the running call to finish and retry.
+4. **Main switches & tool loading**: globally disabled lanes cannot be enabled in chat; **Lazy** starts with 1 management tool and loads others on demand (expected); under **Custom**, verify the needed tools are ticked.
+5. **Plugin not loaded**: fully quit and reopen DSH from the tray.
 
-If it still doesn't work, look for the **Host MCP registration** section in the diagnostics TXT:
+If tools are still missing, inspect **Host MCP registration** in the diagnostics TXT:
 
 | Field | Meaning |
 |---|---|
-| `configuredToolCount` | Number of tools the settings allow |
+| `configuredToolCount` | Number of tools allowed by settings |
 | `registeredToolCount` | Number of tools in DSH's global registry |
-| `liveAdapterCount` | Number of plugin instances running in the same DSH process |
-| `firstBridgeStartupMs` | Total time of the first wait for the plugin bridge to start and register tools |
-| `peerMismatches` | Where the plugin's and DSH's bundled bridge package versions differ |
+| `liveAdapterCount` | Number of plugin instances in the same DSH process |
+| `firstBridgeStartupMs` | Initial wait time for bridge startup and tool registration |
+| `peerMismatches` | Version mismatches between the plugin and DSH's bundled bridge package |
 
-If DSH registered the tools but the current agent still can't see them, DSH may have filtered out global tools by agent scope or a custom preset. Please [report it](Reporting-Issues) with the diagnostics file.
+If DSH registered the tools but the agent still cannot see them, a custom preset or agent scope may be filtering global tools—please [report it](Reporting-Issues) with the diagnostics TXT.
+
+## Private NTFS ACL errors (`[WCU-ACL]` / `storage_untrusted`, `#180`)
+
+Symptom: Connection Doctor Layer 1 reports `storage_untrusted`, or logs show `[WCU-ACL]` stating that the plugin data directory is not a private NTFS folder.
+
+Cause: both Node and PowerShell verify that the plugin data directory (`%USERPROFILE%\.dsh\dsh-computer-use-win` or `WCU_DATA_DIR`) has private NTFS permissions without broad grants (`Everyone`, `BUILTIN\Users`, or unexpected ACEs) and without UNC/device/ADS/reparse-point escapes.
+
+How to troubleshoot safely:
+
+1. **Read Connection Doctor's read-only hints**: Doctor and host logs report the offending ACE source (`inherited` vs `explicit`), rights, and SID markers such as `S-1-1-0 (Everyone)`, `S-1-5-32-545 (BUILTIN\Users)`, or **`[unresolved SID]`**. Doctor **never silently modifies your NTFS ACLs**.
+2. **Inspect ACLs read-only in PowerShell or cmd** (avoid Git Bash / MSYS, which can rewrite Windows paths and `/` flags):
+
+   ```powershell
+   icacls "<your-plugin-data-folder>"
+   ```
+
+3. **Verify scope before any manual edit**:
+   - An `[unresolved SID]` can be an unreachable domain account rather than a deleted account.
+   - Changing a parent directory affects all sibling folders.
+   - `icacls /remove:g` removes every grant for that SID; never run `/inheritance:r`, `/T`, or `/reset` blindly.
+   - If you confirm an explicit `Allow` ACE belongs to a deleted account and decide to remove it manually, back up the ACL first, match the exact explicit `Allow`, SID, rights mask, and inheritance/propagation flags uniquely with `.NET` `FileSystemSecurity.RemoveAccessRuleSpecific` (using `AccessControlSections::Access`), stop on any ambiguity, verify all other `Allow`/`Deny` rules remain intact, and restart your client.
+4. **Privacy redaction**: **Copy summary** and shared diagnostics automatically redact `S-1-5-21-*` and `S-1-12-1-*` SIDs to `<sid>`.
 
 ## The desktop backend won't start
 
-Symptom: every desktop tool fails, and the error contains `Backend process exited` or `WCU_BACKEND_STARTUP_FAILED stage=…`.
+Symptom: every desktop tool fails with `Backend process exited` or `WCU_BACKEND_STARTUP_FAILED stage=…`.
 
-- The plugin runs the desktop backend on the built-in Windows PowerShell 5.1 (`%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`). Make sure it exists and is not blocked by your organization's application control policy.
-- After `stage=` in the error is the stage that failed, and after the colon is the reason. Attach that line and the diagnostics TXT to your issue.
-- The desktop backend runs only on Windows or WSL2; other systems return `WCU_PLATFORM_UNSUPPORTED`.
+- The desktop backend uses the built-in Windows PowerShell 5.1 (`%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`). Confirm it exists and is not blocked by application control policy.
+- After `stage=` is the failing stage, and after the colon is the reason; include that line and the diagnostics TXT in your issue.
+- The desktop backend runs only on Windows or via WSL2 interop; other platforms return `WCU_PLATFORM_UNSUPPORTED`.
 
-## Clicks or typing have no effect
+### Standalone instance is stopped (`#179`)
+
+In standalone clients (Antigravity, Cursor, Codex, etc.), clicking **Stop this instance** on the overlay or pressing `Pause` halts only that CUWin instance until explicitly resumed. Run:
+
+```powershell
+wcu-settings resume --harness <id> --pid <PID>
+```
+
+(Or run `wcu-settings resume --harness <id> --all`, or restart that client / MCP server.)
+
+## Clicks, typing, or blocked actions
 
 | Symptom | Cause and fix |
 |---|---|
-| A click is refused (`POINT_COVERED`) | Another window covers the target point. Move the covering window and try again |
-| A window cannot be operated at all (`ELEVATED_TARGET_DENIED`) | The target runs as administrator, or it is a UAC prompt. The plugin does not operate windows with higher privileges; do this step yourself |
-| Chromium, Electron, WinUI and similar apps don't respond | Some windows ignore background messages. Have DSH use UI Automation controls instead, or switch to **Foreground** |
-| The control tree is sparse and toolbar icons can't be found | Canvases, games, PDFs and similar UIs have no full control tree. DSH falls back to OCR automatically; for icon-heavy UIs, turn on [Local icon detection](Settings-Guide#local-icon-detection) |
-| Typed text is incomplete (`INPUT_TEXT_INCOMPLETE`) | Check what is already in the input box before retrying; part of it may have been typed |
-| In Low disruption, apps opened in the background don't get clicks (`WCU_BACKGROUND_DESKTOP_LIMIT`) | Apps on the hidden desktop only take element actions. When a real click is needed, open the app on your desktop with `desktop:"current"`, see [Work Modes and VMs](Work-Modes-and-VMs#hidden-desktop) |
-| In Low disruption, DSH waits a while before acting | You are holding a key, have uncommitted input-method text, or are in a full-screen app; DSH waits for a safe moment, see [Borrowing the mouse and keyboard](Work-Modes-and-VMs#borrowing-the-mouse-and-keyboard) |
-| It says another chat is using the desktop (`COMPUTER_USE_BUSY`) | Only one chat can use the desktop at a time. Wait for it to finish, or stop it first |
+| Click refused (`POINT_COVERED`) | Another window or overlay covers the target; close or move it and retry |
+| Target window elevated (`ELEVATED_TARGET_DENIED`) or UAC/lock screen (`WCU_SECURE_DESKTOP_BLOCKED`) | Windows UIPI or secure desktop blocks standard-privilege input; complete this step manually or reopen the target app without elevation |
+| Password/OTP/payment blocked (`DESKTOP_PASSWORD_FIELD_BLOCKED` / `HIGH_RISK_CLASS_A` / `WCU_PRIVACY_CURTAIN_ACTIVE`) | Class A protection and Privacy Curtain are active; finish manually then click **I'm done, continue** or send `/wincu resume` |
+| Modal or native OS file dialog blocking (`WCU_TARGET_MODAL_BLOCKED` / `BROWSER_OS_DIALOG_OPEN`) | Handle or close the foreground modal/file dialog first, then continue |
+| Loop or ping-pong halted (`*_LOOP_CIRCUIT_BREAKER`) | Repeated no-progress steps auto-paused; inspect the page or window state and continue |
+| Chromium, Electron, or WinUI app ignores background messages | Switch to UIA controls or **Foreground** mode |
+| Pure-bitmap window (VM console, RDP/VNC, canvas, PDF) has no controls | Use the screenshot pixel coordinate ruler grid **`grid: "coords"`** (`#165`), WinRT OCR, or turn on [Local icon detection](Settings-Guide#local-icon-detection) |
+| Typed text incomplete (`INPUT_TEXT_INCOMPLETE`) | Inspect the field before retrying so text is not duplicated |
+| Hidden-desktop app refuses clicks (`WCU_BACKGROUND_DESKTOP_LIMIT`) | Hidden desktop accepts UIA element actions only; launch with `desktop:"current"` for physical clicks, see [Work Modes and VMs](Work-Modes-and-VMs#hidden-desktop) |
+| Another chat is busy (`COMPUTER_USE_BUSY`) | Only one chat uses the desktop at a time, and same-tab browser writes cannot overlap; wait or stop the other task |
 
 ## Browser
 
-### The extension is installed but not connected
+### Extension stuck on "Waiting for DSH" or `Win32 Error 5` / `ERROR_ACCESS_DENIED`
 
-1. Open the browser (and browser profile) where the extension is installed; the extension tries to connect by itself.
-2. Click the extension icon in the browser toolbar and make sure **Let DSH control this browser** is on.
-3. Check the status under **Your browser** on the settings page:
-   - **Off in Edge**: the extension was turned off, for example by choosing to turn off developer-mode extensions when Edge started. Click **Turn on**.
-   - **Can't connect**: the browser's connector program failed to start, or Windows application control blocked it. Click **Retry**, or use the DSH browser for now.
-4. Click **Connection help** to check the browser profile and the extension switch.
-5. In **Virtual machine** work mode, the extension on this PC is not connected; that is normal.
+1. **Check elevation mismatch first (most common cause)**: if either DSH (or your standalone client) or Chrome/Edge was launched **as Administrator** while the other runs unprivileged, Windows rejects the named-pipe connection with `Win32 Error 5` / `ERROR_ACCESS_DENIED`. Close and reopen **both** as a standard non-elevated user—**never loosen named-pipe ACLs to Everyone**.
+2. **Reconnect and repair bridge config**: click **Reconnect now** in the extension popup (`0.2.0`), verify **Let DSH control this browser** is on, and run Connection Doctor Layer 2 → **Repair local bridge config**.
+3. **Pipe in use (`EADDRINUSE`)**: exit any stale DSH or host process and retry.
+4. **If `ERROR_ACCESS_DENIED` persists with matching privilege levels (`#154`)**: while the popup shows "Waiting for DSH", click **Copy summary** in Doctor or export a diagnostics TXT via **Report a problem**, and post only `listener.state`, `stage`, `reason`, `errorCode`, and `lastHandshakeError` in [#154](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/154) (never post pipe names or keys). Use the DSH dedicated browser meanwhile.
 
-### The extension keeps showing "Waiting for DSH"
+### Persistent cancellation lock (`canceledLock`)
 
-This is being tracked in [#154](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/154): the connector program started by the browser is refused (`ERROR_ACCESS_DENIED`) when it connects to the plugin's pipe, and the root cause is not confirmed yet.
+With Browser Connector `0.2.0`, clicking **Cancel** on Chrome/Edge's native debugging bar activates a persistent safety lock that refuses automatic re-attachment.
 
-1. Upgrade to 0.6.11 or later, which adds staged diagnostics.
-2. While the popup shows "Waiting for DSH", click **Report a problem** to export the diagnostics TXT.
-3. In #154, post only `listener.state`, the browser's `stage`, `reason`, `errorCode` and `lastHandshakeError` (if any) from the **Browser extension** section. Don't upload the full report, pipe names or keys.
-4. Meanwhile, you can use the DSH browser or remote debugging instead.
+**Fix**: open the extension toolbar menu and click **Unlock and reconnect**.
 
-### Chrome is installed in a non-standard location
+### `EXTENSION_UPGRADE_REQUIRED` or `BROWSER_EXTENSION_UPGRADE_REQUIRED`
 
-From 0.6.11, Chromium browsers at a custom path also register the extension's connector program, with guidance on the settings page ([#159](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/159)). Upgrade older versions first.
+- **Cause**: Chrome Web Store and Microsoft Edge Add-ons currently serve **`0.1.2`**, while **`0.2.0`** is submitted for review alongside `v0.7.0`. `0.1.2` still works for basic single-client tasks, but multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
+- **Fix**: update Browser Connector to **`0.2.0`** once store approval lands, or temporarily load the bundled `0.2.0` unpacked extension via **Settings → Computer Use → Web and browser → Use the local extension** (or Doctor → **Open extension guide**). Note that **Firefox has no browser extension**.
 
-### The DSH browser won't start
+### Windows 11 Smart App Control blocking the native host
 
-- After choosing **Custom** and entering the path, click **Check** to see the exact reason.
-- Common reasons for the Firefox family (enterprise policy, missing VC++ runtime, Smart App Control, profile in use) are in [Browser Use](Browser-Use#firefox-family-experimental).
-- For `BROWSER_PROCESS_EXITED`, have DSH open a new tab again; kept sign-ins are not lost.
+On Windows 11 systems with Smart App Control enabled, OS policy may block the locally compiled `.NET` `browser-host` executable. In `v0.7.0`, CUWin **automatically falls back to the Node-host (`host.mjs`)** bridge so you do not need to disable Smart App Control. If Layer 2 still flags an error, click **Repair local bridge config** in Connection Doctor and confirm the DSH runtime (or Node.js 22+ in standalone mode) is intact.
 
-### A site asks you to sign in
+### Portable or non-standard Chromium browsers including Chrome++ (`#159`)
 
-- The DSH browser starts without your sign-ins. Turn on **Keep sign-ins** and sign in once yourself in the blue-framed window, or use your own browser with the extension installed.
-- When Edge is the DSH browser, Microsoft's own sites may already be signed in with the Microsoft account on Windows; choose Chrome if you don't want that.
+For Chrome++ or Chromium installed in a custom directory, enter the `.exe` path under **Settings → Computer Use → Web and browser** or click Connection Doctor Layer 3 → **Register browser** so Native Messaging Host registration and dedicated browser launch both recognize it.
 
-### Remote debugging asks to "Allow" every time
+### WSL2 browser connection (NAT vs Mirrored diagnostics card)
 
-That is the browser's security design, and the plugin cannot remember it. Restarting DSH, changing settings or updating the plugin also means connecting again. Use the browser extension instead.
+Windows Named Pipes cannot cross the WSL2 VM boundary, so the Windows Chrome/Edge extension cannot attach directly from WSL2. Open the **WSL2 diagnostics** card in Connection Doctor to verify your networking mode (`NAT` vs `Mirrored`) and `WSLg` status:
+
+- **Option A (recommended — native Linux browser)**: install Linux Chrome, Chromium, or Edge inside WSL2 as the dedicated browser. Confirm `WSLg` is ready for visible windows, or turn off **Show browser window** to run headless.
+- **Option B (connect to host Windows browser)**: add the following to Windows `%USERPROFILE%\.wslconfig`:
+
+  ```ini
+  [wsl2]
+  networkingMode=mirrored
+  ```
+
+  Run `wsl --shutdown` in Windows PowerShell, reopen WSL2, and enable **Remote debugging** under **Can't install the extension? See alternatives** in Settings.
+
+### Other browser issues
+
+- **Off in Edge**: Edge may turn off unpacked extensions on startup; click **Turn on** in Settings to re-enable it.
+- **Extension disconnected in Virtual machine mode**: expected behavior—VM modes do not connect the host browser extension.
+- **DSH dedicated browser won't start**: choose **Custom**, enter the path, and click **Check**; for `BROWSER_PROCESS_EXITED`, open a new tab (kept sign-ins are preserved); see [Browser Use](Browser-Use#firefox-family-experimental) for experimental Firefox notes.
+- **Remote debugging prompts "Allow" every time**: browser security design that the plugin cannot bypass; prefer Browser Connector.
 
 ## Virtual machines
 
-- Every connection type on the settings page has **Configure connection** or **Check readiness**, whose result points to the step to fix.
-- Each connection's setup steps begin with **Recommended: let DSH do it**; copy it to DSH and let it check for you.
-- Common error codes are in [Error Codes](Error-Codes#virtual-machines), and setup steps in [Work Modes and VMs](Work-Modes-and-VMs#virtual-machine).
+- Each VM backend (Hyper-V, Windows Sandbox, VirtualBox 7.2+, Remote WinRM) provides **Configure connection** or **Check readiness** in Settings.
+- For `WCU_HYPERV_DESKTOP_LOCKED`, unlock the guest VM desktop in Hyper-V Manager and retry.
+- See [Error Codes](Error-Codes#virtual-machines) and [Work Modes and VMs](Work-Modes-and-VMs#virtual-machine).
 
 ## OCR and screenshots
 
-- OCR uses the OCR built into Windows and is tested to work under the default Windows PowerShell 5.1.
-- Screenshots come back as local PNG files. When a window is covered, the screenshot result may be marked `occludedPossible`.
+- OCR uses built-in Windows WinRT OCR in memory (Raw BGRA) and is tested end-to-end under the default Windows PowerShell 5.1.
+- Screenshots return local PNG paths and may carry `occludedPossible` when the window is covered.
 
 ## Still stuck
 
-Please [report it](Reporting-Issues) with the diagnostics TXT, the plugin version, the DSH version and steps to reproduce.
+See [Reporting Issues](Reporting-Issues) to share a redacted **Copy summary**, diagnostics TXT (**Report a problem**), or **Export Replay Report** HTML alongside your plugin version, client/DSH version, and reproduction steps.
