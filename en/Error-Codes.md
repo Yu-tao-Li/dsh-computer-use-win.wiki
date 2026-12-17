@@ -2,15 +2,15 @@
 
 When a tool fails, its result starts with an upper-case error code, for example `COMPUTER_USE_BUSY: …`. The agent handles most errors itself (observing again, trying another way, or asking you for help), and you can also see them in the step details of the chat, exported replay reports, and diagnostic summaries. Press Ctrl+F and search for the code.
 
-This page lists common error codes for `v0.7.0` by category. For codes not listed here, see the repository document [MCP tools](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/wiki/mcp-tools.md), or [report a problem](Reporting-Issues).
+This page lists common error codes for `v0.7.1` by category. For codes not listed here, see the repository document [MCP tools](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/wiki/mcp-tools.md), or [report a problem](Reporting-Issues).
 
 ## Stopping, engine switching, and concurrency
 
 | Code | Meaning | What to do |
 |---|---|---|
 | `COMPUTER_USE_STOPPED_BY_USER` | You pressed Esc, the stop key, Stop in the extension, or **Stop this instance** / `Pause` on the standalone overlay; remaining actions are not run | In DSH, it resumes on the next task or when you say "continue". In standalone mode, per-instance stop halts only that process: run `wcu-settings resume --harness <id> --pid <PID>` (or `--all`) or restart that MCP server (physical `Esc` stays global) |
-| `USER_STOPPED` | You clicked Stop or Cancel in Chrome/Edge through the extension, aborting browser control | The agent must not retry until you explicitly ask again |
-| `USER_CANCELED_LOCKED` | Clicking **Cancel** on Chrome/Edge's debugging bar in Browser Connector `0.2.0` activated the persistent safety lock (`dsh.sess.canceledLock`) | Open the extension popup or side panel and click **Unlock and reconnect** |
+| `USER_STOPPED` | You clicked Stop or Cancel in Chrome, Edge, or Firefox through the extension, aborting browser control | The agent must not retry until you explicitly ask again |
+| `USER_CANCELED_LOCKED` | Clicking **Cancel** on Chrome/Edge's native debugging bar in Computer Use Win Browser Connector `0.2.0` activated the persistent safety lock (`dsh.sess.canceledLock`) | Open the extension popup or side panel and click **Unlock and reconnect** |
 | `COMPUTER_USE_CANCELLED` | DSH cancelled this call before it finished | Usually nothing to do |
 | `WCU_ENGINE_BUSY` | On DSH `0.3.0-rc.3+`, an overlapping tool call from the other control engine (**CUWin Plugin** vs **DSH Official**) arrived in the same chat session while a call from the previous engine was still running | Wait for the in-flight call to finish and retry; this does not lock the UI toggle or the whole turn |
 | `COMPUTER_USE_BUSY` | Another conversation is holding the desktop lock, a batch is still running, or two conversations hit a same-tab browser conflict | Wait for it to finish, or stop it first; passive `wait` wakes early when the desktop lock releases (different-tab browser calls interleave, with a 15 s cross-conversation in-flight wait queue) |
@@ -26,7 +26,7 @@ This page lists common error codes for `v0.7.0` by category. For codes not liste
 | `INVALID_ARGUMENTS` | The arguments don't match the tool definition | Usually corrected by the agent. Also appears when `vision: true` is passed without **Local icon detection** turned on |
 | `WCU_COMPUTER_USE_DISABLED` | **Desktop control** (or both desktop and browser) is turned off in Settings | Turn the switch back on in Settings |
 | `WCU_BROWSER_DISABLED` | The **Browser Use** main switch is off | Turn it on in Settings, or use `/wincu browser on` in the chat |
-| `WCU_DISABLED_IN_SESSION` | Desktop and/or browser control is turned off for this conversation via the composer toggle or `/wincu` | Turn **Computer Use** back on in the chat switch, or run `/wincu on` |
+| `WCU_DISABLED_IN_SESSION` | Desktop and/or browser control is turned off for this conversation via the composer button, **New chat: Always off**, or `/wincu` | Turn **Computer Use** back on in the composer button (if hidden via **Hide composer button…**, restore it under **Settings → Computer Use → Main switches → Show in chat**), or run `/wincu on` |
 | `INVALID_HARNESS_ID`, `INVALID_WCU_DATA_DIR` | Standalone `WCU_HARNESS_ID` or `WCU_DATA_DIR` failed strict local-path validation (e.g. invalid characters, UNC/device path, ADS, symlink/junction, or bare drive root) | Use a harness ID matching `^[a-z][a-z0-9-]{0,31}$` or an absolute local private NTFS path, see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) |
 
 ## Safety, Privacy Curtain, and taint approvals
@@ -144,7 +144,7 @@ This page lists common error codes for `v0.7.0` by category. For codes not liste
 | `BROWSER_DIALOG_OPEN` | The page opened a dialog; other actions fail until it is handled | Accept it with Enter or dismiss it with Esc |
 | `BROWSER_UI_SHORTCUT` | Shortcuts for the browser window itself are not available | Use the dedicated actions for the address bar, new tabs, closing windows and so on |
 | `BROWSER_CLIPBOARD_SHORTCUT` | Copy, cut and paste shortcuts cannot be used in pages | Use `type_text` or `set_value` |
-| `BROWSER_INTERNAL_PAGE` | Browser-internal pages (such as settings) cannot be operated | Use an ordinary web page |
+| `BROWSER_INTERNAL_PAGE`, `RESTRICTED_PAGE` | Browser-internal pages (such as settings) or restricted Mozilla pages on Firefox (`addons.mozilla.org`, `accounts.firefox.com`) cannot be operated | Use an ordinary web page |
 | `BROWSER_NAVIGATION_FAILED` | Opening the URL failed | Check the URL and the network |
 | `BROWSER_TIMEOUT` | Starting the browser or an action timed out | See the table in [Browser Use](Browser-Use#firefox-family-experimental) |
 | `COORDINATE_AMBIGUOUS_MICROTARGET` | Multiple tiny interactive controls crowd the target CSS coordinate (also flagged by `element_info`) | Zoom in on the region or target an explicit `elementId` |
@@ -157,8 +157,9 @@ This page lists common error codes for `v0.7.0` by category. For codes not liste
 
 | Code | Meaning | What to do |
 |---|---|---|
-| `EXTENSION_UPGRADE_REQUIRED` | Connected Browser Connector is `0.1.2`, which does not support multi-client Named Pipe Broker reuse (basic single-client control still works) | Update to extension `0.2.0` (via store update once approved, or local unpacked install from the plugin folder) |
-| `BROWSER_EXTENSION_UPGRADE_REQUIRED` | Task-scoped tab borrowing (`tools` `browser_borrow` / `browser_return`) requires Browser Connector `0.2.0` | Update to extension `0.2.0` and reconnect |
+| `PIPE_ACCESS_DENIED` (`Win32 Error 5` / `EACCES`) | The extension native host was denied access to the local Windows named pipe. Starting in `v0.7.1` (`#187`, `#188`), elevated primary servers append only the minimal current-user client read/write ACE (`0x0012019B`, excluding `FILE_CREATE_PIPE_INSTANCE`, `DELETE`, `WRITE_DAC`, `WRITE_OWNER`, and never granting `Everyone`/`Anonymous` write access; standard non-elevated servers short-circuit). Remaining denials usually indicate cross-account or stale elevated processes | Check **Connection Doctor Layer 2** for boolean elevation status and redacted privilege-mismatch guidance (without auto-modifying NTFS directory ACLs), fully quit elevated or stale processes, restart both browser and client as the same standard user, and click **Repair local bridge config** if needed (never loosen pipe ACLs to `Everyone`) |
+| `EXTENSION_UPGRADE_REQUIRED` | Connected Computer Use Win Browser Connector is `0.1.2`, which does not support multi-client Named Pipe Broker reuse (basic single-client control still works) | Update to `0.2.0`: live now on Microsoft Edge Add-ons; in review on Chrome Web Store (`0.1.2` currently served until approved, or load the bundled `0.2.0` unpacked locally); for Firefox 142+, install the new `v0.7.1` MV3 add-on `0.2.0` (Gecko ID `computer-use-win@computeruse.win`) offline via GitHub Releases or temporarily in `about:debugging` while AMO review is in progress |
+| `BROWSER_EXTENSION_UPGRADE_REQUIRED` | Task-scoped tab borrowing (`tools` `browser_borrow` / `browser_return`) requires Computer Use Win Browser Connector `0.2.0` | Update to extension `0.2.0` and reconnect (live on Edge Add-ons; Chrome Web Store in review with local unpacked available; Firefox 142+ `0.2.0` via GitHub Releases or `about:debugging`) |
 | `BROWSER_DISCONNECTED` | The connection to the browser was lost | Open the page again; the extension reconnects automatically, or click **Reconnect now** in the popup |
 | `BROWSER_PROCESS_EXITED` | The DSH browser process exited (not a network problem) | Open it again with `new-tab`; kept sign-ins are not lost |
 | `BROWSER_ATTACH_UNAVAILABLE` | This browser cannot be connected through remote debugging | Use the browser extension instead |
@@ -167,12 +168,12 @@ This page lists common error codes for `v0.7.0` by category. For codes not liste
 | `BROWSER_PROFILE_BUSY` | Another plugin service is using this Firefox profile | End the other session and try again |
 | `BROWSER_POLICY_BLOCKED` | An enterprise policy turned off developer tools, so the plugin cannot control this browser | Remove the policy or use another browser |
 | `BROWSER_ENGINE_MISMATCH` | The given program is not the expected kind of browser | Check the browser path |
-| `BROWSER_BIDI_UNSUPPORTED` | The Firefox lane does not support this action yet (such as file choosers, `thenKeys`, or batch `target`) | Use Chrome or Edge instead |
+| `BROWSER_BIDI_UNSUPPORTED` | The dedicated browser's experimental headless Firefox WebDriver BiDi lane (distinct from Firefox 142+ Browser Connector `0.2.0`) does not support this action yet (such as file choosers, `thenKeys`, or batch `target`) | Use local Firefox 142+ Browser Connector `0.2.0`, Chrome, or Edge instead |
 | `BROWSER_DISPLAY_UNAVAILABLE` | There is no WSLg in WSL, so the browser window cannot be shown | Turn off **Show window** to run headless |
 | `BROWSER_VISIBILITY_CONFLICT` | Another DSH session is using the same kept profile with a different **Show window** setting | End that session or make the settings match |
 | `BROWSER_SIGNIN_POLICY_CONFLICT` | Another session is using the same browser with a different **Keep sign-ins** setting | End that session or make the settings match |
 | `BROWSER_KEPT_PROFILE_UNSUPPORTED_IN_WSL` | Keeping sign-ins is not supported in WSL yet | Turn off **Keep sign-ins** |
-| `BROWSER_SIGNIN_ALLOWLIST_UNSUPPORTED_IN_FIREFOX` | Firefox does not support **Selected sites** | Use Chrome or Edge, or set the keep scope to **All sites** |
+| `BROWSER_SIGNIN_ALLOWLIST_UNSUPPORTED_IN_FIREFOX` | The dedicated browser's experimental Firefox WebDriver BiDi mode does not support **Selected sites** allowlist isolation | Use local Firefox 142+ Browser Connector `0.2.0`, Chrome, or Edge, or set the keep scope to **All sites** |
 | `WCU_BROWSER_SIGNIN_APPLYING` | Tightened sign-in settings are being applied, and browser actions pause meanwhile | Wait a moment and try again |
 
 ## Virtual machines

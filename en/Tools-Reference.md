@@ -1,8 +1,8 @@
 [简体中文](工具参考) | **English**
 
-The CUWin Plugin (`dsh-computer-use-win` `v0.7.0`) provides **26 MCP tools**: 25 action tools plus 1 management tool, `tools`, keeping tool counts and names backward-compatible. This page is an overview; `tools/list` returned by the server is authoritative for each tool's full schema and bounds, see the repository document [MCP tools](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/wiki/mcp-tools.md).
+**Computer Use Win** (`dsh-computer-use-win` `v0.7.1`) provides **26 MCP tools**: 25 action tools plus 1 management tool, `tools`, keeping tool counts and names backward-compatible. This page is an overview; `tools/list` returned by the server is authoritative for each tool's full schema and bounds, see the repository document [MCP tools](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.1/docs/wiki/mcp-tools.md).
 
-On DSH `0.3.0-rc.3+`, each chat chooses either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive): selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~`16.5 KB` official `computer-use:dsh-cua` system prompt section; switching to **DSH Official** hides all CUWin tools, prompts, and recall so the two context footprints never stack.
+On **DeepSeek Harness** (DSH) `0.3.0-rc.3+`, each chat chooses either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive): selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~`16.5 KB` official `computer-use:dsh-cua` system prompt section; switching to **DSH Official** hides all plugin tools, prompts, and recall so the two context footprints never stack.
 
 ## Naming
 
@@ -72,13 +72,13 @@ Choose under **Settings → Computer Use → Work mode → Tool loading** (or `w
 | **Custom** | The tools you tick | Exposing only selected capabilities |
 
 - `0.6.4` briefly defaulted to Lazy. In `0.6.5` benchmarks, Lazy took about 30% longer than All for the same task (extra management calls plus prompt-cache invalidation when the tool list changes), so **All (26)** remains the default.
-- For chats that rarely need automation, turn control off per chat via the composer switch or pick **Lite / Lazy**.
+- For chats that rarely need automation, turn control off per chat from the neutral composer button, set **Settings → Computer Use → Main switches → New chat** to **Always off** (default is **Last used**), or pick **Lite / Lazy**. You can also choose **Hide composer button…** from the button menu without changing permissions (restore anytime under **Show in chat**).
 - Tools you turn off do not appear in `tools/list`, and direct calls return `TOOL_DISABLED_IN_SETTINGS`. The agent cannot re-enable them through `tools`.
 - Switching presets keeps your custom ticks, and changes take effect after the current action finishes.
 
 ### `v0.7.0` tool-definition size baseline
 
-Measured with `node test/measure-tool-context.mjs --write` (UTF-16 characters, not model tokens); authoritative data is in [`docs/tool-context-sizes.json`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/tool-context-sizes.json):
+`v0.7.1` matches this `v0.7.0` baseline verbatim. Measured with `node test/measure-tool-context.mjs --write` (UTF-16 characters, not model tokens); authoritative data is in [`docs/tool-context-sizes.json`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.1/docs/tool-context-sizes.json) (`version: "0.7.1"`):
 
 | Scenario | Mode | Tools | `tools/list` chars | `instructions` chars |
 |---|---|---:|---:|---:|
@@ -94,7 +94,7 @@ Measured with `node test/measure-tool-context.mjs --write` (UTF-16 characters, n
 
 ### Runtime observation compaction (`v0.7.0`)
 
-In multi-step tasks, per-step observations and screenshots dominate context usage more than static schemas. `v0.7.0` adds:
+In multi-step tasks, per-step observations and screenshots dominate context usage more than static schemas. Introduced in `v0.7.0` and kept in `v0.7.1`:
 
 - **Desktop and browser outline folding**: desktop `detailLevel: "outline"`, linear O(N) pruning, bilingual `focusQuery` subtree expansion, and unchanged static-chrome folding (-69% to -71% on repeat File Explorer/Notepad reads); browser outline compaction (-61.0% on complex pages) with same-document shell folding; lossless `@repeat(N)` homogeneous-sibling folding on both lanes; and `list_windows` noise trimming (-70.7%+).
 - **Whole-response multi-item collection budget**: `batch.collectObservations` traverses multiple same-origin list/email items in one call under a `<10 KiB` UTF-8 budget, keeping short bodies intact, applying 7:3 head+tail truncation to long items, and folding repeated headers/footers.
@@ -104,7 +104,7 @@ In multi-step tasks, per-step observations and screenshots dominate context usag
 
 ## Management tool `tools` (12 operations)
 
-In `v0.7.0`, `windows_computer_use_tools` exposes **12 operations** across four groups:
+In `v0.7.1`, `windows_computer_use_tools` exposes **12 operations** across four groups:
 
 ### 1. Tool discovery and on-demand loading (5)
 
@@ -137,7 +137,7 @@ In `v0.7.0`, `windows_computer_use_tools` exposes **12 operations** across four 
 | `browser_borrow` | Takes `taskId` (1–128 chars), optional `browserId`, and `tabs` (1–20 entries of `{ browserTab \| tabId, access?: "read_only" \| "read_write" }`, default `read_only`) to request user-approved borrowing of already-open non-incognito tabs. Blocks downloads on `read_only` leases and never closes user-owned tabs |
 | `browser_return` | Takes `taskId` (and optional `browserId`) to return all tabs borrowed by that task |
 
-- Both operations are omitted when Browser Use is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
+- Both operations are omitted when Browser Use is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED` (**Computer Use Win Browser Connector `0.2.0`** is live on Microsoft Edge Add-ons, in review on Chrome Web Store, and in Mozilla AMO review for Firefox 142+ `computer-use-win@computeruse.win` with GitHub Releases offline package and `about:debugging` support).
 
 ### 3. Cross-lane artifact management (4)
 
@@ -212,12 +212,12 @@ On browser `snapshot` and `accessibility_tree`, `viewMode: "content"` extracts D
 - **Web pages**: pass the tab ID from `browserLane` in `list_windows` as `browserTab`. `set_value` on `new-tab` uses default routing; `dsh:new-tab` / `agent:new-tab` target the isolated DSH browser; `<browserId>:new-tab` targets a specific connected browser.
 - **Coordinates**: desktop coordinates are signed physical screen pixels (not DPI-scaled; monitors left of or above the primary can be negative). Browser coordinates are CSS viewport pixels.
 - **Screenshots**: returned as local PNG file paths in DSH (`WCU_IMAGE_MODE=file`); inline MCP image blocks by default standalone.
-- **Dual-track outcome confidence**: `v0.7.0` returns structured `v7` outcomes (`confirmed`, `unconfirmed`, `pending`, `rejected`) alongside legacy `verification`. Sent does not prove task success; confirm with `expectEffect`, `observeAfter`, or a read-only check.
+- **Dual-track outcome confidence**: from `v0.7.0`, actions return structured `v7` outcomes (`confirmed`, `unconfirmed`, `pending`, `rejected`) alongside legacy `verification`. Sent does not prove task success; confirm with `expectEffect`, `observeAfter`, or a read-only check.
 - **Task list arguments**: every tool except `health` and `tools` accepts display-only `plan` (up to 8 strings, <= 40 chars each) and `task` (1–8). In **Plan** mode, the first call of each turn must include `plan`.
 
 ## Batch actions `batch`
 
-`batch` runs 1–20 steps in one explicit desktop window or connected Chromium tab, supporting `click`, `double_click`, `move`, `drag`, `scroll`, `type_text`, `keypress`, `focus`, `invoke`, `set_value`, `wait`, `expect`, `scroll_until`, `backtrack`, and `bridge_wait_dialog`.
+`batch` runs 1–20 steps in one explicit desktop window or connected browser tab (Chromium or Firefox extension), supporting `click`, `double_click`, `move`, `drag`, `scroll`, `type_text`, `keypress`, `focus`, `invoke`, `set_value`, `wait`, `expect`, `scroll_until`, `backtrack`, and `bridge_wait_dialog`.
 
 ### Key execution and guard features (`v0.7.0`)
 

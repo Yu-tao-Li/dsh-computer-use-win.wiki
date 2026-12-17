@@ -1,6 +1,6 @@
 **简体中文** | [English](Standalone-MCP-and-Environment-Variables)
 
-CUWin 插件（`dsh-computer-use-win` `v0.7.0`）除原生支持 DeepSeek Harness（DSH）外，本身也是一个零第三方运行时依赖的标准本地 `stdio` MCP 服务，可接入 **22+ 款 Windows AI 客户端**（优先支持 **Antigravity**，以及 Cursor、OpenClaw、WorkBuddy、TRAE、Qoder、OpenCode、Windsurf、Cline、VS Code、Gemini CLI、ZCode、Kimi Code、AutoClaw、LobsterAI、Hermes Agent、Goose、Kilo Code、GitHub Copilot 等）。
+除原生支持 **DeepSeek Harness**（DSH）外，Computer Use Win（`dsh-computer-use-win` `v0.7.1`）本身也是一个零第三方运行时依赖的标准本地 `stdio` MCP 服务，可接入 **22+ 款 Windows AI 客户端**（例如 **Antigravity**、OpenClaw、Cursor、WorkBuddy、TRAE、Qoder，以及 OpenCode、Windsurf、Cline、VS Code、Gemini CLI、ZCode、Kimi Code、AutoClaw、LobsterAI、Hermes Agent、Goose、Kilo Code、GitHub Copilot 等任意本地 `stdio` MCP 客户端）。
 
 本页说明单包分发与默认隔离边界、多客户端接入（`wcu-install`）、独立设置与按实例急停（`wcu-settings`）、与 DSH 使用的区别，以及全部环境变量。完整多端接入指南与可复制提示词也可查看仓库 [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md)。
 
@@ -8,8 +8,8 @@ CUWin 插件（`dsh-computer-use-win` `v0.7.0`）除原生支持 DeepSeek Harnes
 
 环境要求：Windows 10/11 + Node.js 22 或更新版本。
 
-- **唯一 npm 包 `dsh-computer-use-win@0.7.0`**：同时提供 DSH 插件以及三条 CLI 命令：`wcu-mcp`（本地 `stdio` MCP 服务，入口 `mcp/server.mjs`）、`wcu-settings`（独立设置与按实例恢复，入口 `mcp/settings-web.mjs`）和 `wcu-install`（22+ 款 Windows AI 客户端接入与 Antigravity 插件模板）。
-- **默认完全不运行**：多端适配脚本与模板随主包分发，但在安装插件、启动 DSH、启动 MCP、打开设置页或展开 DSH 设置页中的「在其他 AI 客户端中使用」引导卡时**零加载、零探测本机软件、零网络请求、零外部写入**；仅当你显式执行 `wcu-install` 或 `wcu-settings web --harness <id>` 时才按需运行。
+- **唯一 npm 包 `dsh-computer-use-win@0.7.1`**：同时提供 DSH 插件以及三条 CLI 命令：`wcu-mcp`（本地 `stdio` MCP 服务，入口 `mcp/server.mjs`）、`wcu-settings`（独立设置与按实例恢复，入口 `mcp/settings-web.mjs`）和 `wcu-install`（22+ 款 Windows AI 客户端接入与 Antigravity 插件模板）。
+- **默认完全不运行**：多端适配脚本与模板随主包分发，但在安装插件、启动 DeepSeek Harness、启动 MCP、打开设置页或展开设置页底部的 **配置其他 AI 客户端** 卡片（`内置 22 款 · MCP 通用`）时**零加载、零探测本机软件、零网络请求、零外部写入**；仅当你显式执行 `wcu-install` 或 `wcu-settings web --harness <id>` 时才按需运行。
 
 推荐使用一条命令全局安装，避免写入临时的 `_npx` 缓存路径；以后只需执行 `npm install -g dsh-computer-use-win@latest` 并重启各客户端即可原地升级，无需重新改配置：
 
@@ -18,7 +18,7 @@ CUWin 插件（`dsh-computer-use-win` `v0.7.0`）除原生支持 DeepSeek Harnes
 npm install -g dsh-computer-use-win
 ```
 
-如果你已使用 DSH Desktop，也可打开 **设置 → 电脑操控 → 高级 → 在其他 AI 客户端中使用**（默认折叠，零联网、零探测）查看 22+ 款客户端清单、复制单包安装与 `--dry-run` 预览命令，或一键复制发给 DSH 的配置提示词。
+如果你已使用 DeepSeek Harness Desktop，也可打开 **设置 → 电脑操控** 底部的 **配置其他 AI 客户端** 独立卡片（标注 `内置 22 款 · MCP 通用`，零扫描、零联网、零外部写入），通过快捷选项（Antigravity、OpenClaw、Cursor、WorkBuddy、TRAE、Qoder）或下拉菜单查看全部 22 款内置客户端、复制单包安装与 `--dry-run` 预览命令，或一键复制发给 DSH 的配置提示词；任意其他 MCP 客户端也可直接通过 `wcu-mcp` 接入。
 
 ### 手动配置标准 `stdio` MCP
 
@@ -53,7 +53,7 @@ npm install -g dsh-computer-use-win
 | **精确片段模式（`snippet_only`）** | 15 | **`antigravity`**、`openclaw`、`workbuddy`（含 CodeBuddy）、`trae`（国际版/CN）、`qoder`、`opencode`（JSONC）、`zcode`、`kimi-code`、`autoclaw`、`lobsterai`、`hermes`（YAML）、`goose`（YAML）、`kilocode`（JSONC）、`copilot`（CLI）、`codex`（TOML，支持 `--use-cli`） | 针对 JSONC / TOML / YAML 或多形态产品输出精确可粘贴片段与路径说明，不覆盖原生文件 |
 | **内置浮窗品牌识别 / 通用 `stdio`** | 2+ | `qwen-work`（千问办公）、`doubao-work`（豆包工作）及任意自定义 `stdio` 客户端 | 在客户端「自定义本地命令 / `stdio` MCP」中填写 `node.exe`、`.../dsh-computer-use-win/mcp/server.mjs` 与 `WCU_HARNESS_ID=<id>` |
 
-> 仅支持远程 SSE URL 连接器的客户端（例如百度搭子 DuMate）无法拉起本地 `stdio` 子进程；出于安全原则，CUWin 默认不暴露未鉴权的本机 HTTP/SSE 远控端点，暂不支持直连。
+> 仅支持远程 SSE URL 连接器的客户端（例如百度搭子 DuMate）无法拉起本地 `stdio` 子进程；出于安全原则，Computer Use Win 默认不暴露未鉴权的本机 HTTP/SSE 远控端点，暂不支持直连。
 
 ### 常用 `wcu-install` 命令
 
@@ -86,9 +86,9 @@ wcu-install check-update
 
 ## 独立设置、本机 Web 设置页与按实例急停（`wcu-settings`，`#179`）
 
-在非 DSH 客户端中运行时，CUWin 自动启用按客户端严格隔离的数据目录、动态品牌浮窗与按实例急停机制：
+在非 DSH 客户端中运行时，Computer Use Win 自动启用按客户端严格隔离的数据目录、动态品牌浮窗与按实例急停机制：
 
-- **数据隔离与共享扩展根**：每个独立客户端通过 `WCU_HARNESS_ID=<id>`（未设置时默认 `wincu`）将独立设置、工作流和经验保存在 `%LOCALAPPDATA%\win-computer-use\harnesses\<id>`（或显式 `WCU_DATA_DIR`），与 DSH 的 `%USERPROFILE%\.dsh\dsh-computer-use-win` 完全隔离。Chrome/Edge 扩展的每用户 Native Messaging 主机注册与密钥目录保持跨客户端共享，配对不会互相覆盖。
+- **数据隔离与共享扩展根**：每个独立客户端通过 `WCU_HARNESS_ID=<id>`（未设置时默认 `wincu`）将独立设置、工作流和经验保存在 `%LOCALAPPDATA%\win-computer-use\harnesses\<id>`（或显式 `WCU_DATA_DIR`），与 DSH 的 `%USERPROFILE%\.dsh\dsh-computer-use-win` 完全隔离。Edge / Chrome / Firefox 142+ 扩展的每用户 Native Messaging 主机注册（Firefox 注册 `com.dsh.computer_use.firefox.json` 至 `HKCU\Software\Mozilla\NativeMessagingHosts`）与密钥目录保持跨客户端共享，配对不会互相覆盖。
 - **动态品牌浮窗与按实例急停（`#179`）**：浮窗按当前客户端显示品牌（如 `Antigravity 正在使用你的电脑`），仅展示白名单动作文案与活跃调用数，绝不显示原始参数、窗口标题、网址或模型思考。点击浮窗上的 **停止本实例** 或按 `Pause` 键仅停止当前这一路 MCP 实例，不影响同机其他客户端（物理 `Esc` 仍保持全局急停）。
 - **人工显式恢复（绝不静默恢复）**：独立实例被停止后，报错中会给出带 `--harness` 与 `--pid` 的精确恢复命令，由你本人在终端运行 `wcu-settings resume` 或重启该 MCP 服务后恢复。
 
@@ -115,23 +115,27 @@ wcu-settings check-update
 
 ### 独立模式自动连接浏览器扩展（`0.2.0`）
 
-当本机当前用户已完成浏览器扩展连接程序登记（共享 `browser-host/secret` 存在且路径无符号链接/目录联接）时，独立运行的 `wcu-mcp` 会在启动时自动发现并连接每用户 Named Pipe Broker，无需重复手工配对（如需关闭自动连接，可设 `WCU_BROWSER_EXTENSION=0`）。
+当本机当前用户已完成 **Computer Use Win 浏览器连接扩展** 的原生宿主登记（共享 `browser-host/secret` 存在且路径无符号链接/目录联接）时，独立运行的 `wcu-mcp` 会在启动时自动发现并连接每用户 Named Pipe Broker，无需重复手工配对（如需关闭自动连接，可设 `WCU_BROWSER_EXTENSION=0`）。
 
-- **扩展版本说明**：Chrome 网上应用店和 Microsoft Edge 加载项商店当前线上版本为 **`0.1.2`**，**`0.2.0`** 已随 `v0.7.0` 提交审核（过审后自动更新，也可从插件目录本地加载未打包扩展）。
-- 旧版 `0.1.2` 仍兼容单客户端基础操控，但在多个客户端/会话通过 Named Pipe Broker 共享复用时会返回 `EXTENSION_UPGRADE_REQUIRED`，调用 `browser_borrow` / `browser_return` 会返回 `BROWSER_EXTENSION_UPGRADE_REQUIRED`；升级到 **`0.2.0`** 后即可完整支持多客户端并发共享与任务级标签页借还。
+- **扩展版本与浏览器状态（`v0.7.1` / `0.2.0`）**：
+  - **Microsoft Edge 加载项商店**：**`0.2.0`** 已上线，可直接安装或更新。
+  - **Chrome 应用商店**：**`0.2.0`** 审核中（过审前线上仍提供 **`0.1.2`**，也可从插件目录本地加载未打包扩展）。
+  - **Firefox 142+ MV3 扩展 `0.2.0`**（`v0.7.1` 新增，`#186`，Gecko ID `computer-use-win@computeruse.win`）：支持通过 GitHub Releases 离线安装或 `about:debugging` 临时载入（Mozilla AMO 商店审核中），注册 `com.dsh.computer_use.firefox.json` 至 `HKCU\Software\Mozilla\NativeMessagingHosts`，支持三档权限、30 分钟内存同源授权、3 页签侧栏（**实时任务 / 资料库 / 权限与诊断**，隐藏示教录制）、隐私幕布、A/B 类门禁与多客户端会话隔离，声明 `browsingActivity`、`websiteContent` 与可选 `bookmarksInfo`（无可选 `notifications`），与实验性无头 Firefox WebDriver BiDi 相互独立。
+- **提权命名管道修复（`#187`、`#188`）**：当独立客户端或主服务以管理员权限运行、而浏览器在普通权限下启动扩展宿主时，`v0.7.1` 仅为提权主监听管道按当前用户 SID 追加最小客户端读写 ACE `0x0012019B`（不含创建管道实例、删除、`WRITE_DAC`、`WRITE_OWNER`，绝不向 `Everyone`/`Anonymous` 开放写权限）；`wcu-settings doctor` 第 2 层保留布尔型提权状态，并在 `PIPE_ACCESS_DENIED` 时给出脱敏排查指引且不修改 NTFS ACL。
+- 旧版 Chrome `0.1.2` 仍兼容单客户端基础操控，但在多个客户端/会话通过 Named Pipe Broker 共享复用时会返回 `EXTENSION_UPGRADE_REQUIRED`，调用 `browser_borrow` / `browser_return` 会返回 `BROWSER_EXTENSION_UPGRADE_REQUIRED`；升级到 **`0.2.0`** 后即可完整支持多客户端并发共享与任务级标签页借还。
 
 ## 和在 DSH 里用的区别
 
 | | 在 DSH 里 | 独立运行（非 DSH 客户端） |
 |---|---|---|
-| 设置方式 | DSH 设置页（支持 3 个场景预设与实时表单） | `wcu-settings`（CLI 与本地 `127.0.0.1` Web 设置页）+ 环境变量 |
+| 设置方式 | DSH 设置页（支持 3 档场景预设：日常协作 / 极速前台 / 隐私隔离，与常驻自动检测状态条） | `wcu-settings`（CLI 与本地 `127.0.0.1` Web 设置页）+ 环境变量 |
 | 数据目录 | `%USERPROFILE%\.dsh\dsh-computer-use-win`（可用 `DSH_HOME` 改根） | `%LOCALAPPDATA%\win-computer-use\harnesses\<WCU_HARNESS_ID>`（默认 `wincu`）或显式 `WCU_DATA_DIR` |
 | 默认工具 | 全部 26 项（可在设置页切换） | 全部 26 项（用 `wcu-settings`、`WCU_TOOL_MODE` 或 `WCU_ENABLED_TOOLS` 调整） |
 | 敏感操作（读本机文件、上传、带参数启动程序等） | 由 DSH 弹出批准 | **默认拒绝**，需要用环境变量明确放行 |
 | 截图返回 | 以本地 PNG 路径返回（`WCU_IMAGE_MODE=file`） | 默认返回内联 MCP 图片块（可设 `WCU_IMAGE_MODE=file`） |
 | 接管浮窗 | 按 DSH 一轮对话显示 | 按单次调用显示，自动带客户端品牌（如 `Antigravity 正在使用你的电脑`） |
 | 停止与恢复 | 下一轮对话自动恢复 | 按实例停止（**停止本实例** / `Pause`）仅停当前进程，需显式 `wcu-settings resume --harness <id> --pid <PID>`（或 `--all`）或重启；物理 `Esc` 保持全局 |
-| 浏览器扩展 | 自动登记并接入共享每用户 Named Pipe Broker | 自动复用已登记的共享每用户 Named Pipe Broker（多端共享需扩展 `0.2.0`，`0.1.2` 报 `EXTENSION_UPGRADE_REQUIRED`） |
+| 浏览器扩展 | 自动登记并接入共享每用户 Named Pipe Broker（Edge / Chrome / Firefox 142+） | 自动复用已登记的共享每用户 Named Pipe Broker（Edge / Chrome / Firefox 142+；多端共享需扩展 `0.2.0`，Chrome `0.1.2` 报 `EXTENSION_UPGRADE_REQUIRED`） |
 | 工具列表变化 | DSH 桥接自动刷新 | 客户端需处理 `notifications/tools/list_changed`，否则需手动刷新或重连 |
 
 ## 环境变量

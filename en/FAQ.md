@@ -6,15 +6,15 @@ For specific errors, see [Troubleshooting](Troubleshooting) and [Error Codes](Er
 
 ### What does this plugin do?
 
-The CUWin Plugin (`dsh-computer-use-win`, `v0.7.0`) lets DeepSeek Harness (DSH) and 22+ other Windows AI clients read and operate your Windows desktop apps and web pages: inspect controls, click, type, switch windows, fill web forms, bridge verified files and snippets between desktop and browser, and confirm each step. It is open source under the MIT license and adapted from [cgissing/windows-computer-use](https://github.com/cgissing/windows-computer-use).
+**Computer Use Win** (`dsh-computer-use-win`, `v0.7.1`, 2026-12-17) lets DeepSeek Harness (DSH) and 22+ other Windows AI clients (any MCP-compatible client can connect via `wcu-mcp`) read and operate your Windows desktop apps and web pages: inspect controls, click, type, switch windows, fill web forms, bridge verified files and snippets between desktop and browser, and confirm each step. It is open source under the MIT license and adapted from [cgissing/windows-computer-use](https://github.com/cgissing/windows-computer-use).
 
 ### How does CUWin Plugin work with DSH `0.3.0-rc.3`'s built-in Computer Use?
 
-DSH `0.3.0-rc.3` enables its built-in Computer Use by default. In `v0.7.0`, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run simultaneously:
+DSH `0.3.0-rc.3` enables its built-in Computer Use by default. Starting in `v0.7.0`, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run simultaneously:
 
-- The composer switch beside the message box is enabled by default, with **CUWin Plugin** as the default control engine (`desktopEngine: "wincu"`). You can switch per chat at any time.
+- The neutral composer button beside the message box is shown by default; starting in `v0.7.1`, **New chat** defaults to **Last used** (initially on with **CUWin Plugin** `desktopEngine: "wincu"`, with a one-time upgrade migration from legacy `off` / follow-global settings). You can switch per chat at any time, or choose **Hide composer button…** in its menu to hide the entry across all chats without changing permissions or engine selection (restore anytime under **Settings → Computer Use → Main switches → Show in chat**).
 - Selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~16.5 KB `computer-use:dsh-cua` system prompt section via `tools.guard` and `system-prompt/assemble` without editing official settings (uninstalling restores official CUA cleanly).
-- Selecting **DSH Official** pauses and hides all CUWin tools, prompts, learned recall, and CUWin-only quick actions while remembering your previous CUWin lane combination across reloads. If official CUA is disabled, it displays **Inactive** without silently falling back to CUWin.
+- Selecting **DSH Official** pauses and hides all Computer Use Win tools, prompts, learned recall, and plugin-only quick actions while remembering your previous lane combination across reloads. If official CUA is disabled, it displays **Inactive** without silently falling back to Computer Use Win.
 
 For a side-by-side comparison of technical focus, see [discussion #175](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/175) (Chinese).
 
@@ -28,12 +28,12 @@ Under **CUWin Plugin**, Desktop and Browser can be toggled independently. The to
 
 ### Can I use it outside DSH? Which Windows AI clients are supported?
 
-Yes. `v0.7.0` supports **22+ Windows AI clients** from the single `dsh-computer-use-win` package—providing the local `stdio` MCP server (`wcu-mcp`), local Web Settings UI (**`wcu-settings web --harness <id>`**), and on-demand setup CLI (`wcu-install`, strictly dormant by default until explicitly run):
+Yes. `v0.7.1` ships **22 curated Windows AI client presets** (and works with any MCP client via `wcu-mcp`) from the single `dsh-computer-use-win` package—providing the local `stdio` MCP server (`wcu-mcp`), local Web Settings UI (**`wcu-settings web --harness <id>`**), and on-demand setup CLI (`wcu-install`, strictly dormant by default until explicitly run):
 
 - **Snippet-only clients (`snippet_only`, 15)**: **Antigravity** (`antigravity`, also supporting `wcu-install plugin antigravity --prefer-external-browser on` to install the native plugin and prefer your external browser), `openclaw`, `workbuddy` (CodeBuddy), `trae`, `qoder`, `opencode`, `zcode`, `kimi-code`, `autoclaw`, `lobsterai`, `hermes`, `goose`, `kilocode`, `copilot`, and more; the overlay also recognizes QwenWork (`qwen-work`) and Doubao Work (`doubao-work`).
 - **Auto-merge JSON clients (7)**: `cursor`, `vscode`, `gemini-cli`, `windsurf`, `cline`, and 2 additional JSON clients (run `wcu-install list` for the full ID table).
 
-Standalone clients isolate settings and data per `WCU_HARNESS_ID` and auto-connect to the local Chrome/Edge extension. See [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables).
+Standalone clients isolate settings and data per `WCU_HARNESS_ID` and auto-connect to the local Chrome/Edge/Firefox extension. See [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables).
 
 ### Which systems are supported?
 
@@ -56,24 +56,24 @@ The plugin is free and open source. Model usage costs depend on the model provid
 
 ### Can I keep using my PC while it works?
 
-Yes. The default **Everyday office (Default)** preset uses **Low disruption** mode, completing most steps in the background through UI Automation and borrowing the physical mouse/keyboard only when needed before returning focus and the pointer. Use **Privacy isolated** when screen sharing or isolating learning, or **Fast foreground** when you step away. See [Work Modes and VMs](Work-Modes-and-VMs).
+Yes. The default **Daily collaboration (Default)** preset uses **Low disruption** mode, completing most steps in the background through UI Automation and borrowing the physical mouse/keyboard only when needed before returning focus and the pointer. Use **Fast foreground** when you step away, or **Privacy isolated** when screen sharing or isolating learning. See [Work Modes and VMs](Work-Modes-and-VMs).
 
 ### How do I stop it?
 
 - During keyboard/mouse takeover: press `Esc` (or your custom stop key), or park the physical cursor in the top-left corner for 500 ms (physical corner failsafe).
 - During web or background actions: click DSH's stop button, click **Stop** in the extension menu, or click **Cancel** on the browser debugging bar.
-- In standalone clients (`#179`): clicking **Stop this instance** on the overlay or pressing `Pause` halts only that CUWin instance (physical `Esc` stays global); resume via `wcu-settings resume --harness <id> --pid <PID>` or restart that instance.
+- In standalone clients (`#179`): clicking **Stop this instance** on the overlay or pressing `Pause` halts only that Computer Use Win instance (physical `Esc` stays global); resume via `wcu-settings resume --harness <id> --pid <PID>` or restart that instance.
 
 See [Stop at any time](Safety-and-Privacy#stop-at-any-time).
 
 ### Will login, QR codes, or CAPTCHAs hit a 90-second timeout?
 
-No. `v0.7.0` **human handoff** (`HandoffStore`) detaches login, password, OTP, payment, and CAPTCHA waits from the 90-second tool timeout and turns on the **Privacy Curtain** (pausing screenshots and DOM/UIA reads). After completing the step yourself, click **I'm done, continue** or send `/wincu resume`; CUWin performs a read-only verification (`resuming_verify`) before resuming writes and never blindly replays the previous write.
+No. Introduced in `v0.7.0`, **human handoff** (`HandoffStore`) detaches login, password, OTP, payment, and CAPTCHA waits from the 90-second tool timeout and turns on the **Privacy Curtain** (pausing screenshots and DOM/UIA reads). After completing the step yourself, click **I'm done, continue** or send `/wincu resume`; Computer Use Win performs a read-only verification (`resuming_verify`) before resuming writes and never blindly replays the previous write.
 
 ### What do `Ctrl+Shift+K` and `/wincu` slash commands do?
 
 - **`Ctrl+Shift+K`**: opens the global quick command palette in DSH (IME-safe) to run Connection Doctor, pause or resume handoff, export the latest Replay Report, toggle **Compact / Full** view density, or launch saved workflows.
-- **`/wincu` local commands (zero model tokens)**: starting in `v0.7.0`, **6 local commands** stay registered even when the Chat switch is hidden: `/wincu status`, `/wincu doctor`, `/wincu pause`, `/wincu resume`, `/wincu workflows` (`wf`), and `/wincu save-workflow` (`save-wf`). When the Chat switch is shown, `/wincu on|off|toggle|desktop|browser|engine` also switch lanes or engines directly in chat.
+- **`/wincu` local commands (zero model tokens)**: starting in `v0.7.0`, **6 local commands** stay registered even when you choose **Hide composer button…** or turn off **Settings → Computer Use → Main switches → Show in chat**: `/wincu status`, `/wincu doctor`, `/wincu pause`, `/wincu resume`, `/wincu workflows` (`wf`), and `/wincu save-workflow` (`save-wf`). When **Show in chat** is enabled, `/wincu on|off|toggle|desktop|browser|engine` also switch lanes or engines directly in chat.
 
 ### Which apps can it operate? What about pure-bitmap VM or RDP/VNC windows?
 
@@ -84,26 +84,35 @@ The plugin prefers Windows UI Automation (UIA) and also provides structured Offi
 | Win32, WinForms, WPF | Clear controls; most reliable |
 | UWP, WinUI (such as Calculator, Win11 Notepad) | Rich controls; targeting by window handle is reliable |
 | Electron and Chromium-based apps | Page controls readable; deep trees compacted automatically |
-| Pure-bitmap windows (VM consoles, RDP/VNC, canvases, PDFs, games) | Minimal UIA trees; `v0.7.0` adds a pixel coordinate ruler grid **`grid: "coords"`** (`#165`) alongside WinRT OCR and optional local OmniParser |
+| Pure-bitmap windows (VM consoles, RDP/VNC, canvases, PDFs, games) | Minimal UIA trees; pixel coordinate ruler grid **`grid: "coords"`** (`#165`, added in `v0.7.0`) works alongside WinRT OCR and optional local OmniParser |
 
 Apps running as administrator and UAC prompts are out of reach. See the repository document [App Technology Matrix](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/wiki/app-technology-matrix.md).
 
 ### What is the difference between Browser Connector `0.1.2` and `0.2.0`? Which version is in the stores?
 
-Chrome Web Store and Microsoft Edge Add-ons **currently serve `0.1.2`**; **`0.2.0`** is submitted for store review alongside `v0.7.0` (available via store update once approved, or via local unpacked install from the plugin folder).
+Current distribution status for **Computer Use Win Browser Connector** `0.2.0`:
 
-- **Backward compatibility**: `0.1.2` continues to work for basic single-client control, but multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
-- **Features requiring `0.2.0`**: **Strict / Balanced / Trusted sites** 3-tier access modes + `#178` **Allow this site (session)** (in-memory same-origin grant up to 30 min, auto-detached on expiry or cross-origin nav, never granting close rights on user tabs), optional `notifications` permission, `chrome.storage.session` MV3 restart reconciliation, 4-tab side panel (**Live Tasks / Recording / Library / Access & Diagnostics**) + `Ctrl+K` palette, Level-4 PageOps (ProseMirror/Slate/Lexical/Feishu rich-text & virtual selects), task-scoped borrowing of up to 20 open tabs (`read_only`/`read_write`, never closing user tabs), Class B 6-factor confirmations (warning on up to 5 pre-checked checkboxes in the same `<form>`), multi-client Named Pipe Broker, Win11 Smart App Control Node-host fallback, popup **Reconnect now**, and the persistent debugging-bar Cancel lock.
+- **Microsoft Edge Add-ons**: **`0.2.0` is live** for direct install or update.
+- **Chrome Web Store**: **`0.2.0` is in review** (`0.1.2` is currently served until approved; you can wait for the store update or load the bundled `0.2.0` unpacked locally).
+- **Firefox 142+ (new in `v0.7.1`, `#186`)**: MV3 add-on **`0.2.0`** (Gecko ID `computer-use-win@computeruse.win`) is in review on Mozilla AMO and available now via offline install from GitHub Releases or temporary load in `about:debugging`.
+
+Compatibility and capabilities:
+
+- **Backward compatibility**: `0.1.2` on Chrome/Edge continues to work for basic single-client control, but multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
+- **Features requiring `0.2.0`**: **Strict / Balanced / Trusted sites** 3-tier access modes + `#178` **Allow this site (session)** (in-memory same-origin grant up to 30 min, auto-detached on expiry or cross-origin nav, never granting close rights on user tabs), task-scoped borrowing of up to 20 open tabs (`read_only`/`read_write`, never closing user tabs), Class B 6-factor confirmations (warning on up to 5 pre-checked checkboxes in the same `<form>`), multi-client Named Pipe Broker (`v0.7.1` `#187`/`#188` also fixes same-user `EACCES` pipe denials between elevated primary servers and standard-privilege browser extension hosts), Win11 Smart App Control Node-host fallback, popup **Reconnect now**, and the `Ctrl+K` palette. Chrome/Edge `0.2.0` includes the 4-tab side panel (**Live Tasks / Recording / Library / Access & Diagnostics**), optional `notifications`, `chrome.storage.session` restart reconciliation, Level-4 PageOps, and the persistent debugging-bar Cancel lock; Firefox 142+ `0.2.0` provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages, and reports `trustedClick: false`.
 
 See [Browser Use](Browser-Use).
 
 ### Is Firefox supported?
 
-**Browser Connector is Chrome/Edge only — Firefox has no browser extension.** DSH's dedicated browser supports Firefox experimentally via headless WebDriver BiDi (background only, no per-site sign-in persistence). Use Chrome or Edge when you need a visible window, signed-in local tabs, or manual sign-in.
+**Yes, via two distinct paths:**
+
+1. **Firefox 142+ Browser Connector `0.2.0` (new in `v0.7.1`, `#186`)**: the MV3 **Computer Use Win Browser Connector** add-on (Gecko ID `computer-use-win@computeruse.win`) connects directly to your visible, signed-in Firefox tabs. While Mozilla AMO store review is in progress, install it offline from GitHub Releases or load it temporarily in `about:debugging`. It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages (`addons.mozilla.org`, `accounts.firefox.com`), and reports `trustedClick: false` for synthetic WebExtension events.
+2. **DSH dedicated browser (experimental headless WebDriver BiDi)**: separate from the Firefox extension above, this background-only lane runs headless with no per-site sign-in allowlist isolation. If a site requires native `isTrusted` clicks or workflow recording, use Chrome/Edge or the dedicated lane.
 
 ### Are portable or non-standard Chromium browsers like Chrome++ supported?
 
-Yes (`#159`). Enter the custom `.exe` path under **Settings → Computer Use → Web and browser** or click **Register browser** in Connection Doctor so CUWin registers the Native Messaging Host and supports both extension connectivity and dedicated browser launch.
+Yes (`#159`, `#186`). Enter the custom `.exe` path (Chrome++, portable Chromium, or custom `firefox.exe`) under **Settings → Computer Use → Web and browser** or click **Register browser** in Connection Doctor so Computer Use Win registers the Native Messaging Host and supports both extension connectivity and browser launch.
 
 ### Are multiple monitors and high DPI supported?
 
@@ -121,7 +130,7 @@ Yes. Click **Save as Workflow** on a completed turn summary (or send `/wincu sav
 
 ### Do the tools take up a lot of context?
 
-You can pick a tool loading preset. Exact `v0.7.0` measurements from `docs/tool-context-sizes.json`:
+You can pick a tool loading preset. Exact `v0.7.1` measurements from `docs/tool-context-sizes.json`:
 
 | Preset | Tools | `tools/list` (UTF-16 chars) | `instructions` (UTF-16 chars) |
 |---|---:|---:|---:|
@@ -135,7 +144,7 @@ In addition, selecting **CUWin Plugin** on DSH `0.3.0-rc.3` strips the ~16.5 KB 
 
 ### Will screenshots flood the chat?
 
-No. Screenshots return as local PNG file paths rather than raw image bytes in text. `v0.7.0` also uses lossless PNG Sub filtering, exact frame-hash deduplication (`skipIfUnchanged`), and host-side compaction of older temporary screenshots.
+No. Screenshots return as local PNG file paths rather than raw image bytes in text. Computer Use Win uses lossless PNG Sub filtering, exact frame-hash deduplication (`skipIfUnchanged`), and host-side compaction of older temporary screenshots.
 
 ## Privacy and safety
 
@@ -145,7 +154,7 @@ UI reading, OCR, icon detection, screenshots, and input all run on the Windows d
 
 ### Could it pay for or delete something on its own?
 
-Even under DSH's **Full Access** preset, `v0.7.0` enforces Class A password/OTP/payment human blind takeover, desktop high-risk `hardGate` (such as `Shift+Delete`, destructive terminal commands, and admin/script hosts), CaMeL cross-origin taint and secret-egress blocking, and Browser Connector `0.2.0` site approvals and Class B 6-factor confirmations. Because automated checks still cannot infer the business meaning of every ordinary web button, state "confirm with me first" in your prompt for sends, payments, or deletions, and run risky work in a sandbox or VM. See [Two layers of confirmation](Safety-and-Privacy#two-layers-of-confirmation).
+Even under DSH's **Full Access** preset, `v0.7.1` enforces Class A password/OTP/payment human blind takeover, desktop high-risk `hardGate` (such as `Shift+Delete`, destructive terminal commands, and admin/script hosts), CaMeL cross-origin taint and secret-egress blocking, and Computer Use Win Browser Connector `0.2.0` site approvals and Class B 6-factor confirmations. Because automated checks still cannot infer the business meaning of every ordinary web button, state "confirm with me first" in your prompt for sends, payments, or deletions, and run risky work in a sandbox or VM. See [Two layers of confirmation](Safety-and-Privacy#two-layers-of-confirmation).
 
 ### Are passwords recorded?
 

@@ -13,7 +13,7 @@ Each step follows a Look → Locate → Act → Confirm loop:
 | Act | Works on controls or the page directly in the background first, and briefly borrows the mouse and keyboard only when needed |
 | Confirm | Attaches a delta observation or waits for the expected change, then checks the result |
 
-In `v0.7.0`, both web and desktop lanes return a unified four-state outcome (`confirmed` / `unconfirmed` / `pending` / `rejected`). Interactive tools support `observeAfter` for inline delta observations, paired with **13** inline `expectEffect` checks or **6** `wait_for` conditions (`window`, `element`, `text`, `url`, `network_idle`, `network_status`) to verify that the window or page actually changed. Saying **what counts as done** in your prompt remains the best way to keep verification tight.
+Since `v0.7.0`, both web and desktop lanes return a unified four-state outcome (`confirmed` / `unconfirmed` / `pending` / `rejected`). Interactive tools support `observeAfter` for inline delta observations, paired with **13** inline `expectEffect` checks or **6** `wait_for` conditions (`window`, `element`, `text`, `url`, `network_idle`, `network_status`) to verify that the window or page actually changed. Saying **what counts as done** in your prompt remains the best way to keep verification tight.
 
 ## Tips for giving tasks
 
@@ -64,7 +64,7 @@ Saved workflows:
 | Compact takeover capsule & softer edge glow | Appears the first time a turn uses the real mouse or keyboard, alongside the DSH pointer. Press `Pause` or hover over the pause zone for 300 ms for a non-activating soft pause. Web-only work, reading the screen, and background actions do not show them. | Takeover cues and stopping |
 | Shrink DSH | Only in Foreground mode: the DSH main window shrinks to the top-right corner and restores when the turn ends. | Takeover cues and stopping → Shrink DSH |
 | Blue-framed browser | The DSH browser has a blue window frame; the active tab shows a blue arrow icon; a small glowing arrow on the page marks where DSH clicks. | Web and browser |
-| "DSH" tab group & side panel | Through the browser extension, newly opened tabs go into a blue "DSH" tab group. Extension `0.2.0` adds a 4-tab side panel (Live Tasks / Recording / Library / Access & Diagnostics) and task-scoped borrowing of existing tabs. | Web and browser → Your browser |
+| "DSH" tab group & side panel | Through the browser extension, newly opened tabs go into a blue "DSH" tab group. Extension `0.2.0` provides a 4-tab side panel on Edge/Chrome (Live Tasks / Recording / Library / Access & Diagnostics), a 3-tab sidebar on Firefox 142+ (Live Tasks / Library / Access & Diagnostics, no Recording), and task-scoped borrowing of existing tabs. | Web and browser → Your browser |
 
 ![The live task list at the bottom of the chat](https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/desktop-task-list-en.png)
 
@@ -111,11 +111,11 @@ The turn summary row also includes three action buttons:
 | How | When it works | What happens |
 |---|---|---|
 | **Pause** key or 300 ms hover on the takeover capsule's pause zone | While takeover cues or the overlay are shown | **Soft pause:** pauses automation without stealing focus and opens human handoff; click **I'm done, continue** or run `/wincu resume` to continue |
-| **Esc** or the extra stop key | After the turn has used the real mouse or keyboard (still active with the banner hidden) | **Stops the turn at once:** no automatic retry; queued messages stay, and the next task or "continue" resumes automatically |
+| **Esc** or the extra stop key | After the turn has used the real mouse or keyboard (still active with the takeover capsule hidden) | **Stops the turn at once:** no automatic retry; queued messages stay, and the next task or "continue" resumes automatically |
 | DSH's **Stop** button | Any time, including web work, reading the screen, and background actions | Cancels the current turn |
 | Corner failsafe | Rest the mouse in the top-left corner of the screen for 500 ms | Refuses further foreground physical input until you move the pointer away |
-| **Stop** in the extension menu, or **Cancel** on the browser's debugging bar | When working in your own browser through the extension | In extension `0.2.0`, clicking **Cancel** on Chrome/Edge's debugging bar sets a persistent safety lock blocking reconnects until you click **Unlock and reconnect** in the extension popup |
-| **Stop this instance** / `Pause` in standalone mode | Non-DSH local `stdio` clients (e.g., Antigravity, Cursor) | Stops only that client instance (physical `Esc` stays global); resume via `wcu-settings resume --harness <id> --pid <PID>` or restart the instance |
+| **Stop** in the extension menu, or **Cancel** on the browser's debugging bar | When working in your own browser through the extension | In Edge/Chrome extension `0.2.0`, clicking **Cancel** on the debugging bar sets a persistent safety lock blocking reconnects until you click **Unlock and reconnect** in the extension popup |
+| **Stop this instance** / `Pause` in standalone mode | Non-DSH local `stdio` clients (e.g., Antigravity, OpenClaw, Cursor) | Stops only that client instance (physical `Esc` stays global); resume via `wcu-settings resume --harness <id> --pid <PID>` or restart the instance |
 
 Record an extra stop key with **Add key** next to **Esc to stop** on the **Takeover cues and stopping** card, for example `F8` or `Ctrl+Alt+K`.
 
@@ -123,25 +123,29 @@ Record an extra stop key with **Add key** next to **Esc to stop** on the **Takeo
 
 ### Default-on composer switch and mutual exclusion (DSH `0.3.0-rc.3+`)
 
-**Main switches → Chat switch** now defaults to **Default on**, paired with **Default control engine** (`desktopEngine`, default `wincu`).
+Under **Settings → Computer Use → Main switches**, per-chat control splits into **Show in chat** and **New chat** (`#190`, `#191`):
+
+- **Show in chat:** Shows a neutral single-button control menu beside the message box. Select **Hide composer button…** in its menu to hide the button across all chats without changing permissions or engine selection, and restore it anytime under **Settings → Computer Use → Main switches → Show in chat**.
+- **New chat:** Defaults to **Last used** (new chats carry forward the last control state and engine, starting on initially without affecting existing chats), with **Always off** optional. Upgrading to `v0.7.1` runs a one-time migration from legacy `off` or follow-global settings to **Last used** while preserving existing desktop/browser permissions, button-hide preferences, and explicit per-chat choices—and never resets later changes back to **Always off**.
+- **Default control engine** (`desktopEngine`, default `wincu`) appears when DSH built-in Computer Use coexists or is selected.
 
 Because DSH `0.3.0-rc.3` enables its built-in Computer Use by default, each chat chooses **one engine only**—either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive):
 
 - **Top-level master toggle (`Computer Use`) states:** `On`, `No lane selected`, `Off`, `Inactive`.
 - **Selecting CUWin Plugin:** Automatically hides official `cua_run_code`/`cua` tools and the ~16.5 KB official prompt without editing official config, and exposes separate **Desktop Computer Use** and **Browser Use** sub-switches. Turning off both sub-switches shows **No lane selected** and **keeps the menu open** so you can turn either lane back on directly.
-- **Switching to DSH Official:** Pauses and hides all CUWin tools, prompts, learned recall, and CUWin-only quick actions while remembering your previous CUWin lane combination across reloads and restarts (without ever re-enabling globally disabled lanes). If official Computer Use is disabled in DSH, the switch displays **Inactive** explicitly instead of falling back to CUWin.
+- **Switching to DSH Official:** Pauses and hides all Computer Use Win tools, prompts, learned recall, and plugin-only quick actions while remembering your previous lane combination across reloads and restarts (without ever re-enabling globally disabled lanes). If official Computer Use is disabled in DSH, the switch displays **Inactive** explicitly instead of falling back to the plugin.
 - **`WCU_ENGINE_BUSY` scope:** Only blocks overlapping cross-engine tool calls within the same chat session while a tool call from the previous engine is still running; it does not lock the whole turn or prevent clicking the engine switch.
 - **Chat preset note:** DSH `0.3.0-rc.3`'s built-in **Chat** preset allows web search only—switch to a standard or agent mode for Computer Use.
 
-Other **Chat switch** options:
+Other options:
 
-- **Default off:** chats created afterwards that have no choice of their own start without computer use until you click the switch; earlier chats are unaffected.
-- **Hidden:** every chat follows the global settings and per-chat toggle arguments (`on`/`off`/`toggle`/`desktop`/`browser`/`engine`) are disabled, while earlier chat choices are kept and restored if you show the switch again.
+- **New chat → Always off:** chats created afterwards that have no choice of their own start without computer use until you turn it on; earlier chats are unaffected.
+- **Show in chat off** (or clicking **Hide composer button…**): hides the composer button across all chats without changing permissions or engine selection; turning **Show in chat** back on restores the button and keeps previous per-chat choices.
 - A capability turned off globally cannot be turned on in a chat.
 
 ### Permanent `/wincu` local commands
 
-Starting in `v0.7.0`, `/wincu` stays permanently registered regardless of whether **Chat switch** is visible. Six local operations commands execute directly in the plugin and consume **zero model tokens**:
+Starting in `v0.7.0`, `/wincu` stays permanently registered regardless of whether **Show in chat** is on. Six local operations commands execute directly in the plugin and consume **zero model tokens**:
 
 | Command | Alias | What it does |
 |---|---|---|
@@ -152,7 +156,7 @@ Starting in `v0.7.0`, `/wincu` stays permanently registered regardless of whethe
 | `/wincu workflows` | `/wincu wf` | List saved local workflows |
 | `/wincu save-workflow` | `/wincu save-wf` | Save the current turn as a workflow draft |
 
-When **Chat switch** is shown, per-chat toggle commands also work:
+When **Show in chat** is on, per-chat toggle commands also work:
 
 ```text
 /wincu on

@@ -1,11 +1,11 @@
 [简体中文](反馈问题指南) | **English**
 
-Clear diagnostics and reproduction steps help the maintainer pinpoint and fix problems faster. This page covers the diagnostic tools available in `v0.7.0`, the issue template, privacy checks before posting, and where to submit feedback.
+Clear diagnostics and reproduction steps help the maintainer pinpoint and fix problems faster. This page covers the diagnostic tools available in **Computer Use Win** (`v0.7.1`), the issue template, privacy checks before posting, and where to submit feedback.
 
 ## Check first
 
-- You ran [Connection Doctor and fully quit/reopened DSH](Troubleshooting#start-with-connection-doctor) (or ran `wcu-settings doctor` and restarted your standalone client), and the problem persists.
-- You are on the latest version (`v0.7.0`). Click **Check for updates** in **Settings → Computer Use**, or run `npm install -g dsh-computer-use-win@latest`; see [Releases and Compatibility](Releases-and-Compatibility).
+- You ran [Connection Doctor and fully quit/reopened DeepSeek Harness (DSH)](Troubleshooting#start-with-connection-doctor) (or ran `wcu-settings doctor` and restarted your standalone client), and the problem persists.
+- You are on the latest version (`v0.7.1`). When an update is available, click the soft-blue **Update** button in the **Settings → Computer Use** title bar (opening the equal-width **Enable Auto-update** / **Update now** menu), click **Check for updates**, or run `npm install -g dsh-computer-use-win@latest`; see [Releases and Compatibility](Releases-and-Compatibility).
 - You searched the [FAQ](FAQ), [Troubleshooting](Troubleshooting), and [existing issues](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues?q=is%3Aissue). If a matching issue exists, add your environment and redacted diagnostics as a comment there.
 
 ## Diagnostic tools in `v0.7.0`
@@ -14,9 +14,10 @@ Capture diagnostics right after the problem occurs if possible—before restarti
 
 ### 1. Copy summary (fast redacted snippet)
 
-Click **Copy summary** in the **Connection doctor** bar at the top of **Settings → Computer Use**, or on a completed **turn summary** row, to copy a compact redacted block ready to paste into a GitHub Issue or comment.
+Click **Copy summary** in the **Connection doctor** section (below the persistent top **Connection check** bar in **Settings → Computer Use**), or on a completed **turn summary** row, to copy a compact redacted block ready to paste into a GitHub Issue or comment.
 
 - Automatically redacts Windows account SIDs (`S-1-5-21-*` and `S-1-12-1-*`) to **`<sid>`** (`#180`) and excludes typed plaintext.
+- From `v0.7.1`, Doctor Layer 2 retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED` without exposing account names or SIDs (`#187`, `#188`).
 - Best for quick connection reports, error codes, and follow-up comments.
 
 ### 2. Export full diagnostics TXT (`Report a problem`)
@@ -43,7 +44,7 @@ For multi-step web/desktop drift or cross-lane issues, click **Export Replay Rep
 
 ### 4. Standalone AI client diagnostics (`wcu-settings doctor`)
 
-When running CUWin outside DSH (Antigravity, Cursor, OpenClaw, WorkBuddy, TRAE, etc.), run in PowerShell:
+When running **Computer Use Win** outside **DeepSeek Harness** (such as Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, or Qoder), run in PowerShell:
 
 ```powershell
 wcu-settings doctor
@@ -66,10 +67,10 @@ Copy, fill in, and submit:
 ```markdown
 ## Environment
 - Windows version: (e.g. Windows 11 Pro 24H2)
-- Client / Host version: (e.g. DSH Desktop 0.3.0-rc.3 / Antigravity / Cursor)
-- CUWin version: (e.g. 0.7.0)
+- Client / Host version: (e.g. DeepSeek Harness Desktop 0.3.0-rc.3 / Antigravity / OpenClaw / Cursor)
+- Computer Use Win version: (e.g. 0.7.1)
 - Engine & work mode: CUWin Plugin / DSH Official; Low disruption / Foreground / Virtual machine (connection)
-- Browser (required for web issues): browser name & version, Browser Connector version (0.1.2 / 0.2.0) or DSH browser
+- Browser (required for web issues): browser name & version, Computer Use Win Browser Connector version (Edge/Chrome 0.1.2 / 0.2.0, Firefox 142+ 0.2.0 `computer-use-win@computeruse.win` offline package or `about:debugging`) or DSH browser
 
 ## What happened
 (Describe what occurred, including the exact error message or upper-case error code)
@@ -90,7 +91,7 @@ Copy, fill in, and submit:
 
 ### Tips
 
-- **Include the error code**: the upper-case code at the start of an error (such as `WCU_ENGINE_BUSY`, `EXTENSION_UPGRADE_REQUIRED`, or `storage_untrusted`) is the fastest clue; check [Error Codes](Error-Codes) first.
+- **Include the error code**: the upper-case code at the start of an error (such as `PIPE_ACCESS_DENIED`, `WCU_ENGINE_BUSY`, `EXTENSION_UPGRADE_REQUIRED`, or `storage_untrusted`) is the fastest clue; check [Error Codes](Error-Codes) first.
 - **Name the app or site**: desktop UI frameworks and web editors behave very differently.
 - **Provide reproducible steps**, and keep **one problem per issue**.
 

@@ -1,6 +1,6 @@
 [简体中文](浏览器操控) | **English**
 
-Web tasks go through the browser lane first: the CUWin Plugin reads the page structure and acts on elements instead of guessing coordinates from screenshots, and it does not take your mouse and keyboard. Updated for `v0.7.0`, this page covers the two kinds of browser, Browser Connector `0.1.2` vs. `0.2.0`, kept sign-ins, Firefox (WebDriver BiDi), portable browsers (including Chrome++), the WSL2 two-path guide, and web-engine concurrency and cross-lane features.
+Web tasks go through the browser lane first: Computer Use Win reads the page structure and acts on elements instead of guessing coordinates from screenshots, and it does not take your mouse and keyboard. Updated for `v0.7.1`, this page covers the two kinds of browser, Edge / Chrome / Firefox 142+ Browser Connector `0.2.0` vs. `0.1.2`, kept sign-ins, experimental headless Firefox (WebDriver BiDi), portable browsers (including Chrome++), the WSL2 two-path guide, and web-engine concurrency and cross-lane features.
 
 ![Browser Use example](https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/desktop-browser-use-hd-en.png)
 
@@ -8,10 +8,10 @@ Web tasks go through the browser lane first: the CUWin Plugin reads the page str
 
 | | Your browser (recommended) | DSH browser |
 |---|---|---|
-| What it is | Your own Chrome or Edge | A browser the plugin starts separately, with a DSH-blue window frame |
-| How it connects | Browser Connector extension; remote debugging when the extension can't be installed | No setup; starts when needed |
+| What it is | Your own Edge, Chrome, or Firefox 142+ | A browser the plugin starts separately, with a DSH-blue window frame |
+| How it connects | Browser Connector extension; remote debugging (Chrome / Edge) when the extension can't be installed | No setup; starts when needed |
 | Sign-ins | Sites you are already signed in to | None by default; turn on **Keep sign-ins** |
-| Multi-client | Extension `0.2.0` lets DSH Desktop and 22+ standalone MCP clients share the browser concurrently with per-client tab isolation | Managed per plugin instance; multiple DSH sessions sharing a kept profile coordinate over a private named pipe |
+| Multi-client | Extension `0.2.0` lets DeepSeek Harness Desktop and 22+ standalone MCP clients (Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, and more) share the browser concurrently with per-client tab isolation | Managed per plugin instance; multiple DSH sessions sharing a kept profile coordinate over a private named pipe |
 | Best for | Tasks that need your signed-in accounts | Tasks that should stay apart from your everyday browsing |
 
 **Default routing**: a connected local browser comes first (the extension before remote debugging); when none is connected, the plugin uses the DSH browser automatically.
@@ -22,39 +22,45 @@ Web tasks go through the browser lane first: the CUWin Plugin reads the page str
 
 ## Browser extension (recommended)
 
-With **dsh-computer-use-win Browser Connector** installed, DSH Desktop and standalone Windows AI clients can work directly in your Chrome or Edge. It reconnects automatically after the browser or client restarts, so you don't have to allow it repeatedly.
+With **Computer Use Win Browser Connector** installed, DeepSeek Harness Desktop and standalone Windows AI clients (Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, and others) can work directly in your Edge, Chrome, or Firefox 142+. It reconnects automatically after the browser or client restarts, so you don't have to allow it repeatedly.
 
-> **Store versions and browser scope**:
-> - **Store live version vs. `0.2.0`**: Chrome Web Store and Microsoft Edge Add-ons currently serve **`0.1.2`**; **`0.2.0`** is submitted for store review alongside `v0.7.0` (available via store update once approved, or local unpacked install from the plugin folder).
-> - **Chrome and Edge only**: **Firefox has no browser extension**. For Firefox-family browsers, see [Firefox family (experimental)](#firefox-family-experimental) below.
+> **Store status and browser scope (`v0.7.1` / extension `0.2.0`)**:
+> - **Microsoft Edge Add-ons**: **`0.2.0`** is live and available directly from the store.
+> - **Chrome Web Store**: **`0.2.0`** is in review (`0.1.2` is currently served until approved; you can wait for the store update or load unpacked `0.2.0` from the plugin folder).
+> - **Firefox 142+ (MV3 add-on `0.2.0`, new in `v0.7.1`, `#186`)**: Gecko ID **`computer-use-win@computeruse.win`**, available for offline install via [GitHub Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) or temporary load in `about:debugging` while Mozilla AMO store review is in progress. This add-on connects to your signed-in personal Firefox and is distinct from the separate experimental headless [Firefox family (experimental)](#firefox-family-experimental) (WebDriver BiDi) lane under **DSH browser**.
 
 <p>
-  <a href="https://microsoftedge.microsoft.com/addons/detail/jjoeekfcdjepbhjbkfaepdjoaihdnkga?hl=en"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-edge-en-dark.png"><img alt="Get it from Microsoft Edge Add-ons" src="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-edge-en-light.png" height="56"></picture></a>
-  <a href="https://chromewebstore.google.com/detail/gkkafiaamdmjfffnegnineckhabkbmgp?hl=en"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-chrome-en-dark.png"><img alt="Get it from the Chrome Web Store" src="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-chrome-en-light.png" height="56"></picture></a>
+  <a href="https://microsoftedge.microsoft.com/addons/detail/jjoeekfcdjepbhjbkfaepdjoaihdnkga?hl=en"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-edge-en-dark.png"><img alt="Get Computer Use Win Browser Connector from Microsoft Edge Add-ons" src="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-edge-en-light.png" height="56"></picture></a>
+  <a href="https://chromewebstore.google.com/detail/gkkafiaamdmjfffnegnineckhabkbmgp?hl=en"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-chrome-en-dark.png"><img alt="Get Computer Use Win Browser Connector from the Chrome Web Store" src="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-chrome-en-light.png" height="56"></picture></a>
+  <a href="https://github.com/Yu-tao-Li/dsh-computer-use-win/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-firefox-en-dark.png"><img alt="Firefox offline install (AMO in review) — Computer Use Win Browser Connector" src="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/store-firefox-en-light.png" height="56"></picture></a>
 </p>
 
 ### Compatibility and installation
 
 | Extension version | Distribution | Plugin version needed | Capabilities |
 |---|---|---|---|
-| **`0.1.2`** (currently live in stores) | Chrome Web Store / Edge Add-ons | `0.6.6+` (Chrome) / `0.6.7+` (Edge) / `v0.7.0` | Basic single-client control, single-tab approval, single-tab recording, and Library search; multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing returns `BROWSER_EXTENSION_UPGRADE_REQUIRED` |
-| **`0.2.0`** (submitted with `v0.7.0` / local unpacked) | Store update once approved, or Load unpacked in developer mode | `v0.7.0+` | Full feature set: 3 access modes and same-origin session grants, 4-tab side panel with `Ctrl+K`, Level-4 PageOps, task-scoped borrowing of up to 20 tabs, Class B 6-factor confirmations, multi-client Primary/Secondary Broker, persistent cancel lock, and opt-in `notifications` |
+| **`0.1.2`** (Chrome store while `0.2.0` is in review) | Chrome Web Store | `0.6.6+` (Chrome) / `0.6.7+` (Edge) / `v0.7.0+` | Basic single-client control, single-tab approval, single-tab recording, and Library search; multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing returns `BROWSER_EXTENSION_UPGRADE_REQUIRED` |
+| **`0.2.0`** (Edge / Chrome) | Live on Edge Add-ons; Chrome Web Store in review, or Load unpacked in developer mode | `v0.7.0+` | Full feature set: 3 access modes and same-origin session grants, 4-tab side panel (including Recording) with `Ctrl+K`, Level-4 PageOps, task-scoped borrowing of up to 20 tabs, Class B 6-factor confirmations, multi-client Primary/Secondary Broker, persistent cancel lock, and opt-in `notifications` |
+| **`0.2.0`** (Firefox 142+ MV3, `#186`) | Offline install via [GitHub Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) or temporary load in `about:debugging` (Mozilla AMO in review) | `v0.7.1+` | Gecko ID `computer-use-win@computeruse.win`; 3 access tiers, 30-min in-memory same-origin grants, 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics** — Recording hidden), Privacy Curtain, Class A/B gates, and multi-client session isolation; declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`) |
 
 > Older extension `0.1.1` cannot record workflows and returns `WORKFLOW_EXTENSION_UPDATE_REQUIRED`; update to `0.1.2` or `0.2.0`.
 
 **Install steps**:
 
-1. Open **Settings → Computer Use → Web and browser**, click **Install extension** under **Your browser**, choose the browser, then click **Open extension store**. You can also copy the **Get DSH help with store installation** prompt and let DSH guide you.
-2. Install it in the store. For Edge, prefer Edge Add-ons; installing from the Chrome Web Store into Edge may first require allowing extensions from other stores.
-3. Once installed, Settings shows it as connected. If it is installed but not connected, click **Connection help** or run **Connection Doctor** to check the browser profile and extension switch.
+1. Open **Settings → Computer Use → Web and browser** and follow the separate setup guidance for Edge, Chrome, or Firefox under **Your browser** (click **Install extension** or **Open extension store**, or copy a setup prompt for DSH).
+2. Install the extension: on Edge, install `0.2.0` directly from Edge Add-ons; on Chrome, install from the Chrome Web Store (or load unpacked `0.2.0` during review); on Firefox 142+, install the offline package from [GitHub Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) or load temporarily in `about:debugging` while Mozilla AMO review is in progress.
+3. Once installed, the persistent top **Connection check** bar and Settings card show the browser as connected. If installed but not connected, click **Recheck**, **Connection help**, or run **Connection Doctor** to inspect browser profiles, native host registration, and the extension switch.
 
-If the store won't open, the download fails, or you want to try `0.2.0` before store approval, expand **Can't install the extension? See alternatives** and follow the steps to load the bundled extension folder (`%USERPROFILE%\.dsh\dsh-computer-use-win\browser-extension`) in developer mode. When a plugin update brings a new extension version, an unpacked install reloads itself while idle.
+If the store won't open, the download fails, or you want to try `0.2.0` on Chrome before store approval, expand **Can't install the extension? See alternatives** and follow the steps to load the bundled extension folder (`%USERPROFILE%\.dsh\dsh-computer-use-win\browser-extension`) in developer mode. When a plugin update brings a new extension version, an unpacked install reloads itself while idle.
 
 **Local bridge, multi-client brokering, and permissions**:
 
-- **Multi-client Named Pipe Primary/Secondary Broker (`0.2.0`)**: connects over a current-user authenticated Windows named pipe (mutual HMAC challenge-response) so DSH Desktop and standalone MCP clients can connect concurrently to the same browser with per-client session and tab isolation (distinct colored tab groups). On `0.1.2`, a second client attempting Broker reuse receives `EXTENSION_UPGRADE_REQUIRED`.
+- **Multi-client Named Pipe Primary/Secondary Broker & elevated pipe fix (`0.2.0` / `v0.7.1`)**: connects over a current-user authenticated Windows named pipe (mutual HMAC challenge-response) so DeepSeek Harness Desktop and standalone MCP clients can connect concurrently to the same browser with per-client session and tab isolation (distinct colored tab groups). Edge/Chrome and Firefox each register their native-messaging host manifest (Firefox registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`). `v0.7.1` fixes same-user `EACCES` named-pipe denials between elevated primary servers and standard-privilege browser extension hosts (`#187`, `#188`) by appending only the minimal current-user client read/write ACE `0x0012019B` to elevated primary pipes (excluding `FILE_CREATE_PIPE_INSTANCE`, `DELETE`, `WRITE_DAC`, and `WRITE_OWNER`, and never granting `Everyone`/`Anonymous` write access); Doctor Layer 2 retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED` without modifying NTFS ACLs. On Chrome `0.1.2`, a second client attempting Broker reuse receives `EXTENSION_UPGRADE_REQUIRED`.
 - **Win11 Smart App Control fallback**: the local native-messaging host is compiled on this PC from `browser-host.cs` (~10 KB); if Windows 11 Smart App Control blocks the unsigned binary, the plugin automatically falls back to the Node host (`host.mjs`) without asking you to disable OS protections.
-- **Permissions**: the 7 required permissions (`debugger`, `nativeMessaging`, `tabs`, `storage`, `tabGroups`, `sidePanel`, `alarms`) are unchanged from `0.1.2`. Optional permissions add opt-in `notifications` (local bilingual desktop alerts for human handoff/Privacy Curtain, high-risk confirmations, or debugging cancel locks), alongside Library (`bookmarks`, `history`, `sessions`, `topSites`, `downloads`) and `contextMenus`. The extension contains no remote code, runs no dynamic JS (`eval` / `new Function`), and keeps `incognito: "not_allowed"` (private/incognito windows are never accessed).
+- **Permissions**:
+  - **Edge / Chrome `0.2.0`**: declares 7 required permissions (`debugger`, `nativeMessaging`, `tabs`, `storage`, `tabGroups`, `sidePanel`, `alarms` — matching `0.1.2`) plus opt-in `notifications` (local bilingual desktop alerts for human handoff/Privacy Curtain, high-risk confirmations, or debugging cancel locks), Library (`bookmarks`, `history`, `sessions`, `topSites`, `downloads`), and `contextMenus`.
+  - **Firefox 142+ MV3 `0.2.0` (`computer-use-win@computeruse.win`)**: declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` data disclosures, uses standard WebExtension permissions (`nativeMessaging`, `tabs`, `activeTab`, `scripting`, `storage`, `alarms`, `webNavigation`, `<all_urls>`) and optional Library permissions (`bookmarks`, `history`, `sessions`, `topSites`, `downloads`; no optional `notifications`).
+  - Both builds contain no remote code, run no dynamic JS (`eval` / `new Function`), and keep `incognito: "not_allowed"` (private/incognito windows are never accessed).
 
 ### Access modes, same-origin session grants, and tab borrowing (extension `0.2.0`)
 
@@ -85,13 +91,13 @@ Switch between three access modes in the side panel's **Access & Diagnostics** t
 
 ### 4-tab side panel, risk gates, and Level-4 PageOps (extension `0.2.0`)
 
-Open the 4-tab side panel (with `Ctrl+K` / `/` quick command palette for tabs, workflows, and recipes):
+Open the extension sidebar (with `Ctrl+K` / `/` quick command palette for tabs, workflows, and recipes). Edge and Chrome provide 4 tabs; Firefox 142+ provides a **3-tab sidebar** (**Live Tasks / Library / Access & Diagnostics** — **Recording** is hidden on Firefox):
 
 | Side panel tab | What it does |
 |---|---|
-| **Live Tasks** | Inspect attached/borrowed tabs, manage handoffs and Privacy Curtain, approve Class B 6-factor confirmations, and review right-click Context Inbox snippets |
-| **Recording** | Start and stop controlled single-tab demonstration recording directly from the trusted extension UI (zero plaintext or passwords recorded; see [Workflows and Learning](Workflows-and-Learning)) |
-| **Library** | Local on-demand search across bookmarks, history, recently closed sessions, top sites, and downloads (each asks its own optional permission; preview and tick up to 10 entries, then click **Share selected**; expires after 3 minutes; unavailable in incognito/private windows) |
+| **Live Tasks** | Inspect attached/borrowed tabs, manage handoffs and Privacy Curtain, approve Class B 6-factor confirmations, and review right-click Context Inbox snippets (Edge / Chrome) |
+| **Recording** | Edge / Chrome only (hidden on Firefox): start and stop controlled single-tab demonstration recording directly from the trusted extension UI (zero plaintext or passwords recorded; see [Workflows and Learning](Workflows-and-Learning)) |
+| **Library** | Local on-demand search across bookmarks, history, recently closed sessions, top sites, and downloads (each asks its own optional permission; Firefox bookmark sharing also requires optional `bookmarksInfo`; preview and tick up to 10 entries, then click **Share selected**; expires after 3 minutes; unavailable in incognito/private windows) |
 | **Access & Diagnostics** | Switch the 3 access modes, edit exact-HTTPS trusted sites, manage optional permissions and circuit-breaker state, run 10-class diagnostics, and inspect the read-only `webMcpTools` discovery card (shows site-declared `<form toolname>` metadata without executing page code) |
 
 **Class A / Class B risk gates and Privacy Curtain**:
@@ -103,9 +109,9 @@ Open the 4-tab side panel (with `Ctrl+K` / `/` quick command palette for tabs, w
 
 ### Indicators, stopping, reconnecting, and persistent cancel lock
 
-- While attached to a tab, the browser displays its native debugging bar below the address bar and a non-clickable, pointer-pass-through blue indicator inside the page. Reading and writing cross-site iframes requires Chrome 125 or later.
+- While attached to a tab on Edge / Chrome, the browser displays its native debugging bar below the address bar and a non-clickable, pointer-pass-through blue indicator inside the page. Reading and writing cross-site iframes requires Chrome 125 or later.
 - Click **Stop** in the extension popup or side panel to halt the remaining browser actions in the current turn (`COMPUTER_USE_STOPPED_BY_USER`); the next turn resumes normally.
-- **Persistent debugging-bar Cancel lock (`0.2.0`)**: clicking **Cancel** on Chrome/Edge's native debugging bar immediately detaches tabs, stops the turn (`DSH.userStopped` / `COMPUTER_USE_STOPPED_BY_USER`), and activates a **persistent safety lock** (`canceledLock`) that blocks automatic re-attachment until you explicitly click **Unlock and reconnect** in the extension menu or side panel.
+- **Persistent debugging-bar Cancel lock (`0.2.0`, Edge / Chrome)**: clicking **Cancel** on Edge/Chrome's native debugging bar immediately detaches tabs, stops the turn (`DSH.userStopped` / `COMPUTER_USE_STOPPED_BY_USER`), and activates a **persistent safety lock** (`canceledLock`) that blocks automatic re-attachment until you explicitly click **Unlock and reconnect** in the extension menu or side panel.
 - **Reconnect now**: click **Reconnect now** in the extension popup or side panel to trigger immediate reconnection without restarting the browser.
 - Turn off **Let DSH control this browser** to disconnect and stay paused across restarts, disable **Browser extension** in Settings, or remove the extension from the browser.
 
@@ -160,11 +166,11 @@ When several DSH sessions use the same kept profile, they share one browser thro
 
 ## Firefox family (experimental)
 
-**Firefox has no browser extension.** Firefox and its forks (such as Iceweasel) run through the DSH browser's experimental headless **WebDriver BiDi** lane.
+To work directly in your signed-in Firefox 142+ browser, use the [Computer Use Win Browser Connector `0.2.0` (Firefox 142+ MV3)](#browser-extension-recommended) added in `v0.7.1` (Gecko ID `computer-use-win@computeruse.win`, available via GitHub Releases offline install or `about:debugging` while Mozilla AMO is in review). This section covers the separate experimental headless **WebDriver BiDi** lane used by the **DSH browser** for Firefox and its forks (such as Iceweasel).
 
-- A Firefox started by the plugin **runs only in the background** (headless); choosing Firefox turns off **Show window** on the settings page. Choose Chrome or Edge when you need a window or a manual sign-in.
+- A Firefox started by the plugin **runs only in the background** (headless); choosing Firefox turns off **Show window** on the settings page. Choose the personal Firefox extension, Chrome, or Edge when you need a visible window or manual sign-in.
 - It does not support the blue status cues, visible sign-in, sharing between sessions, per-site allowlist isolation (`BROWSER_SIGNIN_ALLOWLIST_UNSUPPORTED_IN_FIREFOX`), or `batch` `target` / `expect` / `click.modifiers` / `thenKeys` (failing explicitly with `BROWSER_BIDI_UNSUPPORTED`).
-- In `v0.7.0`, Firefox BiDi adds pre-write document-instance binding (preventing writes after node detachment or navigation), `element_info(x, y)`, `treeDeltaBase`, and sensitive-attribute redaction.
+- In `v0.7.0`, Firefox BiDi adds pre-write document-instance binding (preventing writes after node detachment or navigation), `element_info(x, y)`, `treeDeltaBase`, and sensitive-attribute redaction; `v0.7.1` fixes BiDi `<output>` role mapping and adds custom `firefox.exe` detection.
 - You can also connect a Firefox you started yourself: start it with a dedicated automation profile and `--remote-debugging-port`, then set `WCU_BROWSER_BIDI_URL`, see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables).
 
 | Browser | Version | Result |

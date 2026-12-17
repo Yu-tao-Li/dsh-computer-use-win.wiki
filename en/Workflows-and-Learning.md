@@ -1,6 +1,6 @@
 [简体中文](固定工作流与自我学习) | **English**
 
-Repeatable browser, desktop, or cross-lane procedures can be saved as **workflows** and replayed with one sentence or one click. Common read-only public-site lookups are covered out of the box by built-in **site recipes**. **Learning** saves short local notes per app or site for future turns. Everything stays on this PC (isolated per `WCU_HARNESS_ID` in standalone MCP clients).
+Repeatable browser, desktop, or cross-lane procedures can be saved as **workflows** and replayed with one sentence or one click. Common read-only public-site lookups are covered out of the box by built-in **site recipes**. **Learning** saves short local notes per app or site for future turns. Updated for `v0.7.1`; everything stays on this PC (isolated per `WCU_HARNESS_ID` in standalone MCP clients).
 
 ## Saved workflows (`v0.7.0` / `version: 2`)
 
@@ -33,7 +33,7 @@ Later, in a new chat (or pick it from `/wincu workflows` / `/wincu wf`):
 You can also demonstrate a web procedure yourself and record it as a v2 draft:
 
 1. Choose one of two recording entry points:
-   - **Extension side panel "Recording" tab (recommended, extension `0.2.0`)**: open the Chrome/Edge side panel → **Recording** to start and stop controlled single-tab recording directly from the trusted extension UI (extension `0.1.2` records via host confirmation + popup tab consent; `0.1.1` returns `WORKFLOW_EXTENSION_UPDATE_REQUIRED`; untrusted MCP calls targeting extension tabs stay blocked with `WCU_POLICY_DENIED`).
+   - **Extension side panel "Recording" tab (recommended, Edge / Chrome extension `0.2.0`)**: open the **Computer Use Win Browser Connector** side panel in Edge or Chrome → **Recording** to start and stop controlled single-tab recording directly from the trusted extension UI (Edge `0.2.0` is live; while Chrome `0.2.0` is in store review, load unpacked or record via `0.1.2` with host confirmation + popup tab consent; `0.1.1` returns `WORKFLOW_EXTENSION_UPDATE_REQUIRED`; untrusted MCP calls targeting extension tabs stay blocked with `WCU_POLICY_DENIED`). Note: the Firefox 142+ MV3 add-on `0.2.0` added in `v0.7.1` hides **Recording** (its 3-tab sidebar provides **Live Tasks / Library / Access & Diagnostics**); on Firefox, use Way 1 ("Save as Workflow") or visible DSH browser recording instead.
    - **DSH browser (visible window)**: requires **Show window** on (headless returns `WORKFLOW_RECORDING_REQUIRES_VISIBLE_BROWSER`) plus non-skippable host confirmation.
 2. Perform the steps on the page yourself. While recording with the extension, the icon shows a red `REC` badge and all AI-automated input is blocked (`RECORDING_INPUT_BLOCKED`). Recording captures structural locators and step types only — it **never reads, records, or saves typed plaintext, passwords, OTPs, payment values, screenshots, or page content**.
 3. Stop recording when finished. Recording also stops automatically on cross-origin navigation, closing the tab, or reaching 15 minutes. Each recording holds up to 100 steps on a single tab and does not record actions inside iframes.
@@ -57,7 +57,7 @@ The importer strictly validates structure (up to 100 steps; rejects iframes, non
 - **Runtime `$artifact:download_N` binding**: maps verified downloads dynamically per run instance, producer step, and originating tab; missing files fail with `WORKFLOW_ARTIFACT_MISSING` and multi-tab matches fail closed with `WORKFLOW_ARTIFACT_AMBIGUOUS`.
 - **Unconfirmed step gate (`WORKFLOW_STEP_UNCONFIRMED`)**: if a write step or assertion cannot confirm its outcome, dependent steps pause immediately to prevent cascading errors.
 - **Manual barriers (`WORKFLOW_MANUAL_BARRIER`)**: password fields, one-time codes, payment cards, CAPTCHAs, or live sensitive fields always halt replay for manual human completion.
-- **High-risk and personal-browser approvals**: submit, pay, order, send, delete, confirm, publish, form submits, and `Enter` are flagged `risky: true` and require single-use `policy.mjs` confirmation (with CaMeL cross-origin taint checks); replaying in your personal Chrome/Edge via the extension always asks for approval and cannot be skipped.
+- **High-risk and personal-browser approvals**: submit, pay, order, send, delete, confirm, publish, form submits, and `Enter` are flagged `risky: true` and require single-use `policy.mjs` confirmation (with CaMeL cross-origin taint checks); replaying in your personal Edge / Chrome / Firefox 142+ via the extension always asks for approval and cannot be skipped.
 - **Drift and duplicate-submit guards**: origin or path-segment mismatch halts with `WORKFLOW_PAGE_DRIFT`; missing or ambiguous elements halt with `WORKFLOW_TARGET_NOT_FOUND`; an already-visible success checkpoint stops safely (`checkpointAlreadyPresent`) without submitting again.
 
 ## Two-tab workbench: workflows, site recipes, and experience notes
@@ -99,7 +99,7 @@ Choose under **Settings → Computer Use → Advanced → Learning**:
 
 ### Persistent memory firewall (`WCU_MEMORY_WRITE_APPROVAL`)
 
-In `v0.7.0`, even under Full Access, if the current session is tainted by untrusted web pages or external desktop OCR (CaMeL taint), calling `experience.save` or `testCase.save` triggers **`WCU_MEMORY_WRITE_APPROVAL`** and requires your explicit approval before persisting any note or workflow, preventing prompt-injection memory poisoning.
+Starting in `v0.7.0`, even under Full Access, if the current session is tainted by untrusted web pages or external desktop OCR (CaMeL taint), calling `experience.save` or `testCase.save` triggers **`WCU_MEMORY_WRITE_APPROVAL`** and requires your explicit approval before persisting any note or workflow, preventing prompt-injection memory poisoning.
 
 ### Storage folders
 
@@ -107,7 +107,7 @@ Workflows and drafts live in `test-cases` (`WCU_TEST_CASE_DIR`), local/override 
 
 ## Historical upgrade note (0.6.10 → 0.6.11+)
 
-If you are upgrading directly from `0.6.10` or earlier to `0.6.11+` (including `v0.7.0`), note that `0.6.11` rewrote the concurrency lock of the note store. To avoid old and new locks writing note files at the same time:
+If you are upgrading directly from `0.6.10` or earlier to `0.6.11+` (including `v0.7.0`–`v0.7.1`), note that `0.6.11` rewrote the concurrency lock of the note store. To avoid old and new locks writing note files at the same time:
 
 1. Before upgrading, **fully quit the old DSH Desktop** (right-click the tray icon → Quit) and make sure no `server.mjs` process remains.
 2. The note store requires a local file system that supports hard links (for example, a local NTFS drive).

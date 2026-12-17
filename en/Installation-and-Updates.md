@@ -1,6 +1,6 @@
 [简体中文](安装与升级) | **English**
 
-Current version: **`v0.7.0`**. This page covers installation methods, browser extension updates, the optional multi-harness setup kit, updates and rollbacks, uninstalling, and where the plugin keeps its data. For a first install, start with [Quick Start](Quick-Start); the official website [computeruse.win](https://computeruse.win/) also offers illustrated guides and a config generator.
+Current version: **`v0.7.1`** (2026-12-17). This page covers installation methods for **Computer Use Win**, browser extension updates, the optional multi-harness setup kit, updates and rollbacks, uninstalling, and where the plugin keeps its data. For a first install, start with [Quick Start](Quick-Start); the official website [computeruse.win](https://computeruse.win/) also offers illustrated guides and a config generator.
 
 ## System requirements
 
@@ -10,7 +10,7 @@ Current version: **`v0.7.0`**. This page covers installation methods, browser ex
 | DSH | DSH Desktop or DSH Web. The plugin declares support for DSH `0.1.0` and later; CI runs integration tests against **9 DSH versions** (`0.1.0-rc.6` through `0.3.0-rc.3`), see [Releases and Compatibility](Releases-and-Compatibility). |
 | PowerShell | Built-in Windows PowerShell 5.1 is enough; PowerShell 7 is not needed. |
 | Node.js | Bundled with DSH Desktop. DSH Web, standalone MCP clients (22+ Windows AI harnesses), and VM or remote Windows targets need Node.js 22 or newer. |
-| Browser (optional) | Edge or Chrome for the Browser Connector extension. Firefox has no browser extension; the dedicated DSH browser supports experimental headless Firefox WebDriver BiDi. |
+| Browser (optional) | Edge, Chrome, or Firefox 142+ for Computer Use Win Browser Connector `0.2.0`. Separately, the dedicated DSH browser supports experimental headless Firefox WebDriver BiDi. |
 | Python (optional) | Only **Local icon detection** needs Python 3.11, see [Settings Guide](Settings-Guide#advanced). |
 
 ## Ways to install
@@ -21,7 +21,7 @@ Current version: **`v0.7.0`**. This page covers installation methods, browser ex
 | Plugin market | DSH Desktop | Search for `dsh-computer-use-win` in the plugin market in DSH settings |
 | DSH Web | `dsh web` started from a command line | `dsh plugin --profile web add dsh-computer-use-win`; needs Node.js 22+; restart `dsh web` afterwards |
 | GitHub source | Trying unreleased changes on the default branch | `dsh plugin --profile desktop add github:Yu-tao-Li/dsh-computer-use-win` |
-| Other Windows AI clients | Antigravity, Cursor, OpenClaw, WorkBuddy, TRAE, and 22+ clients | See [Using in other AI clients (optional)](#using-in-other-ai-clients-optional) and [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) |
+| Other Windows AI clients | Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, and 22 presets + any MCP client | See [Using in other AI clients (optional)](#using-in-other-ai-clients-optional) and [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) |
 
 To open DSH Terminal, right-click the DSH icon in the taskbar tray → **Open DSH Terminal**. `dsh plugin` passes its arguments unchanged to pnpm and runs it in the chosen profile's folder; DSH Desktop uses the `desktop` profile.
 
@@ -31,31 +31,35 @@ For everyday use, install the released version from npm. The GitHub source insta
 
 ### Coexistence with DSH `0.3.0-rc.3+` built-in Computer Use
 
-DSH `0.3.0-rc.3` and later enable built-in Computer Use by default. Installing `v0.7.0` never edits official DSH settings; instead, the default-on composer switch lets each chat choose **CUWin Plugin** or **DSH Official** (strictly mutually exclusive; see [Usage Guide](Usage-Guide#per-chat-control-and-engine-selection)). Uninstalling the CUWin plugin and restarting DSH cleanly restores DSH Official with no manual cleanup.
+DSH `0.3.0-rc.3` and later enable built-in Computer Use by default. Installing `v0.7.1` never edits official DSH settings; instead, the neutral composer button lets each chat choose **CUWin Plugin** or **DSH Official** (strictly mutually exclusive; hideable via **Hide composer button…** and restorable under **Settings → Computer Use → Main switches → Show in chat**, with **New chat** defaulting to **Last used** and a one-time upgrade migration—see [Usage Guide](Usage-Guide#per-chat-control-and-engine-selection)). Uninstalling Computer Use Win and restarting DSH cleanly restores DSH Official with no manual cleanup.
 
 ## Browser Connector extension (0.1.2 to 0.2.0)
 
-The companion **dsh-computer-use-win Browser Connector** extension supports **Chrome** and **Edge** only (**Firefox has no browser extension**):
+**Computer Use Win Browser Connector** now supports **Edge**, **Chrome**, and **Firefox 142+**:
 
-- Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jjoeekfcdjepbhjbkfaepdjoaihdnkga?hl=en)
-- Chrome (works for Edge too): [Chrome Web Store](https://chromewebstore.google.com/detail/gkkafiaamdmjfffnegnineckhabkbmgp?hl=en)
+- Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jjoeekfcdjepbhjbkfaepdjoaihdnkga?hl=en) (**`0.2.0` is live**)
+- Chrome (works for Edge too): [Chrome Web Store](https://chromewebstore.google.com/detail/gkkafiaamdmjfffnegnineckhabkbmgp?hl=en) (`0.1.2` currently served; **`0.2.0` is in review**)
+- Firefox 142+: [GitHub Releases offline install](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) or temporary load in `about:debugging` (MV3 add-on **`0.2.0`**, Gecko ID `computer-use-win@computeruse.win`, Mozilla AMO store in review; 3-tab sidebar—**Live Tasks / Library / Access & Diagnostics**, no Recording—and separate from experimental headless Firefox WebDriver BiDi)
 
 ### Store rollout (`0.1.2` → `0.2.0`) and local unpacked fallback
 
-- **Store availability:** Chrome Web Store and Microsoft Edge Add-ons currently serve **`0.1.2`**. Version **`0.2.0`** was submitted for store review alongside `v0.7.0` and will update automatically once approved.
-- **Compatibility:** Existing `0.1.2` installations stay compatible for basic single-client control. Features that require **`0.2.0`** include 3-tier access modes and per-session site allow grants, the 4-tab side panel, multi-client Broker reuse (`EXTENSION_UPGRADE_REQUIRED` when invoked on `0.1.2`), and task-scoped tab borrowing (`BROWSER_EXTENSION_UPGRADE_REQUIRED` on `0.1.2`).
-- **Local unpacked fallback (before store approval or without store access):** In **Settings → Computer Use → Web and browser → Your browser**, expand the fallback instructions, turn on **Developer mode** on your browser's extensions page, click **Load unpacked**, and select the `browser-extension\` folder inside the [plugin data folder](#plugin-data-folder) (which holds the synced `0.2.0` build).
+- **Store availability:** **Microsoft Edge Add-ons** now serves **`0.2.0`**. **Chrome Web Store** currently serves `0.1.2` while **`0.2.0`** is in review and will update automatically once approved. The **Firefox 142+** MV3 add-on `0.2.0` (`computer-use-win@computeruse.win`) is in review on Mozilla AMO; use GitHub Releases offline install or `about:debugging` temporary load in the meantime.
+- **Compatibility:** Existing Chrome/Edge `0.1.2` installations stay compatible for basic single-client control. Features that require **`0.2.0`** include 3-tier access modes and per-session site allow grants, sidebar controls (4 tabs on Edge/Chrome; 3 tabs without Recording on Firefox), multi-client Broker reuse (`EXTENSION_UPGRADE_REQUIRED` when invoked on `0.1.2`), and task-scoped tab borrowing (`BROWSER_EXTENSION_UPGRADE_REQUIRED` on `0.1.2`).
+- **Local unpacked fallback (before store approval or without store access):**
+  - **Chrome / Edge:** In **Settings → Computer Use → Web and browser → Your browser**, expand the fallback instructions, turn on **Developer mode** on your browser's extensions page, click **Load unpacked**, and select `browser-extension\` inside the [plugin data folder](#plugin-data-folder) (`0.2.0` build).
+  - **Firefox 142+:** Install the offline package from [GitHub Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases), or open `about:debugging` → **This Firefox** → **Load Temporary Add-on…** and pick `manifest.json` inside `browser-extension-firefox\` in the [plugin data folder](#plugin-data-folder).
+- **Elevated primary server & extension host connectivity (`v0.7.1`, `#187`, `#188`):** When an elevated primary server creates a local Windows named pipe while the browser launches `browser-host.exe` / `host.mjs` under standard privileges, `v0.7.1` appends only the minimal current-user read/write ACE (`0x0012019B`) so standard-privilege extension hosts connect cleanly without widening directory or pipe ACLs.
 
 ## Using in other AI clients (optional)
 
-This project ships as a single npm package, **`dsh-computer-use-win@0.7.0`**, providing the DSH plugin together with three CLI commands: `wcu-mcp` (local `stdio` MCP server), `wcu-settings` (standalone settings and per-instance recovery), and `wcu-install` (setup helper for 22+ Windows AI harnesses and Antigravity plugin templates).
+This project ships as a single npm package, **`dsh-computer-use-win@0.7.1`**, providing the **DeepSeek Harness** plugin together with three CLI commands: `wcu-mcp` (standard local `stdio` MCP server usable by any MCP client), `wcu-settings` (standalone settings and per-instance recovery), and `wcu-install` (setup helper for 22 preset Windows AI harnesses and Antigravity plugin templates).
 
-- **Strictly dormant by default (zero automatic touching):** Bundled harness adapters and templates are **never loaded, never probe installed software, make zero network requests, and never write to external configs** when installing the plugin, starting DSH, starting MCP, opening Settings, or expanding the **Use in other AI clients** guide card. They run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
-- **Install and configure with one command** (supports **22+ Windows AI harnesses**—starting with **Antigravity**, plus Cursor, OpenClaw, WorkBuddy, TRAE, Qoder, OpenCode, Windsurf, Cline, VS Code, Gemini CLI, ZCode, Kimi Code, AutoClaw, LobsterAI, Hermes Agent, Goose, Kilo Code, GitHub Copilot, and more; requires Node.js 22+):
+- **Strictly dormant by default (zero automatic touching):** Bundled harness adapters and templates are **never loaded, never probe installed software, make zero network requests, and never write to external configs** when installing the plugin, starting DSH, starting MCP, opening Settings, or expanding the **Configure other AI clients** card. They run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
+- **Install and configure with one command** (22 preset Windows AI harnesses—including **Antigravity**, **OpenClaw**, **Cursor**, **WorkBuddy**, **TRAE**, **Qoder**, OpenCode, Windsurf, Cline, VS Code, Gemini CLI, ZCode, Kimi Code, AutoClaw, LobsterAI, Hermes Agent, Goose, Kilo Code, and GitHub Copilot—plus any MCP client via `wcu-mcp`; requires Node.js 22+):
 
   ```powershell
   # Single-package global install providing wcu-mcp, wcu-settings, and wcu-install
-  npm install -g dsh-computer-use-win
+  npm install -g dsh-computer-use-win@0.7.1
 
   # Detect installed clients and preview config changes (zero disk writes)
   wcu-install detect
@@ -68,7 +72,7 @@ This project ships as a single npm package, **`dsh-computer-use-win@0.7.0`**, pr
   wcu-settings web --harness antigravity
   ```
 
-- **Read-only guide card in DSH Settings:** Open **Settings → Computer Use → Advanced → Use in other AI clients** (collapsed by default) to browse the 22+ client list, copy single-package install and `--dry-run` preview commands, or copy a guided setup prompt for DSH—with zero network calls and zero host probing.
+- **Read-only guide card in DSH Settings:** Open **Settings → Computer Use → Configure other AI clients** (`22 presets · Any MCP`), which shows quick picks for `Antigravity`, `OpenClaw`, `Cursor`, `WorkBuddy`, `TRAE`, and `Qoder`, lists all 22 presets in the dropdown, and explains how any MCP client connects via `wcu-mcp`. Copy install and `--dry-run` preview commands or a guided setup prompt for DSH—with zero network calls and zero host probing.
 - **Safety and upgrade boundaries:** `wcu-install` auto-merges JSON only for 7 stable single-schema JSON clients (such as `cursor`, `vscode`, `gemini-cli`, `windsurf`, and `cline`), and outputs copy-paste snippets (`snippet_only`) for **Antigravity**, `openclaw`, `workbuddy`, `trae`, `qoder`, and the other 10 clients without rewriting their files. Future upgrades run in place via `npm install -g dsh-computer-use-win@latest` followed by restarting each client.
 
 See [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) for the full 22+ client matrix and environment variables.
@@ -77,15 +81,15 @@ See [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Va
 
 ### One-click update in Settings (0.6.5+)
 
-1. Open **Settings → Computer Use** and click **Check for updates** to the right of the title. When a new version exists, the button turns into **Update**.
-2. Click **Update**. The plugin installs that exact version from npm with DSH's own pnpm: it tries the official npm registry first and falls back to the Tencent Cloud or npmmirror mirrors. This skips the plugin market, so you can update on release day.
+1. Open **Settings → Computer Use** and click **Check for updates** to the right of the title. When a newer version is available, the title bar shows a soft-blue **Update** button, and the plugin list displays a new-version badge.
+2. Click **Update** in the title bar to open a compact menu with equal-width **Enable Auto-update** and **Update now** buttons. Clicking **Update now** installs that exact version from npm with DSH's own pnpm: it tries the official npm registry first and falls back to the Tencent Cloud or npmmirror mirrors. This skips the plugin market, so you can update on release day.
 3. When it finishes, click **Restart now**. You can also click **Later** and restart afterwards with **Restart to finish** next to the title.
 
 If a task is running, wait for it to finish before updating. You can click **Stop update** until the files start being replaced.
 
 ### Auto-update (0.6.6+)
 
-The **Updates** card in Settings has two switches:
+The **Updates** card in Settings has two switches (when a new release is available, you can also click **Enable Auto-update** directly from the title-bar **Update** menu):
 
 | Switch | Default | What it does |
 |---|---|---|
@@ -109,7 +113,7 @@ Fully quit the old DSH Desktop first and make sure no `server.mjs` process is le
 
 ## Check the installed version
 
-- **DSH Settings:** the title of **Settings → Computer Use** shows the plugin version (such as `v0.7.0`).
+- **DSH Settings:** the title of **Settings → Computer Use** shows the plugin version (such as `v0.7.1`).
 - **DSH Terminal:** `dsh plugin --profile desktop list dsh-computer-use-win`
 - **Standalone clients:** `wcu-settings check-update` or `wcu-install doctor`
 
@@ -133,7 +137,7 @@ If **Auto-update** is on, the next start upgrades to the latest version again; t
 
 2. **Quit** from the tray and reopen DSH. On DSH `0.3.0-rc.3+`, removing the plugin cleanly restores **DSH Official** built-in Computer Use because official settings were never modified.
 3. (Optional) If you configured other AI clients with `wcu-install`, preview and remove managed entries via `wcu-install uninstall <client-id> --dry-run` / `wcu-install uninstall <client-id>`, and optionally run `npm uninstall -g dsh-computer-use-win`.
-4. (Optional) Remove the **dsh-computer-use-win Browser Connector** on your browser's extensions page.
+4. (Optional) Remove **Computer Use Win Browser Connector** on your browser's extensions page.
 5. (Optional) After quitting DSH and any browser the plugin used, delete the [plugin data folder](#plugin-data-folder). It holds kept site sign-ins, downloaded files, saved workflows, and learning notes, and cannot be recovered once deleted.
 
 ## Plugin data folder
@@ -146,8 +150,9 @@ In DSH mode, the default location is `%USERPROFILE%\.dsh\dsh-computer-use-win`. 
 | `downloads\` | Files downloaded by the DSH browser |
 | `test-cases\` | Saved workflows (Markdown files); recorded drafts are in `test-cases\drafts\` |
 | `experience\` | Learning notes and records |
-| `browser-extension\` | The browser extension files (`0.2.0`) the plugin copies out; load this folder for a developer-mode install |
-| `browser-host\` | The extension's native messaging host and key, readable only by the current Windows user |
+| `browser-extension\` | Chrome / Edge browser extension files (`0.2.0`) copied out by the plugin; load this folder for a developer-mode install |
+| `browser-extension-firefox\` | Firefox 142+ MV3 add-on files (`0.2.0`, `computer-use-win@computeruse.win`) copied out by the plugin; pick its `manifest.json` when loading temporarily in `about:debugging` |
+| `browser-host\` | Native messaging host binary, Chrome/Edge/Firefox host manifests, and key, readable only by the current Windows user |
 
 ### Move it to another drive
 
@@ -169,4 +174,4 @@ Versions before 0.6.7 kept data in `%LOCALAPPDATA%\dsh-computer-use-win`. If onl
 
 To undo: quit DSH and the browsers, rename the new folder to keep it, remove the junction from step 2 (only the junction itself), and give the old folder its original name back.
 
-Full details are in the [plugin data folder section of the settings document](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/computer-use-settings.md#plugin-data-folder).
+Full details are in the [plugin data folder section of the settings document](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.1/docs/computer-use-settings.md#plugin-data-folder).

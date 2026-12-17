@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/market/icon-180.png" alt="dsh-computer-use-win" width="96" height="96">
+  <img src="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/market/icon-180.png" alt="Computer Use Win" width="96" height="96">
 </p>
 
-<p align="center"><b>让 DSH 与 22+ 款 Windows AI 客户端看懂并操作你的桌面与网页。</b><br>Let DSH and 22+ Windows AI harnesses see and operate your desktop and web pages.</p>
+<p align="center"><b>让 DeepSeek Harness 与 22+ 款 Windows AI 客户端看懂并操作你的桌面与网页。</b><br>Let DeepSeek Harness and 22+ Windows AI harnesses see and operate your desktop and web pages.</p>
 
 <p align="center">
   <a href="https://computeruse.win"><img alt="Website" src="https://img.shields.io/badge/website-computeruse.win-2563eb"></a>
@@ -15,9 +15,9 @@
 
 ## 简体中文
 
-这是 [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win)（官网 [computeruse.win](https://computeruse.win)）的 Wiki。它让 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）以及 Antigravity、Cursor、OpenClaw、WorkBuddy、TRAE 等 22+ 款 Windows AI 客户端看懂并操作真实的 Windows 程序与网页：网页任务优先在你已连上的 Edge / Chrome 里完成并沿用已有登录；桌面程序默认在后台操作，必须用鼠标键盘时只借一下；随时按 `Esc` 或点停止按钮停下。
+这是 **Computer Use Win**（npm 包 [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win)，官网 [computeruse.win](https://computeruse.win)）的 Wiki。它让 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）以及 Antigravity、OpenClaw、Cursor、WorkBuddy、TRAE、Qoder 等 22 款内置客户端和任意 MCP 客户端看懂并操作真实的 Windows 程序与网页：网页任务优先在你已连上的 Edge / Chrome / Firefox 142+ 里完成并沿用已有登录；桌面程序默认在后台操作，必须用鼠标键盘时只借一下；随时按 `Esc` 或点停止按钮停下。
 
-> **v0.7.0 主要变化**：单 npm 包 `dsh-computer-use-win@0.7.0` 除原生支持 DSH 外，同时提供 `wcu-mcp`、`wcu-settings` 与 `wcu-install` 三条命令支持 22+ 款 Windows AI 客户端（Antigravity 置顶；多端适配脚本与模板随包分发但默认完全不运行，仅显式调用时按需执行），自带 `wcu-settings web` 本机 Web 设置页；适配 DSH `0.3.0-rc.3`，单次对话在 **CUWin 插件** 与 **DSH 官方** 间二选一互斥切换（默认开启输入框旁开关）；配套 Chrome/Edge 浏览器连接扩展 `0.2.0`（商店当前为 `0.1.2`，`0.2.0` 随本次发版提审上线）；新增连接体检（Doctor）、3 档场景预设、精简 / 完整视图、人工交接、工作流录制回放、离线 HTML 回合报告，以及桌面与浏览器跨端文件/数据交接。
+> **v0.7.1 主要变化**：单 npm 包 `dsh-computer-use-win@0.7.1` 原生支持 DeepSeek Harness，并通过 `wcu-mcp`、`wcu-settings` 与 `wcu-install` 接入 22 款内置客户端与任意 MCP 客户端（多端适配脚本与模板随包分发但默认完全不运行，仅显式调用时按需执行），自带 `wcu-settings web` 本机 Web 设置页。配套 **Computer Use Win 浏览器连接扩展 `0.2.0`** 现已覆盖三大浏览器：Edge 加载项商店 `0.2.0` 已上线；Chrome 应用商店 `0.2.0` 审核中（当前商店提供 `0.1.2`，审核期间可本地加载）；新增 **Firefox 142+ MV3 扩展 `0.2.0`**（`computer-use-win@computeruse.win`，支持 GitHub Releases 离线安装或 `about:debugging` 临时载入，Mozilla AMO 商店审核中；提供 3 页签侧栏，不含示教录制；独立于实验性无头 Firefox WebDriver BiDi）。设置页与输入框入口同步更新（`#190`、`#191`）：3 档场景预设调整为 **日常协作（默认） / 极速前台 / 隐私隔离**；总开关拆分为 **对话时开关** 与 **新对话默认**（默认 **记住上次**，可选 **每次默认关**，首次升级一次性迁移旧配置），输入框旁中性单按钮可一键 **隐藏输入框按钮…** 并在 **设置 → 电脑操控 → 总开关 → 对话时开关** 恢复；顶部新增常驻 **自动检测** 状态条，设置侧栏改用仓库图标单色线框版，有新版时标题栏显示淡蓝 **更新** 按钮（菜单内提供等宽 **开启自动更新** / **立即更新** 按钮）并在插件列表显示新版本徽标，底部多端卡片更名为 **配置其他 AI 客户端**（`内置 22 款 · MCP 通用`）。同时修复管理员权限主服务与普通权限浏览器扩展宿主之间的同用户命名管道连接问题（`#187`、`#188`，仅追加当前用户最小读写 ACE `0x0012019B`），并延续 `0.7.0` 的 DSH `0.3.0-rc.3` **CUWin 插件 / DSH 官方** 二选一互斥切换、连接体检（Doctor）、人工交接、工作流录制回放、离线 HTML 回合报告及桌面 ↔ 浏览器文件/数据交接能力。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/how-it-works-zh-dark.png">
@@ -33,12 +33,12 @@
 | 把任务布置得更可靠、用 `/wincu` 命令与回合报告 | [使用指南](使用指南) |
 | 弄清场景预设、连接体检和某个设置项 | [设置详解](设置详解) |
 | 边用电脑边让 DSH 干活，或者放进虚拟机里做 | [工作方式与虚拟机](工作方式与虚拟机) |
-| 用我已经登录的 Edge / Chrome 浏览器 | [浏览器操控](浏览器操控) |
+| 用我已经登录的 Edge / Chrome / Firefox 浏览器 | [浏览器操控](浏览器操控) |
 | 把常用流程存下来重复用、查看站点配方 | [固定工作流与自我学习](固定工作流与自我学习) |
 | 了解怎么停止、哪些操作要批准、数据去哪了 | [安全与隐私](安全与隐私) |
 | 解决报错、查 ACL / 扩展 / 拦截码 | [故障排查](故障排查) · [错误码速查](错误码速查) |
 | 报告问题 | [反馈问题指南](反馈问题指南) |
-| 在 Antigravity、Cursor、OpenClaw 等其他 AI 客户端里用 | [独立 MCP 与环境变量](独立-MCP-与环境变量) |
+| 在 Antigravity、OpenClaw、Cursor、WorkBuddy、TRAE、Qoder 等其他 AI 客户端里用 | [独立 MCP 与环境变量](独立-MCP-与环境变量) |
 | 参与开发 | [架构概览](架构概览) · [开发指南](开发指南) · [参与贡献](参与贡献) |
 
 ### 全部页面
@@ -56,13 +56,13 @@
 - 使用疑问发到 [Q&A 讨论区](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/q-a)，功能建议发到 [Ideas 讨论区](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/ideas)。
 - 程序出错时，按[反馈问题指南](反馈问题指南)导出诊断文件或复制排障摘要，再[新建 Issue](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new)。
 
-> **注意**：本 wiki 对应插件 **v0.7.0**（2026-12-16）。各版本的改动见 [Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) 和 [CHANGELOG](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/CHANGELOG.md)。
+> **注意**：本 wiki 对应插件 **v0.7.1**（2026-12-17）。各版本的改动见 [Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) 和 [CHANGELOG](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.1/CHANGELOG.md)。
 
 ## English
 
-This is the wiki of [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win) (website: [computeruse.win](https://computeruse.win/)). It lets [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) and 22+ Windows AI harnesses—including Antigravity, Cursor, OpenClaw, WorkBuddy, and TRAE—see and operate real Windows programs and web pages: web tasks run first in your connected Edge or Chrome with existing sign-ins; desktop apps run in the background by default and borrow mouse and keyboard only when required; and you can stop at any time with `Esc` or the stop button.
+This is the wiki of **Computer Use Win** (npm package [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win), website: [computeruse.win](https://computeruse.win/)). It lets [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) and 22 preset Windows AI harnesses plus any MCP client—including Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, and Qoder—see and operate real Windows programs and web pages: web tasks run first in your connected Edge, Chrome, or Firefox 142+ with existing sign-ins; desktop apps run in the background by default and borrow mouse and keyboard only when required; and you can stop at any time with `Esc` or the stop button.
 
-> **Highlights in v0.7.0**: A single npm package (`dsh-computer-use-win@0.7.0`) supports both DSH and 22+ Windows AI harnesses via `wcu-mcp`, `wcu-settings`, and `wcu-install` (Antigravity first; bundled adapters and templates stay strictly dormant by default until explicitly invoked), plus the local `wcu-settings web` UI; supports DSH `0.3.0-rc.3` with a per-chat **CUWin Plugin / DSH Official** mutually exclusive switch (enabled by default); introduces Chrome/Edge Browser Connector `0.2.0` (stores currently serve `0.1.2`, with `0.2.0` submitted for review alongside this release); adds Connection Doctor, 3 scene presets, Compact / Full view density, human handoffs, v2 workflow recording and replay, offline HTML replay reports, and Desktop ↔ Browser file and data handoff.
+> **Highlights in v0.7.1**: A single npm package (`dsh-computer-use-win@0.7.1`) supports DeepSeek Harness and 22 preset Windows AI harnesses plus any MCP client via `wcu-mcp`, `wcu-settings`, and `wcu-install` (bundled adapters and templates stay strictly dormant by default until explicitly invoked), alongside the local `wcu-settings web` UI. **Computer Use Win Browser Connector `0.2.0`** now covers three browsers: Edge Add-ons `0.2.0` is live; Chrome Web Store `0.2.0` is in review (`0.1.2` currently served until approved, or load unpacked locally); and the new **Firefox 142+ MV3 add-on `0.2.0`** (`computer-use-win@computeruse.win`) is available via GitHub Releases offline install or `about:debugging` temporary load while Mozilla AMO review is in progress (3-tab sidebar—Live Tasks / Library / Access & Diagnostics—with no Recording; separate from experimental headless Firefox WebDriver BiDi). Settings and composer controls are refined (`#190`, `#191`): scene presets are **Daily collaboration (Default) / Fast foreground / Privacy isolated**; **Main switches** splits into **Show in chat** and **New chat** (**Last used** by default, optional **Always off**, with one-time upgrade migration), and the neutral composer button can be hidden via **Hide composer button…** and restored under **Settings → Computer Use → Main switches → Show in chat**; Settings adds a persistent top **Connection check** bar, a monochrome outline repository icon in the sidebar, a soft-blue title-bar **Update** button opening a compact menu with equal-width **Enable Auto-update** and **Update now** buttons plus a new-version badge in the plugin list, and renames the multi-client card to **Configure other AI clients** (`22 presets · Any MCP`). Elevated primary servers now append minimal current-user read/write ACE `0x0012019B` (`#187`, `#188`) so standard-privilege browser hosts connect cleanly. Core `0.7.0` features remain active: per-chat **CUWin Plugin / DSH Official** mutual exclusion on DSH `0.3.0-rc.3`, Connection Doctor, human handoffs, v2 workflow recording and replay, offline HTML replay reports, and Desktop ↔ Browser file and data handoff.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/how-it-works-en-dark.png">
@@ -78,12 +78,12 @@ This is the wiki of [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-comp
 | Give tasks reliably, use `/wincu` commands and replay reports | [Usage Guide](Usage-Guide) |
 | Understand scene presets, Connection Doctor, or a setting | [Settings Guide](Settings-Guide) |
 | Keep using my PC while DSH works, or work in a VM | [Work Modes and VMs](Work-Modes-and-VMs) |
-| Use the Edge or Chrome browser I am already signed in to | [Browser Use](Browser-Use) |
+| Use the Edge, Chrome, or Firefox browser I am already signed in to | [Browser Use](Browser-Use) |
 | Save procedures, reuse workflows, and inspect site recipes | [Workflows and Learning](Workflows-and-Learning) |
 | Know how to stop it, what needs approval, and where data goes | [Safety and Privacy](Safety-and-Privacy) |
 | Fix an error, ACL warning, or block code | [Troubleshooting](Troubleshooting) · [Error Codes](Error-Codes) |
 | Report a problem | [Reporting Issues](Reporting-Issues) |
-| Use it in Antigravity, Cursor, OpenClaw, or another MCP client | [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) |
+| Use it in Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, or another MCP client | [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) |
 | Contribute | [Architecture](Architecture) · [Development Guide](Development-Guide) · [Contributing](Contributing) |
 
 ### All pages
@@ -101,4 +101,4 @@ This is the wiki of [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-comp
 - Ask questions in [Q&A discussions](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/q-a) and suggest features in [Ideas discussions](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/ideas).
 - For bugs, export diagnostics or copy a summary as described in [Reporting Issues](Reporting-Issues), then [open an issue](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new).
 
-> **Note**: This wiki covers plugin **v0.7.0** (2026-12-16). What changed in each version is in [Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) and the [CHANGELOG](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/CHANGELOG.md).
+> **Note**: This wiki covers plugin **v0.7.1** (2026-12-17). What changed in each version is in [Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) and the [CHANGELOG](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.1/CHANGELOG.md).

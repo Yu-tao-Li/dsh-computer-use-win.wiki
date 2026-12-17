@@ -1,6 +1,6 @@
 [简体中文](快速开始) | **English**
 
-Install `v0.7.0` in about five minutes and let DSH finish its first computer-use task. The official site [computeruse.win](https://computeruse.win/) also provides illustrated guides and a client config generator. Beyond DSH Desktop, the same package runs as a local `stdio` MCP server for **22+ Windows AI harnesses** (starting with **Antigravity**, plus Cursor, OpenClaw, WorkBuddy, TRAE, and more); see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables). Other installation methods, updates, and uninstalling are in [Installation and Updates](Installation-and-Updates).
+Install **Computer Use Win** (`v0.7.1`) in about five minutes and let **DeepSeek Harness** (DSH) finish its first computer-use task. The official site [computeruse.win](https://computeruse.win/) also provides illustrated guides and a client config generator. Beyond **DeepSeek Harness** (DSH Desktop), the same package runs as a local `stdio` MCP server (`wcu-mcp`) for **22 preset Windows AI harnesses and any MCP client**—including **Antigravity**, **OpenClaw**, **Cursor**, **WorkBuddy**, **TRAE**, and **Qoder**; see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables). Other installation methods, updates, and uninstalling are in [Installation and Updates](Installation-and-Updates).
 
 ## Before you start
 
@@ -9,7 +9,7 @@ Install `v0.7.0` in about five minutes and let DSH finish its first computer-use
 | A Windows PC | Windows 10 or Windows 11 |
 | DSH Desktop (or another AI client) | Installed and able to chat. Standalone Windows AI harnesses such as Antigravity require Node.js 22 or newer |
 | Runtime | Nothing extra for DSH Desktop: the desktop backend uses built-in Windows PowerShell 5.1, and DSH Desktop ships its own Node.js |
-| A browser (optional) | Edge or Chrome for the companion browser extension (Firefox has no browser extension) |
+| A browser (optional) | Edge, Chrome, or Firefox 142+ for the Computer Use Win Browser Connector extension |
 
 ## Step 1: Install the plugin
 
@@ -22,7 +22,7 @@ Install `v0.7.0` in about five minutes and let DSH finish its first computer-use
 
 You can also search for `dsh-computer-use-win` in the plugin market in DSH settings.
 
-> **Using with other Windows AI harnesses:** If you use **Antigravity, Cursor, OpenClaw, WorkBuddy, TRAE**, or another local `stdio` MCP client, you do not need DSH Desktop first. Run `npm install -g dsh-computer-use-win` to get `wcu-mcp`, `wcu-settings`, and `wcu-install` in one package; see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) or [Installation and Updates](Installation-and-Updates#using-in-other-ai-clients-optional).
+> **Using with other Windows AI harnesses:** If you use **Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder**, or another local `stdio` MCP client, you do not need DSH Desktop first. Run `npm install -g dsh-computer-use-win@0.7.1` (or `npm install -g dsh-computer-use-win`) to get `wcu-mcp`, `wcu-settings`, and `wcu-install` in one package; see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) or [Installation and Updates](Installation-and-Updates#using-in-other-ai-clients-optional).
 
 ## Step 2: Restart DSH completely
 
@@ -32,14 +32,15 @@ Right-click the tray icon again, choose **Quit**, then open DSH Desktop again.
 
 ## Step 3 (recommended): Install the browser extension
 
-With the **dsh-computer-use-win Browser Connector** installed, web tasks run in your own Edge or Chrome first and keep the sign-ins you already have:
+With **Computer Use Win Browser Connector** installed, web tasks run in your own Edge, Chrome, or Firefox 142+ first and keep the sign-ins you already have:
 
-- Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jjoeekfcdjepbhjbkfaepdjoaihdnkga?hl=en)
-- Chrome (works for Edge too): [Chrome Web Store](https://chromewebstore.google.com/detail/gkkafiaamdmjfffnegnineckhabkbmgp?hl=en)
+- Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jjoeekfcdjepbhjbkfaepdjoaihdnkga?hl=en) (`0.2.0` is live)
+- Chrome (works for Edge too): [Chrome Web Store](https://chromewebstore.google.com/detail/gkkafiaamdmjfffnegnineckhabkbmgp?hl=en) (`0.1.2` currently served; `0.2.0` is in review, or load unpacked locally)
+- Firefox 142+: [GitHub Releases offline install](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) or temporary load in `about:debugging` (MV3 add-on `0.2.0`, Gecko ID `computer-use-win@computeruse.win`, Mozilla AMO store in review)
 
 > **Extension version and browser scope:**
-> - Chrome Web Store and Microsoft Edge Add-ons currently serve **`0.1.2`**, while **`0.2.0`** has been submitted for store review alongside `v0.7.0` and will roll out automatically once approved. Existing `0.1.2` installs still work for basic single-client control, while 3-tier access modes, the 4-tab side panel, multi-client Broker reuse, and task-scoped tab borrowing require `0.2.0` (you can load the unpacked `0.2.0` copy from the plugin folder via Settings while store review completes; see [Installation and Updates](Installation-and-Updates#browser-connector-extension-012-to-020)).
-> - Chrome and Edge only: **Firefox has no browser extension** (the dedicated DSH browser supports experimental headless Firefox WebDriver BiDi).
+> - **Edge Add-ons** serves **`0.2.0`** now. **Chrome Web Store** currently serves `0.1.2` while **`0.2.0`** is in review and will update automatically once approved. Existing `0.1.2` installs still work for basic single-client control, while 3-tier access modes, the 4-tab side panel, multi-client Broker reuse, and task-scoped tab borrowing require `0.2.0` (you can load the unpacked `0.2.0` copy from `browser-extension\` in the plugin data folder via Settings while review completes; see [Installation and Updates](Installation-and-Updates#browser-connector-extension-012-to-020)).
+> - **Firefox 142+** MV3 add-on `0.2.0` (`computer-use-win@computeruse.win`) provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**, no Recording) and is available via GitHub Releases offline install or `about:debugging` temporary load while Mozilla AMO review is in progress. It is separate from the dedicated DSH browser's experimental headless Firefox WebDriver BiDi mode.
 
 After installing, click the extension icon in the browser toolbar and turn on **Let DSH control this browser**. The menu shows **Connected to DSH** once it is connected.
 
@@ -47,12 +48,12 @@ It also works without the extension: when no local browser is connected, DSH sta
 
 ## Step 4: Verify loading, run Connection Doctor, and pick an engine
 
-1. Open **Settings → Computer Use** in DSH (the item with a mouse icon on the left). When the title shows the plugin version (`v0.7.0`), the plugin is loaded.
-2. Check **Connection Doctor** at the top of Settings to confirm all four checks pass (**1. Desktop service & permissions**, **2. Local extension bridge**, **3. Browser extension**, **4. Target page connectivity**), or run `/wincu doctor` in chat (uses zero model tokens). Optionally pick a **scene preset** at the top (**Everyday office (Default)** / **Privacy isolated** / **Fast foreground**).
+1. Open **Settings → Computer Use** in DSH (the item with the monochrome outline repository icon on the left). When the title shows the plugin version (`v0.7.1`), the plugin is loaded.
+2. Check the persistent **Connection check** status strip and **Connection Doctor** at the top of Settings to confirm all four checks pass (**1. Desktop service & permissions**, **2. Local extension bridge**, **3. Browser extension**, **4. Target page connectivity**), or run `/wincu doctor` in chat (uses zero model tokens). Optionally pick a **scene preset** at the top (**Daily collaboration (Default)** / **Fast foreground** / **Privacy isolated**).
 
 > **DSH `0.3.0-rc.3+` engine choice and mode note:**
 > - DSH `0.3.0-rc.3` and later enable built-in Computer Use by default. In each chat, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run at the same time.
-> - The composer switch beside the message box is enabled by default so you can switch between **CUWin Plugin** (with separate Desktop and Browser toggles) and **DSH Official** at any time without modifying official config.
+> - The neutral composer button beside the message box is shown by default so you can switch between **CUWin Plugin** (with separate Desktop and Browser toggles) and **DSH Official** at any time without modifying official config. You can hide it via **Hide composer button…** in its menu and restore it under **Settings → Computer Use → Main switches → Show in chat**. **New chat** defaults to **Last used** (or switch to **Always off**).
 > - DSH `0.3.0-rc.3`'s built-in **Chat** preset allows web search only; switch to a standard or agent mode to use Computer Use.
 
 You can also say in a new chat:
@@ -91,5 +92,5 @@ When the turn ends, the task list folds into a **step summary**. Expand it to ch
 - Per-chat engine switching, `/wincu` commands, human handoffs, and task tips: [Usage Guide](Usage-Guide)
 - Adjust scene presets, browsers, and the overlay: [Settings Guide](Settings-Guide)
 - Work in an isolated environment: [Work Modes and VMs](Work-Modes-and-VMs)
-- Connect Antigravity, Cursor, OpenClaw, and 22+ Windows AI clients: [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables)
+- Connect Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, and any other Windows MCP client: [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables)
 - Having trouble: [FAQ](FAQ) · [Troubleshooting](Troubleshooting) · [computeruse.win](https://computeruse.win/)

@@ -1,6 +1,6 @@
 [简体中文](工作方式与虚拟机) | **English**
 
-CUWin (`v0.7.0`, 2026-12-16) can work in the background on your desktop, take over the foreground, or work inside a virtual machine. Switch under **Settings → Computer Use → Work mode** (or via `wcu-settings web --harness <id>` for standalone AI clients); changes take effect immediately without a restart.
+**Computer Use Win** (`v0.7.1`, 2026-12-17) can work in the background on your desktop, take over the foreground, or work inside a virtual machine. Switch under **DeepSeek Harness** (DSH) **Settings → Computer Use → Work mode** (or via `wcu-settings web --harness <id>` for standalone AI clients); changes take effect immediately without a restart.
 
 ## Three work modes
 
@@ -22,7 +22,7 @@ Apps opened with `launch_app` run on an invisible hidden desktop in your current
 
 `v0.7.0` improves hidden-desktop support for modern Windows 11 apps:
 
-- **MSIX and multi-process window capture**: hidden-desktop `launch_app` captures Win11 MSIX and multi-process child windows (such as Win11 `notepad.exe`), immediately populates the known-window cache, and displays the active client's brand banner on the hidden desktop. It also fixes `150% DPI` hidden-desktop click double-scaling and PowerShell 5.1 single/empty window list unwrapping edge cases.
+- **MSIX and multi-process window capture**: hidden-desktop `launch_app` captures Win11 MSIX and multi-process child windows (such as Win11 `notepad.exe`), immediately populates the known-window cache, and displays the active client's brand notice on the hidden desktop. It also fixes `150% DPI` hidden-desktop click double-scaling and PowerShell 5.1 single/empty window list unwrapping edge cases.
 - **Hidden-desktop limits**: apps on the hidden desktop only take UI Automation and window messages. Coordinate clicks, drags, system key chords, clipboard paste and full-screen captures cannot reach them; such calls return `WCU_BACKGROUND_DESKTOP_LIMIT`.
 - If an app such as Word or Excel needs real input to edit or save, keep the unsaved work in the background window, open a separate copy on your desktop with `desktop:"current"`, then check the file that was actually saved.
 - Shortcuts, Store apps and installed apps opened by name can only open on your desktop; a single-instance app already running on your desktop opens its new window there.

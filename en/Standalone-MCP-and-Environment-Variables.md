@@ -1,6 +1,6 @@
 [简体中文](独立-MCP-与环境变量) | **English**
 
-In addition to first-class DeepSeek Harness (DSH) integration, the CUWin Plugin (`dsh-computer-use-win` `v0.7.0`) is a zero-third-party-dependency local `stdio` MCP server supporting **22+ Windows AI Harnesses** — starting with **Antigravity**, followed by Cursor, OpenClaw, WorkBuddy, TRAE, Qoder, OpenCode, Windsurf, Cline, VS Code, Gemini CLI, ZCode, Kimi Code, AutoClaw, LobsterAI, Hermes Agent, Goose, Kilo Code, GitHub Copilot, and any local `stdio` MCP client.
+In addition to native **DeepSeek Harness** (DSH) integration, Computer Use Win (`dsh-computer-use-win` `v0.7.1`) is a zero-third-party-dependency local `stdio` MCP server supporting **22+ Windows AI Harnesses** — including **Antigravity**, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, as well as OpenCode, Windsurf, Cline, VS Code, Gemini CLI, ZCode, Kimi Code, AutoClaw, LobsterAI, Hermes Agent, Goose, Kilo Code, GitHub Copilot, and any local `stdio` MCP client.
 
 This page covers the single-package layout and default isolation guarantee, multi-harness setup (`wcu-install`), standalone settings and per-instance stop (`wcu-settings`), differences from running in DSH, and environment variables. For full bilingual prompts and setup notes, see [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md).
 
@@ -8,8 +8,8 @@ This page covers the single-package layout and default isolation guarantee, mult
 
 Requirements: Windows 10/11 and Node.js 22 or newer.
 
-- **One npm package (`dsh-computer-use-win@0.7.0`)**: ships the DSH plugin together with three CLI commands—`wcu-mcp` (local `stdio` MCP server, `mcp/server.mjs`), `wcu-settings` (standalone settings and recovery, `mcp/settings-web.mjs`), and `wcu-install` (setup helper and Antigravity templates for 22+ Windows AI harnesses).
-- **Strictly dormant by default**: bundled multi-harness adapters and templates are **never loaded, never probe installed software, make zero network requests, and never write external configs** when installing the plugin, starting DSH, starting MCP, opening Settings, or expanding the **Use in other AI clients** guide card. They run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
+- **One npm package (`dsh-computer-use-win@0.7.1`)**: ships the DSH plugin together with three CLI commands—`wcu-mcp` (local `stdio` MCP server, `mcp/server.mjs`), `wcu-settings` (standalone settings and recovery, `mcp/settings-web.mjs`), and `wcu-install` (setup helper and Antigravity templates for 22+ Windows AI harnesses).
+- **Strictly dormant by default**: bundled multi-harness adapters and templates are **never loaded, never probe installed software, make zero network requests, and never write external configs** when installing the plugin, starting DeepSeek Harness, starting MCP, opening Settings, or expanding the bottom **Configure other AI clients** card (`22 presets · Any MCP`). They run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
 
 Install globally with one command so volatile `_npx` cache paths are avoided; future `npm install -g dsh-computer-use-win@latest` upgrades all configured clients in place after restart without editing any client config:
 
@@ -18,7 +18,7 @@ Install globally with one command so volatile `_npx` cache paths are avoided; fu
 npm install -g dsh-computer-use-win
 ```
 
-If you already use DSH Desktop, you can also open **Settings → Computer Use → Advanced → Use in other AI clients** (collapsed by default; zero network requests and zero host probing) to browse the 22+ client list, copy the single-package install and `--dry-run` preview commands, or copy a setup prompt for DSH.
+If you already use DeepSeek Harness Desktop, you can also open the standalone **Configure other AI clients** card (`22 presets · Any MCP`, zero scanning, zero network requests, zero writes) at the bottom of **Settings → Computer Use** to pick from quick picks (Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder) or all 22 presets in the dropdown, copy the single-package install and `--dry-run` preview commands, or copy a setup prompt for DSH; any other MCP client also connects directly via `wcu-mcp`.
 
 ### Manual `stdio` MCP configuration
 
@@ -53,7 +53,7 @@ Any local `stdio` MCP client can also invoke the globally installed `wcu-mcp` bi
 | **Exact snippet (`snippet_only`)** | 15 | **`antigravity`**, `openclaw`, `workbuddy` (CodeBuddy), `trae` (International/CN), `qoder`, `opencode` (JSONC), `zcode`, `kimi-code`, `autoclaw`, `lobsterai`, `hermes` (YAML), `goose` (YAML), `kilocode` (JSONC), `copilot` (CLI), `codex` (TOML + `--use-cli`) | Emits exact JSON/JSONC/TOML/YAML snippets and target paths without rewriting native multi-format files |
 | **Built-in overlay branding / generic `stdio`** | 2+ | `qwen-work` (QwenWork), `doubao-work` (Doubao Work), and any custom local `stdio` client | Enter `node.exe`, `.../dsh-computer-use-win/mcp/server.mjs`, and `WCU_HARNESS_ID=<id>` in the client's custom `stdio` MCP form |
 
-> Clients that only accept remote SSE URL connectors (such as Baidu DuMate) cannot launch local `stdio` servers directly. By design, CUWin does not expose an unauthenticated local HTTP/SSE control plane.
+> Clients that only accept remote SSE URL connectors (such as Baidu DuMate) cannot launch local `stdio` servers directly. By design, Computer Use Win does not expose an unauthenticated local HTTP/SSE control plane.
 
 ### Common `wcu-install` commands
 
@@ -86,10 +86,10 @@ wcu-install check-update
 
 ## Standalone settings, localhost Web UI, and per-instance stop (`wcu-settings`, `#179`)
 
-Outside DSH, CUWin provides isolated per-harness data, dynamic overlay branding, and per-instance stop controls:
+Outside DSH, Computer Use Win provides isolated per-harness data, dynamic overlay branding, and per-instance stop controls:
 
-- **Strict per-harness isolation + shared extension root**: each standalone client isolates settings, workflows, and experience under `%LOCALAPPDATA%\win-computer-use\harnesses\<WCU_HARNESS_ID>` (default namespace `wincu` when `WCU_HARNESS_ID` is unset, or explicit `WCU_DATA_DIR`), completely separate from DSH (`%USERPROFILE%\.dsh\dsh-computer-use-win`). Chrome/Edge Native Messaging host registration remains cleanly shared per Windows user so pairing never overwrites across clients.
-- **Dynamic overlay branding and per-instance stop (`#179`)**: the native overlay shows the active client brand (for example, `Antigravity is using your PC`) with whitelisted action summaries and active call count only — never raw arguments, window titles, URLs, or model reasoning. Clicking **Stop this instance** or pressing `Pause` stops only that CUWin instance without broadcasting to other running harnesses (physical `Esc` stays global).
+- **Strict per-harness isolation + shared extension root**: each standalone client isolates settings, workflows, and experience under `%LOCALAPPDATA%\win-computer-use\harnesses\<WCU_HARNESS_ID>` (default namespace `wincu` when `WCU_HARNESS_ID` is unset, or explicit `WCU_DATA_DIR`), completely separate from DSH (`%USERPROFILE%\.dsh\dsh-computer-use-win`). Edge / Chrome / Firefox 142+ Native Messaging host registration (Firefox registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`) remains shared per Windows user so pairing never overwrites across clients.
+- **Dynamic overlay branding and per-instance stop (`#179`)**: the native overlay shows the active client brand (for example, `Antigravity is using your PC`) with whitelisted action summaries and active call count only — never raw arguments, window titles, URLs, or model reasoning. Clicking **Stop this instance** or pressing `Pause` stops only that Computer Use Win instance without broadcasting to other running harnesses (physical `Esc` stays global).
 - **Explicit human recovery (never silent)**: errors from a stopped standalone instance print the exact `wcu-settings resume` command with `--harness` and `--pid`. Run it in your terminal or restart that MCP server to resume.
 
 ### `wcu-settings` CLI subcommands
@@ -115,23 +115,27 @@ wcu-settings check-update
 
 ### Automatic Browser Connector (`0.2.0`) connection in standalone mode
 
-When the per-user Native Messaging host is already registered (`browser-host/secret` present with no symlinks/junctions), standalone `wcu-mcp` automatically discovers and connects to the shared per-user Named Pipe Broker (set `WCU_BROWSER_EXTENSION=0` to opt out).
+When the per-user Native Messaging host for **Computer Use Win Browser Connector** is already registered (`browser-host/secret` present with no symlinks/junctions), standalone `wcu-mcp` automatically discovers and connects to the shared per-user Named Pipe Broker (set `WCU_BROWSER_EXTENSION=0` to opt out).
 
-- **Store version status**: Chrome Web Store and Microsoft Edge Add-ons currently serve **`0.1.2`**, while **`0.2.0`** is submitted for store review alongside `v0.7.0` (available via store update once approved, or local unpacked install from the plugin folder).
-- Existing `0.1.2` installations stay compatible for basic single-client control, but multi-client Named Pipe Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and `browser_borrow` / `browser_return` return `BROWSER_EXTENSION_UPGRADE_REQUIRED` until upgraded to **`0.2.0`**.
+- **Extension version & browser status (`v0.7.1` / `0.2.0`)**:
+  - **Microsoft Edge Add-ons**: **`0.2.0`** is live and available directly from the store.
+  - **Chrome Web Store**: **`0.2.0`** is in review (`0.1.2` is currently served until approved, or load unpacked from the plugin folder).
+  - **Firefox 142+ MV3 add-on `0.2.0`** (new in `v0.7.1`, `#186`, Gecko ID `computer-use-win@computeruse.win`): available for offline install via GitHub Releases or temporary load in `about:debugging` while Mozilla AMO is in review; registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`; supports 3 access tiers, 30-min in-memory same-origin grants, 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics** — Recording hidden), Privacy Curtain, Class A/B gates, and multi-client session isolation; declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`); distinct from experimental headless Firefox WebDriver BiDi.
+- **Elevated named pipe fix (`#187`, `#188`)**: when an elevated primary server creates a local Windows named pipe while the browser runs the native host under standard privileges, `v0.7.1` appends only the minimal current-user client read/write ACE `0x0012019B` to elevated primary pipes (excluding `FILE_CREATE_PIPE_INSTANCE`, `DELETE`, `WRITE_DAC`, and `WRITE_OWNER`, and never granting `Everyone`/`Anonymous` write access); `wcu-settings doctor` Layer 2 retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED` without modifying NTFS ACLs.
+- Existing Chrome `0.1.2` installations stay compatible for basic single-client control, but multi-client Named Pipe Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and `browser_borrow` / `browser_return` return `BROWSER_EXTENSION_UPGRADE_REQUIRED` until upgraded to **`0.2.0`**.
 
 ## How it differs from using it in DSH
 
 | | In DSH | Standalone (non-DSH harnesses) |
 |---|---|---|
-| Settings | DSH Settings page (with 3 scene presets and live config) | `wcu-settings` (CLI + local `127.0.0.1` Web UI) + environment variables |
+| Settings | DSH Settings page (3 scene presets: Daily collaboration / Fast foreground / Privacy isolated, plus persistent Connection check) | `wcu-settings` (CLI + local `127.0.0.1` Web UI) + environment variables |
 | Data directory | `%USERPROFILE%\.dsh\dsh-computer-use-win` (override root via `DSH_HOME`) | `%LOCALAPPDATA%\win-computer-use\harnesses\<WCU_HARNESS_ID>` (default `wincu`) or explicit `WCU_DATA_DIR` |
 | Default tools | All 26 (switchable in Settings) | All 26 (adjust via `wcu-settings`, `WCU_TOOL_MODE`, or `WCU_ENABLED_TOOLS`) |
 | Sensitive actions (reading local files, uploads, launching programs with arguments, etc.) | DSH asks for approval | **Refused by default**; allow explicitly via environment variables |
 | Screenshots | Returned as local PNG paths (`WCU_IMAGE_MODE=file`) | Inline MCP image content by default (opt into `WCU_IMAGE_MODE=file`) |
 | Takeover overlay | Shown across the DSH turn | Shown per call with dynamic harness branding (e.g. `Antigravity is using your PC`) |
 | After a stop | Next turn resumes automatically | Per-instance stop (**Stop this instance** / `Pause`) halts only that PID until `wcu-settings resume --harness <id> --pid <PID>` (or `--all`) or restart; physical `Esc` stays global |
-| Browser extension | Automatically registered and attached via per-user Named Pipe Broker | Automatically reuses the shared per-user Named Pipe Broker (multi-client sharing requires `0.2.0`; `0.1.2` returns `EXTENSION_UPGRADE_REQUIRED`) |
+| Browser extension | Automatically registered and attached via per-user Named Pipe Broker (Edge / Chrome / Firefox 142+) | Automatically reuses the shared per-user Named Pipe Broker (Edge / Chrome / Firefox 142+; multi-client sharing requires `0.2.0`; Chrome `0.1.2` returns `EXTENSION_UPGRADE_REQUIRED`) |
 | Tool list changes | DSH bridge refreshes automatically | Client must handle `notifications/tools/list_changed`, or refresh/reconnect manually |
 
 ## Environment variables

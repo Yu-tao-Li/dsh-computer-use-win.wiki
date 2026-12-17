@@ -23,8 +23,8 @@ Contributions are welcome! You can help without writing code.
    - run the relevant tests (`WCU_TEST_SUITES` or `WCU_TEST_SHARD` for faster runs), ideally the full `npm test` plus `npm run check:pack`;
    - after changing `client/src`, run `npm run build:client` and commit `mcp/client.js`;
    - after changing tool descriptions or schemas, run `node test/measure-tool-context.mjs --write` to update `docs/tool-context-sizes.json`;
-   - keep Chinese and English UI strings (`client/strings/zh.json` and `en.json`, currently 1,276 keys each) and bilingual docs in strict parity;
-   - use **CUWin** / **CUWin Plugin** in user-visible UI and docs (zero legacy mixed-case spellings; keep `/wincu`, `mcp__wincu__`, `desktopEngine: "wincu"`, and `WCU_*` strictly for commands, protocol names, and config keys);
+   - keep Chinese and English UI strings (`client/strings/zh.json` and `en.json`, currently 1,294 keys each) and bilingual docs in strict parity;
+   - use **Computer Use Win** as the brand name in prose (**Computer Use Win Browser Connector** for the browser extension; reserve **CUWin Plugin** strictly for the literal DSH Desktop UI toggle; zero legacy mixed-case spellings; keep `/wincu`, `mcp__wincu__`, `desktopEngine: "wincu"`, and `WCU_*` strictly for commands, protocol names, and config keys);
    - confirm no local machine paths, personal profiles, or credentials leak into code, tests, fixtures, or docs.
 5. Open a pull request that says what changed, why, and how you verified it. Reference related issues with `#number`.
 
