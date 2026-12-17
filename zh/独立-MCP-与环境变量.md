@@ -1,6 +1,6 @@
 **简体中文** | [English](Standalone-MCP-and-Environment-Variables)
 
-CUWin 插件（`dsh-computer-use-win` `v0.7.0`）除原生支持 DeepSeek Harness（DSH）外，本身也是一个零第三方运行时依赖的标准本地 `stdio` MCP 服务，可接入 **22+ 款 Windows AI 客户端**（优先支持 **Antigravity**，以及 Cursor、OpenClaw、Claude Code、Codex、Claude Desktop、VS Code、Gemini CLI、Windsurf、Cline、WorkBuddy、TRAE、Qoder、ZCode、Kimi Code、AutoClaw、LobsterAI、OpenCode、Hermes Agent、Goose、Kilo Code、GitHub Copilot 等）。
+CUWin 插件（`dsh-computer-use-win` `v0.7.0`）除原生支持 DeepSeek Harness（DSH）外，本身也是一个零第三方运行时依赖的标准本地 `stdio` MCP 服务，可接入 **22+ 款 Windows AI 客户端**（优先支持 **Antigravity**，以及 Cursor、OpenClaw、WorkBuddy、TRAE、Qoder、OpenCode、Windsurf、Cline、VS Code、Gemini CLI、ZCode、Kimi Code、AutoClaw、LobsterAI、Hermes Agent、Goose、Kilo Code、GitHub Copilot 等）。
 
 本页说明单包分发与默认隔离边界、多客户端接入（`wcu-install`）、独立设置与按实例急停（`wcu-settings`）、与 DSH 使用的区别，以及全部环境变量。完整多端接入指南与可复制提示词也可查看仓库 [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md)。
 
@@ -49,8 +49,8 @@ npm install -g dsh-computer-use-win
 
 | 接入模式 | 数量 | 支持的客户端 ID | 说明 |
 |---|---:|---|---|
-| **安全 JSON 合并（`safe_auto_write`）** | 7 | `cursor`、`claude-code`（支持 `--use-cli`）、`claude-desktop`、`vscode`、`gemini-cli`、`windsurf`、`cline` | 受 `#167` OS 内核独占锁、严格 UTF-8、无损数字、BOM/CRLF/缩进保留、同步目录外私有备份与清单哈希保护；遇注释、符号链接或非法数字自动退回 `snippet_only` |
-| **精确片段模式（`snippet_only`）** | 15 | **`antigravity`**、`openclaw`、`codex`（TOML，支持 `--use-cli`）、`workbuddy`（含 CodeBuddy）、`trae`（国际版/CN）、`qoder`、`zcode`、`kimi-code`、`autoclaw`、`lobsterai`、`opencode`（JSONC）、`hermes`（YAML）、`goose`（YAML）、`kilocode`（JSONC）、`copilot`（CLI） | 针对 JSONC / TOML / YAML 或多形态产品输出精确可粘贴片段与路径说明，不覆盖原生文件 |
+| **安全 JSON 合并（`safe_auto_write`）** | 7 | `cursor`、`vscode`、`gemini-cli`、`windsurf`、`cline`、`claude-code`（支持 `--use-cli`）、`claude-desktop` | 受 `#167` OS 内核独占锁、严格 UTF-8、无损数字、BOM/CRLF/缩进保留、同步目录外私有备份与清单哈希保护；遇注释、符号链接或非法数字自动退回 `snippet_only` |
+| **精确片段模式（`snippet_only`）** | 15 | **`antigravity`**、`openclaw`、`workbuddy`（含 CodeBuddy）、`trae`（国际版/CN）、`qoder`、`opencode`（JSONC）、`zcode`、`kimi-code`、`autoclaw`、`lobsterai`、`hermes`（YAML）、`goose`（YAML）、`kilocode`（JSONC）、`copilot`（CLI）、`codex`（TOML，支持 `--use-cli`） | 针对 JSONC / TOML / YAML 或多形态产品输出精确可粘贴片段与路径说明，不覆盖原生文件 |
 | **内置浮窗品牌识别 / 通用 `stdio`** | 2+ | `qwen-work`（千问办公）、`doubao-work`（豆包工作）及任意自定义 `stdio` 客户端 | 在客户端「自定义本地命令 / `stdio` MCP」中填写 `node.exe`、`.../dsh-computer-use-win/mcp/server.mjs` 与 `WCU_HARNESS_ID=<id>` |
 
 > 仅支持远程 SSE URL 连接器的客户端（例如百度搭子 DuMate）无法拉起本地 `stdio` 子进程；出于安全原则，CUWin 默认不暴露未鉴权的本机 HTTP/SSE 远控端点，暂不支持直连。

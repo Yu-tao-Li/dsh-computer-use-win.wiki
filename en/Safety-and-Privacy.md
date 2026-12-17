@@ -1,6 +1,6 @@
 [简体中文](安全与隐私) | **English**
 
-The CUWin Plugin (`dsh-computer-use-win`, `v0.7.0`) runs outside the project workspace: whether in DSH or in standalone Windows AI clients such as Antigravity, Cursor, and Codex, it can inspect your windows and operate your apps and web pages. This page explains how to stop at any time, which safeguards stay active even under **Full Access**, hidden-text and cross-lane file verification, what the plugin refuses to do, and data/privacy boundaries.
+The CUWin Plugin (`dsh-computer-use-win`, `v0.7.0`) runs outside the project workspace: whether in DSH or in standalone Windows AI clients such as Antigravity, Cursor, and OpenClaw, it can inspect your windows and operate your apps and web pages. This page explains how to stop at any time, which safeguards stay active even under **Full Access**, hidden-text and cross-lane file verification, what the plugin refuses to do, and data/privacy boundaries.
 
 ## Stop at any time
 

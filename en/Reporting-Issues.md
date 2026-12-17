@@ -43,7 +43,7 @@ For multi-step web/desktop drift or cross-lane issues, click **Export Replay Rep
 
 ### 4. Standalone AI client diagnostics (`wcu-settings doctor`)
 
-When running CUWin outside DSH (Antigravity, Cursor, Codex, Claude Code, etc.), run in PowerShell:
+When running CUWin outside DSH (Antigravity, Cursor, OpenClaw, WorkBuddy, TRAE, etc.), run in PowerShell:
 
 ```powershell
 wcu-settings doctor

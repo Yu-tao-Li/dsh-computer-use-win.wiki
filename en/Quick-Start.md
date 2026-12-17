@@ -1,6 +1,6 @@
 [简体中文](快速开始) | **English**
 
-Install `v0.7.0` in about five minutes and let DSH finish its first computer-use task. The official site [computeruse.win](https://computeruse.win/) also provides illustrated guides and a client config generator. Beyond DSH Desktop, the same package runs as a local `stdio` MCP server for **22+ Windows AI harnesses** (starting with **Antigravity**, plus Cursor, OpenClaw, Claude Code, Codex, and more); see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables). Other installation methods, updates, and uninstalling are in [Installation and Updates](Installation-and-Updates).
+Install `v0.7.0` in about five minutes and let DSH finish its first computer-use task. The official site [computeruse.win](https://computeruse.win/) also provides illustrated guides and a client config generator. Beyond DSH Desktop, the same package runs as a local `stdio` MCP server for **22+ Windows AI harnesses** (starting with **Antigravity**, plus Cursor, OpenClaw, WorkBuddy, TRAE, and more); see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables). Other installation methods, updates, and uninstalling are in [Installation and Updates](Installation-and-Updates).
 
 ## Before you start
 
@@ -22,7 +22,7 @@ Install `v0.7.0` in about five minutes and let DSH finish its first computer-use
 
 You can also search for `dsh-computer-use-win` in the plugin market in DSH settings.
 
-> **Using with other Windows AI harnesses:** If you use **Antigravity, Cursor, Claude Code, Codex**, or another local `stdio` MCP client, you do not need DSH Desktop first. Run `npm install -g dsh-computer-use-win` to get `wcu-mcp`, `wcu-settings`, and `wcu-install` in one package; see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) or [Installation and Updates](Installation-and-Updates#using-in-other-ai-clients-optional).
+> **Using with other Windows AI harnesses:** If you use **Antigravity, Cursor, OpenClaw, WorkBuddy, TRAE**, or another local `stdio` MCP client, you do not need DSH Desktop first. Run `npm install -g dsh-computer-use-win` to get `wcu-mcp`, `wcu-settings`, and `wcu-install` in one package; see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) or [Installation and Updates](Installation-and-Updates#using-in-other-ai-clients-optional).
 
 ## Step 2: Restart DSH completely
 
@@ -91,5 +91,5 @@ When the turn ends, the task list folds into a **step summary**. Expand it to ch
 - Per-chat engine switching, `/wincu` commands, human handoffs, and task tips: [Usage Guide](Usage-Guide)
 - Adjust scene presets, browsers, and the overlay: [Settings Guide](Settings-Guide)
 - Work in an isolated environment: [Work Modes and VMs](Work-Modes-and-VMs)
-- Connect Antigravity, Cursor, Codex, and 22+ Windows AI clients: [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables)
+- Connect Antigravity, Cursor, OpenClaw, and 22+ Windows AI clients: [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables)
 - Having trouble: [FAQ](FAQ) · [Troubleshooting](Troubleshooting) · [computeruse.win](https://computeruse.win/)

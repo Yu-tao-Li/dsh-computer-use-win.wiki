@@ -9,7 +9,7 @@ Common terms in this wiki and on the settings page, grouped by topic.
 | DSH | DeepSeek Harness | The host program this plugin runs in: the DSH Desktop app, or `dsh web` started from a command line |
 | Computer use | 电脑操控 | Letting AI operate programs and web pages on the computer; also the name of this plugin's page in DSH settings |
 | CUWin Plugin / DSH Official mutual exclusion | CUWin 插件 / DSH 官方二选一 | Starting with DSH `0.3.0-rc.3`, each chat activates **either** **CUWin Plugin** **or** **DSH Official**—never both simultaneously. Switching hides the other engine's tools and prompt without altering official settings |
-| Harness (AI client) | Harness（AI 客户端） | Any Windows AI client connecting to this plugin over local `stdio` MCP (22+ supported harnesses including Antigravity, Claude Code, Codex, and Cursor), configured on demand via the bundled `wcu-install` CLI (dormant by default) |
+| Harness (AI client) | Harness（AI 客户端） | Any Windows AI client connecting to this plugin over local `stdio` MCP (22+ supported harnesses including Antigravity, Cursor, OpenClaw, WorkBuddy, and TRAE), configured on demand via the bundled `wcu-install` CLI (dormant by default) |
 | Local Web Settings UI (`wcu-settings web`) | 本机 Web 设置页 | On-demand `127.0.0.1` web UI started via `wcu-settings web --harness <id>` for standalone harnesses; provides presets, Connection Doctor, shortcut recording, and per-harness settings, then exits automatically when idle |
 | MCP | Model Context Protocol | The standard protocol AI uses to call external tools. This plugin is an MCP server |
 | MCP bridge | MCP 桥 | DSH's official `@deepseek-ai/dsh-mcp-client`, which connects the plugin's tools to DSH |

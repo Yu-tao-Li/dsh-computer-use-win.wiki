@@ -1,6 +1,6 @@
 [简体中文](独立-MCP-与环境变量) | **English**
 
-In addition to first-class DeepSeek Harness (DSH) integration, the CUWin Plugin (`dsh-computer-use-win` `v0.7.0`) is a zero-third-party-dependency local `stdio` MCP server supporting **22+ Windows AI Harnesses** — starting with **Antigravity**, followed by Cursor, OpenClaw, Claude Code, Codex, Claude Desktop, VS Code, Gemini CLI, Windsurf, Cline, WorkBuddy, TRAE, Qoder, ZCode, Kimi Code, AutoClaw, LobsterAI, OpenCode, Hermes Agent, Goose, Kilo Code, GitHub Copilot, and any local `stdio` MCP client.
+In addition to first-class DeepSeek Harness (DSH) integration, the CUWin Plugin (`dsh-computer-use-win` `v0.7.0`) is a zero-third-party-dependency local `stdio` MCP server supporting **22+ Windows AI Harnesses** — starting with **Antigravity**, followed by Cursor, OpenClaw, WorkBuddy, TRAE, Qoder, OpenCode, Windsurf, Cline, VS Code, Gemini CLI, ZCode, Kimi Code, AutoClaw, LobsterAI, Hermes Agent, Goose, Kilo Code, GitHub Copilot, and any local `stdio` MCP client.
 
 This page covers the single-package layout and default isolation guarantee, multi-harness setup (`wcu-install`), standalone settings and per-instance stop (`wcu-settings`), differences from running in DSH, and environment variables. For full bilingual prompts and setup notes, see [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md).
 
@@ -49,8 +49,8 @@ Any local `stdio` MCP client can also invoke the globally installed `wcu-mcp` bi
 
 | Integration mode | Count | Harness IDs | Behavior |
 |---|---:|---|---|
-| **Safe JSON auto-merge (`safe_auto_write`)** | 7 | `cursor`, `claude-code` (+ `--use-cli`), `claude-desktop`, `vscode`, `gemini-cli`, `windsurf`, `cline` | Serialized by the `#167` OS-kernel exclusive lock; enforces strict UTF-8 and lossless number checks, preserves BOM/CRLF/indentation, keeps private backups outside synced folders, tracks manifest hashes, and falls back to `snippet_only` on comments, symlinks, or unsafe numbers |
-| **Exact snippet (`snippet_only`)** | 15 | **`antigravity`**, `openclaw`, `codex` (TOML + `--use-cli`), `workbuddy` (CodeBuddy), `trae` (International/CN), `qoder`, `zcode`, `kimi-code`, `autoclaw`, `lobsterai`, `opencode` (JSONC), `hermes` (YAML), `goose` (YAML), `kilocode` (JSONC), `copilot` (CLI) | Emits exact JSON/JSONC/TOML/YAML snippets and target paths without rewriting native multi-format files |
+| **Safe JSON auto-merge (`safe_auto_write`)** | 7 | `cursor`, `vscode`, `gemini-cli`, `windsurf`, `cline`, `claude-code` (+ `--use-cli`), `claude-desktop` | Serialized by the `#167` OS-kernel exclusive lock; enforces strict UTF-8 and lossless number checks, preserves BOM/CRLF/indentation, keeps private backups outside synced folders, tracks manifest hashes, and falls back to `snippet_only` on comments, symlinks, or unsafe numbers |
+| **Exact snippet (`snippet_only`)** | 15 | **`antigravity`**, `openclaw`, `workbuddy` (CodeBuddy), `trae` (International/CN), `qoder`, `opencode` (JSONC), `zcode`, `kimi-code`, `autoclaw`, `lobsterai`, `hermes` (YAML), `goose` (YAML), `kilocode` (JSONC), `copilot` (CLI), `codex` (TOML + `--use-cli`) | Emits exact JSON/JSONC/TOML/YAML snippets and target paths without rewriting native multi-format files |
 | **Built-in overlay branding / generic `stdio`** | 2+ | `qwen-work` (QwenWork), `doubao-work` (Doubao Work), and any custom local `stdio` client | Enter `node.exe`, `.../dsh-computer-use-win/mcp/server.mjs`, and `WCU_HARNESS_ID=<id>` in the client's custom `stdio` MCP form |
 
 > Clients that only accept remote SSE URL connectors (such as Baidu DuMate) cannot launch local `stdio` servers directly. By design, CUWin does not expose an unauthenticated local HTTP/SSE control plane.

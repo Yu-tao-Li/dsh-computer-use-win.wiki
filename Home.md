@@ -15,7 +15,7 @@
 
 ## 简体中文
 
-这是 [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win)（官网 [computeruse.win](https://computeruse.win)）的 Wiki。它让 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）以及 Antigravity、Cursor、OpenClaw、Claude Code、Codex 等 22+ 款 Windows AI 客户端看懂并操作真实的 Windows 程序与网页：网页任务优先在你已连上的 Edge / Chrome 里完成并沿用已有登录；桌面程序默认在后台操作，必须用鼠标键盘时只借一下；随时按 `Esc` 或点停止按钮停下。
+这是 [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win)（官网 [computeruse.win](https://computeruse.win)）的 Wiki。它让 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）以及 Antigravity、Cursor、OpenClaw、WorkBuddy、TRAE 等 22+ 款 Windows AI 客户端看懂并操作真实的 Windows 程序与网页：网页任务优先在你已连上的 Edge / Chrome 里完成并沿用已有登录；桌面程序默认在后台操作，必须用鼠标键盘时只借一下；随时按 `Esc` 或点停止按钮停下。
 
 > **v0.7.0 主要变化**：单 npm 包 `dsh-computer-use-win@0.7.0` 除原生支持 DSH 外，同时提供 `wcu-mcp`、`wcu-settings` 与 `wcu-install` 三条命令支持 22+ 款 Windows AI 客户端（Antigravity 置顶；多端适配脚本与模板随包分发但默认完全不运行，仅显式调用时按需执行），自带 `wcu-settings web` 本机 Web 设置页；适配 DSH `0.3.0-rc.3`，单次对话在 **CUWin 插件** 与 **DSH 官方** 间二选一互斥切换（默认开启输入框旁开关）；配套 Chrome/Edge 浏览器连接扩展 `0.2.0`（商店当前为 `0.1.2`，`0.2.0` 随本次发版提审上线）；新增连接体检（Doctor）、3 档场景预设、精简 / 完整视图、人工交接、工作流录制回放、离线 HTML 回合报告，以及桌面与浏览器跨端文件/数据交接。
 
@@ -38,7 +38,7 @@
 | 了解怎么停止、哪些操作要批准、数据去哪了 | [安全与隐私](安全与隐私) |
 | 解决报错、查 ACL / 扩展 / 拦截码 | [故障排查](故障排查) · [错误码速查](错误码速查) |
 | 报告问题 | [反馈问题指南](反馈问题指南) |
-| 在 Antigravity、Cursor、Codex 等其他 AI 客户端里用 | [独立 MCP 与环境变量](独立-MCP-与环境变量) |
+| 在 Antigravity、Cursor、OpenClaw 等其他 AI 客户端里用 | [独立 MCP 与环境变量](独立-MCP-与环境变量) |
 | 参与开发 | [架构概览](架构概览) · [开发指南](开发指南) · [参与贡献](参与贡献) |
 
 ### 全部页面
@@ -60,7 +60,7 @@
 
 ## English
 
-This is the wiki of [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win) (website: [computeruse.win](https://computeruse.win/)). It lets [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) and 22+ Windows AI harnesses—including Antigravity, Cursor, OpenClaw, Claude Code, and Codex—see and operate real Windows programs and web pages: web tasks run first in your connected Edge or Chrome with existing sign-ins; desktop apps run in the background by default and borrow mouse and keyboard only when required; and you can stop at any time with `Esc` or the stop button.
+This is the wiki of [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win) (website: [computeruse.win](https://computeruse.win/)). It lets [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) and 22+ Windows AI harnesses—including Antigravity, Cursor, OpenClaw, WorkBuddy, and TRAE—see and operate real Windows programs and web pages: web tasks run first in your connected Edge or Chrome with existing sign-ins; desktop apps run in the background by default and borrow mouse and keyboard only when required; and you can stop at any time with `Esc` or the stop button.
 
 > **Highlights in v0.7.0**: A single npm package (`dsh-computer-use-win@0.7.0`) supports both DSH and 22+ Windows AI harnesses via `wcu-mcp`, `wcu-settings`, and `wcu-install` (Antigravity first; bundled adapters and templates stay strictly dormant by default until explicitly invoked), plus the local `wcu-settings web` UI; supports DSH `0.3.0-rc.3` with a per-chat **CUWin Plugin / DSH Official** mutually exclusive switch (enabled by default); introduces Chrome/Edge Browser Connector `0.2.0` (stores currently serve `0.1.2`, with `0.2.0` submitted for review alongside this release); adds Connection Doctor, 3 scene presets, Compact / Full view density, human handoffs, v2 workflow recording and replay, offline HTML replay reports, and Desktop ↔ Browser file and data handoff.
 
@@ -83,7 +83,7 @@ This is the wiki of [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-comp
 | Know how to stop it, what needs approval, and where data goes | [Safety and Privacy](Safety-and-Privacy) |
 | Fix an error, ACL warning, or block code | [Troubleshooting](Troubleshooting) · [Error Codes](Error-Codes) |
 | Report a problem | [Reporting Issues](Reporting-Issues) |
-| Use it in Antigravity, Cursor, Codex, or another MCP client | [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) |
+| Use it in Antigravity, Cursor, OpenClaw, or another MCP client | [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) |
 | Contribute | [Architecture](Architecture) · [Development Guide](Development-Guide) · [Contributing](Contributing) |
 
 ### All pages

@@ -30,8 +30,8 @@ Under **CUWin Plugin**, Desktop and Browser can be toggled independently. The to
 
 Yes. `v0.7.0` supports **22+ Windows AI clients** from the single `dsh-computer-use-win` package—providing the local `stdio` MCP server (`wcu-mcp`), local Web Settings UI (**`wcu-settings web --harness <id>`**), and on-demand setup CLI (`wcu-install`, strictly dormant by default until explicitly run):
 
-- **Snippet-only clients (`snippet_only`, 15)**: **Antigravity** (`antigravity`, also supporting `wcu-install plugin antigravity --prefer-external-browser on` to install the native plugin and prefer your external browser), `codex` (TOML and `--use-cli`), `openclaw`, `autoclaw`, `workbuddy` (CodeBuddy), `trae`, `qoder`, `zcode`, `kimi-code`, `lobsterai`, `opencode`, `hermes`, `goose`, `kilocode`, and `copilot`; the overlay also recognizes QwenWork (`qwen-work`) and Doubao Work (`doubao-work`).
-- **Auto-merge JSON clients (7)**: `claude-code`, `claude-desktop`, `cursor`, `vscode`, `gemini-cli`, `windsurf`, and `cline`.
+- **Snippet-only clients (`snippet_only`, 15)**: **Antigravity** (`antigravity`, also supporting `wcu-install plugin antigravity --prefer-external-browser on` to install the native plugin and prefer your external browser), `openclaw`, `workbuddy` (CodeBuddy), `trae`, `qoder`, `opencode`, `zcode`, `kimi-code`, `autoclaw`, `lobsterai`, `hermes`, `goose`, `kilocode`, `copilot`, and more; the overlay also recognizes QwenWork (`qwen-work`) and Doubao Work (`doubao-work`).
+- **Auto-merge JSON clients (7)**: `cursor`, `vscode`, `gemini-cli`, `windsurf`, `cline`, and 2 additional JSON clients (run `wcu-install list` for the full ID table).
 
 Standalone clients isolate settings and data per `WCU_HARNESS_ID` and auto-connect to the local Chrome/Edge extension. See [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables).
 
@@ -43,7 +43,7 @@ Windows desktop only. When running `dsh web` inside WSL2, the plugin can invoke 
 
 Not for DSH Desktop, which ships its own runtime. You need Node.js 22 or newer:
 
-- for standalone non-DSH Windows AI clients (Antigravity, Cursor, Codex, etc.) running `wcu-mcp` / `wcu-settings`, on this PC;
+- for standalone non-DSH Windows AI clients (Antigravity, Cursor, OpenClaw, etc.) running `wcu-mcp` / `wcu-settings`, on this PC;
 - for `dsh web`, on this PC;
 - for Hyper-V, VirtualBox, or remote Windows, inside the VM or on the target;
 - for Windows Sandbox, on this PC (mapped read-only into the sandbox).

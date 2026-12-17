@@ -7,7 +7,7 @@ Find fixes by symptom. For exact error code definitions, see [Error Codes](Error
 When something fails to connect or run, start with **Connection Doctor**:
 
 - **In DSH**: open **Settings → Computer Use** and check the **Connection doctor** bar at the top, run `/wincu doctor` directly in chat (zero model tokens), or press `Ctrl+Shift+K` and choose Connection doctor.
-- **In standalone AI clients (Antigravity, Cursor, Codex, etc.)**: run `wcu-settings doctor` (or `wcu-install doctor`) in PowerShell, or open the local Web Settings UI with `wcu-settings web --harness <id>`.
+- **In standalone AI clients (Antigravity, Cursor, OpenClaw, etc.)**: run `wcu-settings doctor` (or `wcu-install doctor`) in PowerShell, or open the local Web Settings UI with `wcu-settings web --harness <id>`.
 
 Connection Doctor runs **4 health checks** with **8 fix actions** and one-click redacted summary copy:
 
@@ -92,7 +92,7 @@ Symptom: every desktop tool fails with `Backend process exited` or `WCU_BACKEND_
 
 ### Standalone instance is stopped (`#179`)
 
-In standalone clients (Antigravity, Cursor, Codex, etc.), clicking **Stop this instance** on the overlay or pressing `Pause` halts only that CUWin instance until explicitly resumed. Run:
+In standalone clients (Antigravity, Cursor, OpenClaw, etc.), clicking **Stop this instance** on the overlay or pressing `Pause` halts only that CUWin instance until explicitly resumed. Run:
 
 ```powershell
 wcu-settings resume --harness <id> --pid <PID>

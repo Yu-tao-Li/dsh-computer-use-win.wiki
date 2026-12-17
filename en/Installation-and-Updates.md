@@ -21,7 +21,7 @@ Current version: **`v0.7.0`**. This page covers installation methods, browser ex
 | Plugin market | DSH Desktop | Search for `dsh-computer-use-win` in the plugin market in DSH settings |
 | DSH Web | `dsh web` started from a command line | `dsh plugin --profile web add dsh-computer-use-win`; needs Node.js 22+; restart `dsh web` afterwards |
 | GitHub source | Trying unreleased changes on the default branch | `dsh plugin --profile desktop add github:Yu-tao-Li/dsh-computer-use-win` |
-| Other Windows AI clients | Antigravity, Cursor, OpenClaw, Claude Code, Codex, and 22+ clients | See [Using in other AI clients (optional)](#using-in-other-ai-clients-optional) and [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) |
+| Other Windows AI clients | Antigravity, Cursor, OpenClaw, WorkBuddy, TRAE, and 22+ clients | See [Using in other AI clients (optional)](#using-in-other-ai-clients-optional) and [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) |
 
 To open DSH Terminal, right-click the DSH icon in the taskbar tray → **Open DSH Terminal**. `dsh plugin` passes its arguments unchanged to pnpm and runs it in the chosen profile's folder; DSH Desktop uses the `desktop` profile.
 
@@ -51,7 +51,7 @@ The companion **dsh-computer-use-win Browser Connector** extension supports **Ch
 This project ships as a single npm package, **`dsh-computer-use-win@0.7.0`**, providing the DSH plugin together with three CLI commands: `wcu-mcp` (local `stdio` MCP server), `wcu-settings` (standalone settings and per-instance recovery), and `wcu-install` (setup helper for 22+ Windows AI harnesses and Antigravity plugin templates).
 
 - **Strictly dormant by default (zero automatic touching):** Bundled harness adapters and templates are **never loaded, never probe installed software, make zero network requests, and never write to external configs** when installing the plugin, starting DSH, starting MCP, opening Settings, or expanding the **Use in other AI clients** guide card. They run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
-- **Install and configure with one command** (supports **22+ Windows AI harnesses**—starting with **Antigravity**, plus Cursor, OpenClaw, Claude Code, Claude Desktop, Codex, VS Code, Gemini CLI, Windsurf, Cline, WorkBuddy, TRAE, Qoder, ZCode, Kimi Code, AutoClaw, LobsterAI, OpenCode, Hermes Agent, Goose, Kilo Code, and GitHub Copilot; requires Node.js 22+):
+- **Install and configure with one command** (supports **22+ Windows AI harnesses**—starting with **Antigravity**, plus Cursor, OpenClaw, WorkBuddy, TRAE, Qoder, OpenCode, Windsurf, Cline, VS Code, Gemini CLI, ZCode, Kimi Code, AutoClaw, LobsterAI, Hermes Agent, Goose, Kilo Code, GitHub Copilot, and more; requires Node.js 22+):
 
   ```powershell
   # Single-package global install providing wcu-mcp, wcu-settings, and wcu-install
@@ -69,7 +69,7 @@ This project ships as a single npm package, **`dsh-computer-use-win@0.7.0`**, pr
   ```
 
 - **Read-only guide card in DSH Settings:** Open **Settings → Computer Use → Advanced → Use in other AI clients** (collapsed by default) to browse the 22+ client list, copy single-package install and `--dry-run` preview commands, or copy a guided setup prompt for DSH—with zero network calls and zero host probing.
-- **Safety and upgrade boundaries:** `wcu-install` auto-merges JSON only for 7 stable single-schema JSON clients (`claude-code`, `claude-desktop`, `cursor`, `vscode`, `gemini-cli`, `windsurf`, `cline`), and outputs copy-paste snippets (`snippet_only`) for **Antigravity**, `codex` (also supports `--use-cli`), and the other 13 clients without rewriting their files. Future upgrades run in place via `npm install -g dsh-computer-use-win@latest` followed by restarting each client.
+- **Safety and upgrade boundaries:** `wcu-install` auto-merges JSON only for 7 stable single-schema JSON clients (such as `cursor`, `vscode`, `gemini-cli`, `windsurf`, and `cline`), and outputs copy-paste snippets (`snippet_only`) for **Antigravity**, `openclaw`, `workbuddy`, `trae`, `qoder`, and the other 10 clients without rewriting their files. Future upgrades run in place via `npm install -g dsh-computer-use-win@latest` followed by restarting each client.
 
 See [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) for the full 22+ client matrix and environment variables.
 
