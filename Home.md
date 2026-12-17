@@ -17,7 +17,7 @@
 
 这是 [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win)（官网 [computeruse.win](https://computeruse.win)）的 Wiki。它让 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）以及 Antigravity、Cursor、OpenClaw、Claude Code、Codex 等 22+ 款 Windows AI 客户端看懂并操作真实的 Windows 程序与网页：网页任务优先在你已连上的 Edge / Chrome 里完成并沿用已有登录；桌面程序默认在后台操作，必须用鼠标键盘时只借一下；随时按 `Esc` 或点停止按钮停下。
 
-> **v0.7.0 主要变化**：支持 22+ 款 Windows AI 客户端（可选 `dsh-computer-use-win-harnesses` 配置 CLI 与 `wcu-settings web` 本机 Web 设置页）；适配 DSH `0.3.0-rc.3`，单次对话在 **CUWin 插件** 与 **DSH 官方** 间二选一互斥切换（默认开启输入框旁开关）；配套 Chrome/Edge 浏览器连接扩展 `0.2.0`（商店当前为 `0.1.2`，`0.2.0` 随本次发版提审上线）；新增连接体检（Doctor）、3 档场景预设、精简 / 完整视图、人工交接、工作流录制回放、离线 HTML 回合报告，以及桌面与浏览器跨端文件/数据交接。
+> **v0.7.0 主要变化**：单 npm 包 `dsh-computer-use-win@0.7.0` 除原生支持 DSH 外，同时提供 `wcu-mcp`、`wcu-settings` 与 `wcu-install` 三条命令支持 22+ 款 Windows AI 客户端（Antigravity 置顶；多端适配脚本与模板随包分发但默认完全不运行，仅显式调用时按需执行），自带 `wcu-settings web` 本机 Web 设置页；适配 DSH `0.3.0-rc.3`，单次对话在 **CUWin 插件** 与 **DSH 官方** 间二选一互斥切换（默认开启输入框旁开关）；配套 Chrome/Edge 浏览器连接扩展 `0.2.0`（商店当前为 `0.1.2`，`0.2.0` 随本次发版提审上线）；新增连接体检（Doctor）、3 档场景预设、精简 / 完整视图、人工交接、工作流录制回放、离线 HTML 回合报告，以及桌面与浏览器跨端文件/数据交接。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/how-it-works-zh-dark.png">
@@ -62,7 +62,7 @@
 
 This is the wiki of [dsh-computer-use-win](https://github.com/Yu-tao-Li/dsh-computer-use-win) (website: [computeruse.win](https://computeruse.win/)). It lets [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) and 22+ Windows AI harnesses—including Antigravity, Cursor, OpenClaw, Claude Code, and Codex—see and operate real Windows programs and web pages: web tasks run first in your connected Edge or Chrome with existing sign-ins; desktop apps run in the background by default and borrow mouse and keyboard only when required; and you can stop at any time with `Esc` or the stop button.
 
-> **Highlights in v0.7.0**: Supports 22+ Windows AI harnesses (optional `dsh-computer-use-win-harnesses` setup CLI and local `wcu-settings web` UI); supports DSH `0.3.0-rc.3` with a per-chat **CUWin Plugin / DSH Official** mutually exclusive switch (enabled by default); introduces Chrome/Edge Browser Connector `0.2.0` (stores currently serve `0.1.2`, with `0.2.0` submitted for review alongside this release); adds Connection Doctor, 3 scene presets, Compact / Full view density, human handoffs, v2 workflow recording and replay, offline HTML replay reports, and Desktop ↔ Browser file and data handoff.
+> **Highlights in v0.7.0**: A single npm package (`dsh-computer-use-win@0.7.0`) supports both DSH and 22+ Windows AI harnesses via `wcu-mcp`, `wcu-settings`, and `wcu-install` (Antigravity first; bundled adapters and templates stay strictly dormant by default until explicitly invoked), plus the local `wcu-settings web` UI; supports DSH `0.3.0-rc.3` with a per-chat **CUWin Plugin / DSH Official** mutually exclusive switch (enabled by default); introduces Chrome/Edge Browser Connector `0.2.0` (stores currently serve `0.1.2`, with `0.2.0` submitted for review alongside this release); adds Connection Doctor, 3 scene presets, Compact / Full view density, human handoffs, v2 workflow recording and replay, offline HTML replay reports, and Desktop ↔ Browser file and data handoff.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/diagrams/how-it-works-en-dark.png">

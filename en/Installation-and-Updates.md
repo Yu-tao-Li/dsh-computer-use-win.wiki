@@ -48,31 +48,28 @@ The companion **dsh-computer-use-win Browser Connector** extension supports **Ch
 
 ## Using in other AI clients (optional)
 
-The core `dsh-computer-use-win` package ships the DSH plugin, the local `stdio` MCP server (`wcu-mcp`), the standalone settings/resume utility (`wcu-settings`), and the read-only `dsh-computer-use-win/harness-runtime` entry. It **does not bundle third-party client installers** with DSH and never reads or modifies other apps automatically.
+This project ships as a single npm package, **`dsh-computer-use-win@0.7.0`**, providing the DSH plugin together with three CLI commands: `wcu-mcp` (local `stdio` MCP server), `wcu-settings` (standalone settings and per-instance recovery), and `wcu-install` (setup helper for 22+ Windows AI harnesses and Antigravity plugin templates).
 
-To connect **22+ Windows AI harnesses**—starting with **Antigravity**, plus Cursor, OpenClaw, Claude Code, Claude Desktop, Codex, VS Code, Gemini CLI, Windsurf, Cline, WorkBuddy, TRAE, Qoder, ZCode, Kimi Code, AutoClaw, LobsterAI, OpenCode, Hermes Agent, Goose, Kilo Code, and GitHub Copilot (Node.js 22+ required)—use the optional companion package **`dsh-computer-use-win-harnesses`** (`wcu-install`):
+- **Strictly dormant by default (zero automatic touching):** Bundled harness adapters and templates are **never loaded, never probe installed software, make zero network requests, and never write to external configs** when installing the plugin, starting DSH, starting MCP, opening Settings, or expanding the **Use in other AI clients** guide card. They run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
+- **Install and configure with one command** (supports **22+ Windows AI harnesses**—starting with **Antigravity**, plus Cursor, OpenClaw, Claude Code, Claude Desktop, Codex, VS Code, Gemini CLI, Windsurf, Cline, WorkBuddy, TRAE, Qoder, ZCode, Kimi Code, AutoClaw, LobsterAI, OpenCode, Hermes Agent, Goose, Kilo Code, and GitHub Copilot; requires Node.js 22+):
 
-- **Two ways to get it:**
-  1. **Install via CLI** (install the core runtime and optional kit in the same global npm prefix):
+  ```powershell
+  # Single-package global install providing wcu-mcp, wcu-settings, and wcu-install
+  npm install -g dsh-computer-use-win
 
-     ```powershell
-     # Install the core runtime and optional multi-harness setup CLI
-     npm install -g dsh-computer-use-win dsh-computer-use-win-harnesses
+  # Detect installed clients and preview config changes (zero disk writes)
+  wcu-install detect
+  wcu-install install antigravity --dry-run --json
 
-     # Detect installed clients and preview config changes (zero disk writes)
-     wcu-install detect
-     wcu-install install antigravity --dry-run --json
+  # Install the Antigravity plugin and enable signed-in external browser priority
+  wcu-install plugin antigravity --prefer-external-browser on
 
-     # Install the Antigravity plugin and enable signed-in external browser priority
-     wcu-install plugin antigravity --prefer-external-browser on
+  # Open the hardened local Web Settings UI (isolated per --harness <id>)
+  wcu-settings web --harness antigravity
+  ```
 
-     # Open the hardened local Web Settings UI (isolated per --harness <id>)
-     wcu-settings web --harness antigravity
-     ```
-
-  2. **On-demand download in DSH Settings:** In DSH Desktop, open **Settings → Computer Use → Advanced → Use in other AI clients** (collapsed by default) to download and SHA-256-verify the offline `.tgz` kit into a local cache or copy a guided setup prompt for DSH.
-
-- **Safety and upgrade boundaries:** `wcu-install` auto-merges JSON only for 7 stable single-schema JSON clients (`claude-code`, `claude-desktop`, `cursor`, `vscode`, `gemini-cli`, `windsurf`, `cline`), and outputs copy-paste snippets (`snippet_only`) for **Antigravity**, `codex` (also supports `--use-cli`), and the other 13 clients without rewriting their files. You can uninstall `dsh-computer-use-win-harnesses` after setup (`npm uninstall -g dsh-computer-use-win-harnesses`) without affecting configured clients, `wcu-mcp`, or `wcu-settings`. Future upgrades run in place via `npm install -g dsh-computer-use-win@latest` followed by restarting each client.
+- **Read-only guide card in DSH Settings:** Open **Settings → Computer Use → Advanced → Use in other AI clients** (collapsed by default) to browse the 22+ client list, copy single-package install and `--dry-run` preview commands, or copy a guided setup prompt for DSH—with zero network calls and zero host probing.
+- **Safety and upgrade boundaries:** `wcu-install` auto-merges JSON only for 7 stable single-schema JSON clients (`claude-code`, `claude-desktop`, `cursor`, `vscode`, `gemini-cli`, `windsurf`, `cline`), and outputs copy-paste snippets (`snippet_only`) for **Antigravity**, `codex` (also supports `--use-cli`), and the other 13 clients without rewriting their files. Future upgrades run in place via `npm install -g dsh-computer-use-win@latest` followed by restarting each client.
 
 See [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) for the full 22+ client matrix and environment variables.
 
@@ -135,7 +132,7 @@ If **Auto-update** is on, the next start upgrades to the latest version again; t
    ```
 
 2. **Quit** from the tray and reopen DSH. On DSH `0.3.0-rc.3+`, removing the plugin cleanly restores **DSH Official** built-in Computer Use because official settings were never modified.
-3. (Optional) If you configured other AI clients with `wcu-install`, preview and remove managed entries via `wcu-install uninstall <client-id> --dry-run` / `wcu-install uninstall <client-id>`, and optionally run `npm uninstall -g dsh-computer-use-win dsh-computer-use-win-harnesses`.
+3. (Optional) If you configured other AI clients with `wcu-install`, preview and remove managed entries via `wcu-install uninstall <client-id> --dry-run` / `wcu-install uninstall <client-id>`, and optionally run `npm uninstall -g dsh-computer-use-win`.
 4. (Optional) Remove the **dsh-computer-use-win Browser Connector** on your browser's extensions page.
 5. (Optional) After quitting DSH and any browser the plugin used, delete the [plugin data folder](#plugin-data-folder). It holds kept site sign-ins, downloaded files, saved workflows, and learning notes, and cannot be recovered once deleted.
 

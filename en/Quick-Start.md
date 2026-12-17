@@ -22,7 +22,7 @@ Install `v0.7.0` in about five minutes and let DSH finish its first computer-use
 
 You can also search for `dsh-computer-use-win` in the plugin market in DSH settings.
 
-> **Using with other Windows AI harnesses:** If you use **Antigravity, Cursor, Claude Code, Codex**, or another local `stdio` MCP client, you do not need DSH Desktop first. Follow [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) or [Installation and Updates](Installation-and-Updates#using-in-other-ai-clients-optional) to install the core runtime and optional `dsh-computer-use-win-harnesses`.
+> **Using with other Windows AI harnesses:** If you use **Antigravity, Cursor, Claude Code, Codex**, or another local `stdio` MCP client, you do not need DSH Desktop first. Run `npm install -g dsh-computer-use-win` to get `wcu-mcp`, `wcu-settings`, and `wcu-install` in one package; see [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) or [Installation and Updates](Installation-and-Updates#using-in-other-ai-clients-optional).
 
 ## Step 2: Restart DSH completely
 

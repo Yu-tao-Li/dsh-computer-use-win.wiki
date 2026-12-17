@@ -2,27 +2,23 @@
 
 In addition to first-class DeepSeek Harness (DSH) integration, the CUWin Plugin (`dsh-computer-use-win` `v0.7.0`) is a zero-third-party-dependency local `stdio` MCP server supporting **22+ Windows AI Harnesses** — starting with **Antigravity**, followed by Cursor, OpenClaw, Claude Code, Codex, Claude Desktop, VS Code, Gemini CLI, Windsurf, Cline, WorkBuddy, TRAE, Qoder, ZCode, Kimi Code, AutoClaw, LobsterAI, OpenCode, Hermes Agent, Goose, Kilo Code, GitHub Copilot, and any local `stdio` MCP client.
 
-This page covers the dual-package layout, multi-harness setup (`wcu-install`), standalone settings and per-instance stop (`wcu-settings`), differences from running in DSH, and environment variables. For full bilingual prompts and setup notes, see [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md).
+This page covers the single-package layout and default isolation guarantee, multi-harness setup (`wcu-install`), standalone settings and per-instance stop (`wcu-settings`), differences from running in DSH, and environment variables. For full bilingual prompts and setup notes, see [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md).
 
-## Dual-package layout and running standalone
+## Single-package layout and default isolation
 
 Requirements: Windows 10/11 and Node.js 22 or newer.
 
-- **Core package `dsh-computer-use-win`**: ships the DSH plugin, local `stdio` MCP server (`wcu-mcp` → `mcp/server.mjs`), standalone settings and recovery utility (`wcu-settings` → `mcp/settings-web.mjs`), and read-only runtime export `dsh-computer-use-win/harness-runtime`. It bundles **zero** third-party installers and never probes or modifies external clients when installed in DSH.
-- **Optional companion package `dsh-computer-use-win-harnesses`**: ships `wcu-install` for 22+ Windows AI Harnesses. Removing `dsh-computer-use-win-harnesses` after setup never breaks configured MCP entries, `wcu-mcp`, or `wcu-settings`.
+- **One npm package (`dsh-computer-use-win@0.7.0`)**: ships the DSH plugin together with three CLI commands—`wcu-mcp` (local `stdio` MCP server, `mcp/server.mjs`), `wcu-settings` (standalone settings and recovery, `mcp/settings-web.mjs`), and `wcu-install` (setup helper and Antigravity templates for 22+ Windows AI harnesses).
+- **Strictly dormant by default**: bundled multi-harness adapters and templates are **never loaded, never probe installed software, make zero network requests, and never write external configs** when installing the plugin, starting DSH, starting MCP, opening Settings, or expanding the **Use in other AI clients** guide card. They run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
 
-Install both packages globally in the same npm prefix so volatile `_npx` cache paths are avoided; future `npm install -g dsh-computer-use-win@latest` upgrades all configured clients in place after restart without editing any client config:
-
-```powershell
-# Install core runtime and optional setup kit in the same global npm prefix
-npm install -g dsh-computer-use-win dsh-computer-use-win-harnesses
-```
-
-If you already use DSH Desktop, you can also open **Settings → Computer Use → Advanced → Use in other AI clients** (collapsed by default, zero network/disk activity until opened) to download and SHA-256-verify the offline `.tgz` kit under `%LOCALAPPDATA%\win-computer-use\harness-kit\<version>\`, then install offline:
+Install globally with one command so volatile `_npx` cache paths are avoided; future `npm install -g dsh-computer-use-win@latest` upgrades all configured clients in place after restart without editing any client config:
 
 ```powershell
-npm install -g --ignore-scripts "$env:LOCALAPPDATA\win-computer-use\harness-kit\0.7.0\dsh-computer-use-win-harnesses-0.7.0.tgz"
+# Single-package global install providing wcu-mcp, wcu-settings, and wcu-install
+npm install -g dsh-computer-use-win
 ```
+
+If you already use DSH Desktop, you can also open **Settings → Computer Use → Advanced → Use in other AI clients** (collapsed by default; zero network requests and zero host probing) to browse the 22+ client list, copy the single-package install and `--dry-run` preview commands, or copy a setup prompt for DSH.
 
 ### Manual `stdio` MCP configuration
 
@@ -43,7 +39,7 @@ Any local `stdio` MCP client can also invoke the globally installed `wcu-mcp` bi
 }
 ```
 
-> Using `npx -y dsh-computer-use-win` still works for quick trials, but global installation is recommended for stable paths and seamless in-place upgrades.
+> Using `npx -y dsh-computer-use-win` still works for quick trials, but global installation is recommended for stable paths and in-place upgrades.
 
 ## Multi-harness setup (`wcu-install`, 22+ Windows AI Harnesses)
 

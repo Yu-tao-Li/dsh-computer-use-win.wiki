@@ -28,7 +28,7 @@ Under **CUWin Plugin**, Desktop and Browser can be toggled independently. The to
 
 ### Can I use it outside DSH? Which Windows AI clients are supported?
 
-Yes. `v0.7.0` supports **22+ Windows AI clients** as a standard local `stdio` MCP server (`wcu-mcp`) with the optional companion CLI **`dsh-computer-use-win-harnesses`** (`wcu-install`) and a local Web Settings UI (**`wcu-settings web --harness <id>`**):
+Yes. `v0.7.0` supports **22+ Windows AI clients** from the single `dsh-computer-use-win` package—providing the local `stdio` MCP server (`wcu-mcp`), local Web Settings UI (**`wcu-settings web --harness <id>`**), and on-demand setup CLI (`wcu-install`, strictly dormant by default until explicitly run):
 
 - **Snippet-only clients (`snippet_only`, 15)**: **Antigravity** (`antigravity`, also supporting `wcu-install plugin antigravity --prefer-external-browser on` to install the native plugin and prefer your external browser), `codex` (TOML and `--use-cli`), `openclaw`, `autoclaw`, `workbuddy` (CodeBuddy), `trae`, `qoder`, `zcode`, `kimi-code`, `lobsterai`, `opencode`, `hermes`, `goose`, `kilocode`, and `copilot`; the overlay also recognizes QwenWork (`qwen-work`) and Doubao Work (`doubao-work`).
 - **Auto-merge JSON clients (7)**: `claude-code`, `claude-desktop`, `cursor`, `vscode`, `gemini-cli`, `windsurf`, and `cline`.

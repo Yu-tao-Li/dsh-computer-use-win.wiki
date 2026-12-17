@@ -166,7 +166,7 @@ See [Installation and Updates](Installation-and-Updates#updating).
 | Learning | If asked | `learningMode` | If asked (`explicit`), Auto (`auto`) or Off (`off`). |
 | Review | Weekly | `learningFrequency` | Daily, Weekly or Every 20 tasks. Only changeable with Auto learning. |
 | View (Learned) | — | — | Opens the two-tab workbench for workflows, site recipes, and learning notes, see below. |
-| Use in other AI clients | Collapsed | — | On-demand setup kit cache and configuration guide for 22 Windows AI clients, see below. |
+| Use in other AI clients | Collapsed | — | Read-only guide card listing 22+ Windows AI clients, single-package commands, and copyable prompts (zero network/probing), see below. |
 
 ### Workflows and learning workbench (`View (Learned)`)
 
@@ -179,8 +179,8 @@ Click **View (Learned)** to open the two-tab workbench (see [Workflows and Learn
 
 At the bottom of **Advanced**, the **Use in other AI clients** card starts collapsed:
 
-- **Zero network on startup or open**: The main `dsh-computer-use-win` package ships no third-party client installer. The card covers **22 curated Windows AI clients**: 15 snippet-only clients (**Antigravity**, Codex, OpenClaw, AutoClaw, WorkBuddy/CodeBuddy, Trae, Qoder, ZCode, Kimi Code, LobsterAI, OpenCode, Hermes, Goose, KiloCode, Copilot) and 7 safe JSON auto-merge clients (Claude Code, Claude Desktop, Cursor, VS Code, Gemini CLI, Windsurf, Cline).
-- **On-demand SHA-256 cached tarball**: Clicking **Download setup kit** only downloads and SHA-256-verifies the pinned `dsh-computer-use-win-harnesses` tarball into the local cache without unpacking, running scripts, or editing any client config. It also provides a copyable setup prompt for DSH, manual npm install commands, and an offline GitHub Release tarball link with the same SHA-256.
+- **Strictly dormant by default (zero network, zero probing, zero external writes):** The single `dsh-computer-use-win@0.7.0` package ships `wcu-mcp`, `wcu-settings`, and `wcu-install` together, yet never loads setup scripts, never scans installed clients, makes zero network calls, and never edits external configs when installing, starting DSH or MCP, opening Settings, or expanding this card. The card lists **22 curated Windows AI clients**: 15 snippet-only clients (**Antigravity**, Codex, OpenClaw, AutoClaw, WorkBuddy/CodeBuddy, Trae, Qoder, ZCode, Kimi Code, LobsterAI, OpenCode, Hermes, Goose, KiloCode, Copilot) and 7 safe JSON auto-merge clients (Claude Code, Claude Desktop, Cursor, VS Code, Gemini CLI, Windsurf, Cline).
+- **Read-only commands and copyable prompt:** The card displays the single-package install command (`npm install -g dsh-computer-use-win`), `wcu-install install <id> --dry-run` preview commands, and a copyable setup prompt for DSH. Adapters run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
 - **Standalone Web Settings UI and CLI**: For standalone harnesses, run `wcu-settings web --harness <id>` to launch a localhost (`127.0.0.1`) Web Settings UI (exact `Host` check, one-time `#pair=` exchanged for an in-memory `X-WCU-Token`, zero CORS, strict CSP, and idle auto-exit) with the 3 scene presets, 4-check Connection doctor, shortcut recorder, and overlay controls. CLI subcommands (`wcu-settings get|set|reset|resume|doctor|check-update`) are detailed in [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables).
 
 ### Local icon detection

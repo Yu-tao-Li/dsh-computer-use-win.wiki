@@ -8,7 +8,7 @@ The current version is **v0.7.0** (2026-12-16), released alongside the official 
 |---|---|
 | System | Windows 10 / 11; `dsh web` running inside WSL can also drive the Windows desktop |
 | DSH | `>=0.1.0-0` (v0.7.0 adapts to DSH `0.3.0-rc.3` with per-chat mutually exclusive **CUWin Plugin** / **DSH Official** switching) |
-| Other AI clients (Harnesses) | 22+ Windows AI Harnesses over local `stdio` MCP (such as Antigravity, Claude Code, Codex, Cursor), optionally configured with `dsh-computer-use-win-harnesses` |
+| Other AI clients (Harnesses) | Single npm package `dsh-computer-use-win` provides `wcu-mcp`, `wcu-settings`, and on-demand `wcu-install` (strictly dormant by default) for 22+ Windows AI Harnesses (Antigravity first) |
 | Node.js | 22 or newer (DSH Desktop ships its own runtime; no separate install) |
 | PowerShell | Built-in Windows PowerShell 5.1 (CI also verifies PowerShell 7 / `pwsh.exe`) |
 
@@ -54,13 +54,13 @@ Existing **0.1.2** installations remain compatible for basic single-client contr
 | Web workflow recording, per-site sign-in isolation, WSL browser | 0.6.9 |
 | Screen-corner failsafe, shared allowlist sign-ins | 0.6.10 |
 | DSH 0.3 compatibility | 0.6.11 |
-| DSH `0.3.0-rc.3` **CUWin Plugin / DSH Official** mutual exclusion (`#168`), 22+ Windows AI Harnesses (`dsh-computer-use-win-harnesses` + `wcu-settings web`, `#179`), Extension `0.2.0` & `#178` same-origin session grants, portable Chrome++ (`#159`), pixel coordinate grid `grid: "coords"` (`#165`), multi-column virtual list locators & `batch.collectObservations` (`#136`), private ACL SID diagnostics (`#180`), timeout-detached human handoffs, v2 workflows & site recipes, offline HTML replay reports, Desktop ↔ Browser `$artifact:` / `$snippet:` synergy, 30%+ smaller tool context | 0.7.0 |
+| DSH `0.3.0-rc.3` **CUWin Plugin / DSH Official** mutual exclusion (`#168`), single-package support for 22+ Windows AI Harnesses (`wcu-mcp` / `wcu-settings` / on-demand `wcu-install` dormant by default, `#179`), Extension `0.2.0` & `#178` same-origin session grants, portable Chrome++ (`#159`), pixel coordinate grid `grid: "coords"` (`#165`), multi-column virtual list locators & `batch.collectObservations` (`#136`), private ACL SID diagnostics (`#180`), timeout-detached human handoffs, v2 workflows & site recipes, offline HTML replay reports, Desktop ↔ Browser `$artifact:` / `$snippet:` synergy, 30%+ smaller tool context | 0.7.0 |
 
 ## Version history
 
 | Version | Date | Highlights |
 |---|---|---|
-| [v0.7.0](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases/tag/v0.7.0) | 2026-12-16 | DSH `0.3.0-rc.3` **CUWin Plugin / DSH Official** per-chat mutual exclusion (`#168`); standalone MCP for 22+ Windows AI Harnesses via `dsh-computer-use-win-harnesses` and local Web Settings UI `wcu-settings web` (`#179`); Browser Connector `0.2.0` (3-tier access modes, `#178` same-origin session grants, 4-tab side panel, multi-client Broker, tab borrowing); Chrome++ portable browser (`#159`), `grid: "coords"` ruler grid (`#165`), multi-column virtual lists & `batch.collectObservations` (`#136`), multi-conversation tab concurrency, `#180` ACL SID diagnostics; timeout-detached human handoffs, v2 workflows & site recipes, offline HTML replay reports, Desktop ↔ Browser `$artifact:` / `$snippet:` bridge, non-bypassable Full Access safety gates & CaMeL taint firewall, ~30%+ smaller tool context |
+| [v0.7.0](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases/tag/v0.7.0) | 2026-12-16 | DSH `0.3.0-rc.3` **CUWin Plugin / DSH Official** per-chat mutual exclusion (`#168`); single-package support for 22+ Windows AI Harnesses via `wcu-mcp`, on-demand `wcu-install` (dormant by default), and local Web Settings UI `wcu-settings web` (`#179`); Browser Connector `0.2.0` (3-tier access modes, `#178` same-origin session grants, 4-tab side panel, multi-client Broker, tab borrowing); Chrome++ portable browser (`#159`), `grid: "coords"` ruler grid (`#165`), multi-column virtual lists & `batch.collectObservations` (`#136`), multi-conversation tab concurrency, `#180` ACL SID diagnostics; timeout-detached human handoffs, v2 workflows & site recipes, offline HTML replay reports, Desktop ↔ Browser `$artifact:` / `$snippet:` bridge, non-bypassable Full Access safety gates & CaMeL taint firewall, ~30%+ smaller tool context |
 | [v0.6.11](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases/tag/v0.6.11) | 2026-12-12 | DSH 0.3 and future compatibility, Session V4 recall fix, custom browser guide, OS-mutex experience lock and pipe diagnostics |
 | [v0.6.10](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases/tag/v0.6.10) | 2026-12-11 | Browser batch locators, shared allowlist SSO, corner failsafe, physical pixels, crash recovery and keypress `holdMs` |
 | [v0.6.9](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases/tag/v0.6.9) | 2026-12-10 | Browser workflow learning and extension 0.1.2, per-site sign-in isolation, WSL browser lane |

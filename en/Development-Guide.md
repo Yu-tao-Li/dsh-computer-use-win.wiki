@@ -20,8 +20,7 @@ The plugin has no third-party runtime dependencies. `npm ci` installs test-only 
 
 | Folder / module | Contents |
 |---|---|
-| `mcp/` | Node runtime: MCP server (`server.mjs`), DSH adapter (`dsh-plugin.mjs`), tool catalog (`catalog.mjs`), plus v0.7.0 modules including multi-conversation scheduling (`activity.mjs`), cross-lane artifact bridge (`artifact-bridge.mjs`), CaMeL taint (`camel-taint.mjs`), Connection Doctor (`doctor.mjs`), multi-client extension Broker (`extension-broker.mjs`), human handoffs (`handoff-store.mjs`), OS dialog relay (`os-dialog-relay.mjs`), site recipes (`recipe-store.mjs`), local Web Settings UI (`settings-web-ui.mjs`), standalone settings store (`standalone-settings.mjs`), BEAP state graph (`state-graph.mjs`), engine mutual exclusion (`session-tools.mjs`), and offline Replay Reports (`turn-report.mjs`) |
-| `packages/harness-kit/` | Optional companion CLI package `dsh-computer-use-win-harnesses` (`wcu-install` covering 22 Windows AI Harnesses and Antigravity plugin templates) |
+| `mcp/` | Node runtime: MCP server (`server.mjs` / `wcu-mcp`), DSH adapter (`dsh-plugin.mjs`), tool catalog (`catalog.mjs`), plus v0.7.0 modules including multi-conversation scheduling (`activity.mjs`), cross-lane artifact bridge (`artifact-bridge.mjs`), CaMeL taint (`camel-taint.mjs`), Connection Doctor (`doctor.mjs`), multi-client extension Broker (`extension-broker.mjs`), human handoffs (`handoff-store.mjs`), OS dialog relay (`os-dialog-relay.mjs`), site recipes (`recipe-store.mjs`), local Web Settings UI (`settings-web-ui.mjs` / `wcu-settings`), standalone settings store (`standalone-settings.mjs`), dormant-by-default multi-harness setup CLI (`wcu-install`), BEAP state graph (`state-graph.mjs`), engine mutual exclusion (`session-tools.mjs`), and offline Replay Reports (`turn-report.mjs`) |
 | `client/` | DSH settings page and chat UI source (`src/`) plus symmetric **1,276**-key bilingual locale strings (`strings/zh.json`, `strings/en.json`) |
 | `extension/`, `extension-host/` | Chrome/Edge Browser Connector extension (Manifest V3) and C# / Node native hosts |
 | `recipes/` | Built-in declarative pure-JSON public site recipe manifests |
@@ -39,8 +38,6 @@ The plugin has no third-party runtime dependencies. `npm ci` installs test-only 
 | `npm run e2e` | Notepad end-to-end test |
 | `npm run build:client` | Builds `client/src` into `mcp/client.js` |
 | `npm run check:client` | Checks that `mcp/client.js` matches the source |
-| `npm run build:harness-kit` | Builds/syncs `packages/harness-kit/` outputs |
-| `npm run check:harness-kit` | Verifies `packages/harness-kit/` generated files are up to date |
 | `npm run check:build` | Checks generated build outputs |
 | `npm run check:pack` | Checks the allowlisted package contents, built client, and native artifacts |
 | `npm run build:native` | Builds native components (`scripts/build-native.ps1`) |
@@ -86,8 +83,8 @@ GitHub Actions runs **25 jobs** on `windows-latest` (9 host-integration jobs + 1
 
 ## Releasing
 
-1. Update version numbers and confirm `package.json`, `package-lock.json`, `packages/harness-kit/package.json`, and the version displayed in Settings agree.
-2. Run `node test/measure-tool-context.mjs --write` to update `docs/tool-context-sizes.json`, then verify `npm run check:pack` and `npm run check:harness-kit`.
+1. Update version numbers and confirm `package.json`, `package-lock.json`, and the version displayed in Settings agree (single npm package `dsh-computer-use-win`).
+2. Run `node test/measure-tool-context.mjs --write` to update `docs/tool-context-sizes.json`, then verify `npm run check:pack`.
 3. Run `npm pack --dry-run --json --ignore-scripts` to confirm only allowlisted runtime files are packaged with no test artifacts, credentials, or local machine paths.
 4. Push a `vX.Y.Z` tag. The release workflow runs full CI on that commit first, then publishes to npm with npm trusted publishing (OIDC with provenance) and attaches the npm tgz to the GitHub Release.
 
@@ -96,7 +93,7 @@ The full checklist and plugin market listing process are in [PUBLISH.md](https:/
 ## Development conventions
 
 - **No runtime dependencies**: don't add npm dependencies to runtime code.
-- **Keep generated outputs in sync**: run `npm run build:client` after changing `client/src` and commit `mcp/client.js`; run `npm run build:harness-kit` and `npm run check:harness-kit` when editing `packages/harness-kit`.
+- **Keep generated outputs in sync**: run `npm run build:client` after changing `client/src` and commit `mcp/client.js`.
 - **Re-measure tool context**: after editing tool descriptions or schemas, update `docs/tool-context-sizes.json` with `node test/measure-tool-context.mjs --write`.
 - **Bilingual parity and branding**: keep all 1,276 keys in `client/strings/zh.json` and `en.json` and bilingual docs in sync; use **CUWin** / **CUWin Plugin** in user-visible UI and docs (never legacy mixed-case spellings), keeping `/wincu`, `mcp__wincu__`, `desktopEngine: "wincu"`, and `WCU_*` strictly for protocol, command, and config identifiers.
 - **Safety first and no local path leaks**: route new actions through `mcp/policy.mjs` (including `hardGate` rules enforced under Full Access) and `mcp/camel-taint.mjs`, never bypass stop, read-only, or disabled states, and never commit personal profiles or local machine paths.

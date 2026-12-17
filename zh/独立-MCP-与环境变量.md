@@ -2,27 +2,23 @@
 
 CUWin 插件（`dsh-computer-use-win` `v0.7.0`）除原生支持 DeepSeek Harness（DSH）外，本身也是一个零第三方运行时依赖的标准本地 `stdio` MCP 服务，可接入 **22+ 款 Windows AI 客户端**（优先支持 **Antigravity**，以及 Cursor、OpenClaw、Claude Code、Codex、Claude Desktop、VS Code、Gemini CLI、Windsurf、Cline、WorkBuddy、TRAE、Qoder、ZCode、Kimi Code、AutoClaw、LobsterAI、OpenCode、Hermes Agent、Goose、Kilo Code、GitHub Copilot 等）。
 
-本页说明双包架构、多客户端接入（`wcu-install`）、独立设置与按实例急停（`wcu-settings`）、与 DSH 使用的区别，以及全部环境变量。完整多端接入指南与一键提示词也可查看仓库 [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md)。
+本页说明单包分发与默认隔离边界、多客户端接入（`wcu-install`）、独立设置与按实例急停（`wcu-settings`）、与 DSH 使用的区别，以及全部环境变量。完整多端接入指南与可复制提示词也可查看仓库 [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md)。
 
-## 双包分工与独立运行
+## 单包分发与默认隔离
 
 环境要求：Windows 10/11 + Node.js 22 或更新版本。
 
-- **主包 `dsh-computer-use-win`**：包含 DSH 插件、本地 `stdio` MCP 服务（命令 `wcu-mcp`，入口 `mcp/server.mjs`）、独立设置与恢复工具（命令 `wcu-settings`，入口 `mcp/settings-web.mjs`），以及只读运行时辅助导出 `dsh-computer-use-win/harness-runtime`。主包**不捆绑**任何第三方客户端安装脚本，在 DSH 中安装时绝不自动探测或改写其他软件。
-- **可选配置工具包 `dsh-computer-use-win-harnesses`**：单独提供 `wcu-install` CLI，用于为 22+ 款客户端预览、安全合并或生成精确配置片段。配好后即使卸载 `dsh-computer-use-win-harnesses`，已有客户端配置、`wcu-mcp` 与 `wcu-settings` 仍完全正常工作。
+- **唯一 npm 包 `dsh-computer-use-win@0.7.0`**：同时提供 DSH 插件以及三条 CLI 命令：`wcu-mcp`（本地 `stdio` MCP 服务，入口 `mcp/server.mjs`）、`wcu-settings`（独立设置与按实例恢复，入口 `mcp/settings-web.mjs`）和 `wcu-install`（22+ 款 Windows AI 客户端接入与 Antigravity 插件模板）。
+- **默认完全不运行**：多端适配脚本与模板随主包分发，但在安装插件、启动 DSH、启动 MCP、打开设置页或展开 DSH 设置页中的「在其他 AI 客户端中使用」引导卡时**零加载、零探测本机软件、零网络请求、零外部写入**；仅当你显式执行 `wcu-install` 或 `wcu-settings web --harness <id>` 时才按需运行。
 
-推荐在同一全局 npm prefix 下安装两个包，避免写入临时的 `_npx` 缓存路径；以后只需执行 `npm install -g dsh-computer-use-win@latest` 并重启各客户端即可原地升级，无需重新改配置：
-
-```powershell
-# 在同一全局 npm prefix 下安装主运行时与可选配置工具
-npm install -g dsh-computer-use-win dsh-computer-use-win-harnesses
-```
-
-如果你已使用 DSH Desktop，也可在 **设置 → 电脑操控 → 高级 → 在其他 AI 客户端中使用**（默认折叠，展开前零联网、零落盘）按需下载经 SHA-256 校验的离线 `.tgz` 工具包到 `%LOCALAPPDATA%\win-computer-use\harness-kit\<version>\`，再离线安装：
+推荐使用一条命令全局安装，避免写入临时的 `_npx` 缓存路径；以后只需执行 `npm install -g dsh-computer-use-win@latest` 并重启各客户端即可原地升级，无需重新改配置：
 
 ```powershell
-npm install -g --ignore-scripts "$env:LOCALAPPDATA\win-computer-use\harness-kit\0.7.0\dsh-computer-use-win-harnesses-0.7.0.tgz"
+# 单包全局安装，同时获得 wcu-mcp、wcu-settings 与 wcu-install
+npm install -g dsh-computer-use-win
 ```
+
+如果你已使用 DSH Desktop，也可打开 **设置 → 电脑操控 → 高级 → 在其他 AI 客户端中使用**（默认折叠，零联网、零探测）查看 22+ 款客户端清单、复制单包安装与 `--dry-run` 预览命令，或一键复制发给 DSH 的配置提示词。
 
 ### 手动配置标准 `stdio` MCP
 

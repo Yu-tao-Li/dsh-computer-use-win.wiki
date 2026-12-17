@@ -21,7 +21,7 @@ Contributions are welcome! You can help without writing code.
 3. Set up the environment as described in the [Development Guide](Development-Guide) and make your changes.
 4. Before committing, check:
    - run the relevant tests (`WCU_TEST_SUITES` or `WCU_TEST_SHARD` for faster runs), ideally the full `npm test` plus `npm run check:pack`;
-   - after changing `client/src`, run `npm run build:client` and commit `mcp/client.js`; after changing `packages/harness-kit`, run `npm run build:harness-kit` and `npm run check:harness-kit`;
+   - after changing `client/src`, run `npm run build:client` and commit `mcp/client.js`;
    - after changing tool descriptions or schemas, run `node test/measure-tool-context.mjs --write` to update `docs/tool-context-sizes.json`;
    - keep Chinese and English UI strings (`client/strings/zh.json` and `en.json`, currently 1,276 keys each) and bilingual docs in strict parity;
    - use **CUWin** / **CUWin Plugin** in user-visible UI and docs (zero legacy mixed-case spellings; keep `/wincu`, `mcp__wincu__`, `desktopEngine: "wincu"`, and `WCU_*` strictly for commands, protocol names, and config keys);
