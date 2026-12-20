@@ -70,7 +70,7 @@ Copy, fill in, and submit:
 - Client / Host version: (e.g. DeepSeek Harness Desktop 0.3.0-rc.3 / Antigravity / OpenClaw / Cursor)
 - Computer Use Win version: (e.g. 0.7.1)
 - Engine & work mode: CUWin Plugin / DSH Official; Low disruption / Foreground / Virtual machine (connection)
-- Browser (required for web issues): browser name & version, Computer Use Win Browser Connector version (Edge/Chrome 0.1.2 / 0.2.0, Firefox 142+ 0.2.0 `computer-use-win@computeruse.win` offline package or `about:debugging`) or DSH browser
+- Browser (required for web issues): browser name & version, Computer Use Win Browser Connector version (Edge/Chrome 0.1.2 / 0.2.0, Firefox 142+ 0.2.0 `computer-use-win@computeruse.win` from AMO / signed `.xpi` or temporary `about:debugging`) or DSH browser
 
 ## What happened
 (Describe what occurred, including the exact error message or upper-case error code)

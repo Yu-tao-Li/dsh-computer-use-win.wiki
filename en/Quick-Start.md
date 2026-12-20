@@ -36,11 +36,11 @@ With **Computer Use Win Browser Connector** installed, web tasks run in your own
 
 - Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jjoeekfcdjepbhjbkfaepdjoaihdnkga?hl=en) (`0.2.0` is live)
 - Chrome (works for Edge too): [Chrome Web Store](https://chromewebstore.google.com/detail/gkkafiaamdmjfffnegnineckhabkbmgp?hl=en) (`0.1.2` currently served; `0.2.0` is in review, or load unpacked locally)
-- Firefox 142+: [GitHub Releases offline install](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) or temporary load in `about:debugging` (MV3 add-on `0.2.0`, Gecko ID `computer-use-win@computeruse.win`, Mozilla AMO store in review)
+- Firefox 142+: [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) (`0.2.0` is live, Gecko ID `computer-use-win@computeruse.win`; Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) also available for offline install)
 
 > **Extension version and browser scope:**
 > - **Edge Add-ons** serves **`0.2.0`** now. **Chrome Web Store** currently serves `0.1.2` while **`0.2.0`** is in review and will update automatically once approved. Existing `0.1.2` installs still work for basic single-client control, while 3-tier access modes, the 4-tab side panel, multi-client Broker reuse, and task-scoped tab borrowing require `0.2.0` (you can load the unpacked `0.2.0` copy from `browser-extension\` in the plugin data folder via Settings while review completes; see [Installation and Updates](Installation-and-Updates#browser-connector-extension-012-to-020)).
-> - **Firefox 142+** MV3 add-on `0.2.0` (`computer-use-win@computeruse.win`) provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**, no Recording) and is available via GitHub Releases offline install or `about:debugging` temporary load while Mozilla AMO review is in progress. It is separate from the dedicated DSH browser's experimental headless Firefox WebDriver BiDi mode.
+> - **Firefox 142+** MV3 add-on **`0.2.0`** (`computer-use-win@computeruse.win`) is **live on [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/computer-use-win/)** (also installable offline via the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi); unsigned ZIP / `about:debugging` is for temporary debugging only). It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**, no Recording) and is separate from the dedicated DSH browser's experimental headless Firefox WebDriver BiDi mode.
 
 After installing, click the extension icon in the browser toolbar and turn on **Let DSH control this browser**. The menu shows **Connected to DSH** once it is connected.
 

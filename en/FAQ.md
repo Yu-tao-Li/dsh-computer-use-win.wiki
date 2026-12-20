@@ -94,7 +94,7 @@ Current distribution status for **Computer Use Win Browser Connector** `0.2.0`:
 
 - **Microsoft Edge Add-ons**: **`0.2.0` is live** for direct install or update.
 - **Chrome Web Store**: **`0.2.0` is in review** (`0.1.2` is currently served until approved; you can wait for the store update or load the bundled `0.2.0` unpacked locally).
-- **Firefox 142+ (new in `v0.7.1`, `#186`)**: MV3 add-on **`0.2.0`** (Gecko ID `computer-use-win@computeruse.win`) is in review on Mozilla AMO and available now via offline install from GitHub Releases or temporary load in `about:debugging`.
+- **Firefox 142+ (new in `v0.7.1`, `#186`)**: MV3 add-on **`0.2.0`** (Gecko ID `computer-use-win@computeruse.win`) is **live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** and also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for persistent offline install (unsigned ZIP / `about:debugging` is for temporary debugging only).
 
 Compatibility and capabilities:
 
@@ -107,7 +107,7 @@ See [Browser Use](Browser-Use).
 
 **Yes, via two distinct paths:**
 
-1. **Firefox 142+ Browser Connector `0.2.0` (new in `v0.7.1`, `#186`)**: the MV3 **Computer Use Win Browser Connector** add-on (Gecko ID `computer-use-win@computeruse.win`) connects directly to your visible, signed-in Firefox tabs. While Mozilla AMO store review is in progress, install it offline from GitHub Releases or load it temporarily in `about:debugging`. It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages (`addons.mozilla.org`, `accounts.firefox.com`), and reports `trustedClick: false` for synthetic WebExtension events.
+1. **Firefox 142+ Browser Connector `0.2.0` (new in `v0.7.1`, `#186`)**: the MV3 **Computer Use Win Browser Connector** add-on (Gecko ID `computer-use-win@computeruse.win`) connects directly to your visible, signed-in Firefox tabs. Install `0.2.0` from [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) or install the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) offline for persistent use (unsigned ZIP / `about:debugging` is for temporary debugging only and resets on restart). It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages (`addons.mozilla.org`, `accounts.firefox.com`), and reports `trustedClick: false` for synthetic WebExtension events.
 2. **DSH dedicated browser (experimental headless WebDriver BiDi)**: separate from the Firefox extension above, this background-only lane runs headless with no per-site sign-in allowlist isolation. If a site requires native `isTrusted` clicks or workflow recording, use Chrome/Edge or the dedicated lane.
 
 ### Are portable or non-standard Chromium browsers like Chrome++ supported?

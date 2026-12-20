@@ -137,7 +137,7 @@ In `v0.7.1`, `windows_computer_use_tools` exposes **12 operations** across four 
 | `browser_borrow` | Takes `taskId` (1–128 chars), optional `browserId`, and `tabs` (1–20 entries of `{ browserTab \| tabId, access?: "read_only" \| "read_write" }`, default `read_only`) to request user-approved borrowing of already-open non-incognito tabs. Blocks downloads on `read_only` leases and never closes user-owned tabs |
 | `browser_return` | Takes `taskId` (and optional `browserId`) to return all tabs borrowed by that task |
 
-- Both operations are omitted when Browser Use is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED` (**Computer Use Win Browser Connector `0.2.0`** is live on Microsoft Edge Add-ons, in review on Chrome Web Store, and in Mozilla AMO review for Firefox 142+ `computer-use-win@computeruse.win` with GitHub Releases offline package and `about:debugging` support).
+- Both operations are omitted when Browser Use is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED` (**Computer Use Win Browser Connector `0.2.0`** is live on Microsoft Edge Add-ons and [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) for Firefox 142+ `computer-use-win@computeruse.win`—also available as a signed `.xpi`, with unsigned ZIP/`about:debugging` for temporary debugging only—and in review on Chrome Web Store).
 
 ### 3. Cross-lane artifact management (4)
 
