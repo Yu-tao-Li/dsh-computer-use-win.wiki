@@ -40,27 +40,27 @@ With **Computer Use Win Browser Connector** installed, web tasks run in your own
 
 > **Extension version and browser scope:**
 > - **Edge Add-ons** serves **`0.2.0`** now. **Chrome Web Store** currently serves `0.1.2` while **`0.2.0`** is in review and will update automatically once approved. Existing `0.1.2` installs still work for basic single-client control, while 3-tier access modes, the 4-tab side panel, multi-client Broker reuse, and task-scoped tab borrowing require `0.2.0` (you can load the unpacked `0.2.0` copy from `browser-extension\` in the plugin data folder via Settings while review completes; see [Installation and Updates](Installation-and-Updates#browser-connector-extension-012-to-020)).
-> - **Firefox 142+** MV3 add-on **`0.2.0`** (`computer-use-win@computeruse.win`) is **live on [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/computer-use-win/)** (also installable offline via the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi); unsigned ZIP / `about:debugging` is for temporary debugging only). It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**, no Recording) and is separate from the dedicated DSH browser's experimental headless Firefox WebDriver BiDi mode.
+> - **Firefox 142+** MV3 add-on **`0.2.0`** (`computer-use-win@computeruse.win`) is **live on [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/computer-use-win/)** (also installable offline via the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi); unsigned ZIP / `about:debugging` is for temporary debugging only). It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**, no Demo recording) and is separate from the Dedicated DSH browser's experimental headless Firefox WebDriver BiDi mode.
 
-After installing, click the extension icon in the browser toolbar and turn on **Let DSH control this browser**. The menu shows **Connected to DSH** once it is connected.
+After installing, click the extension icon in the browser toolbar and turn on **Allow AI clients to control this browser**. The status shows **Connected** once it is connected.
 
-It also works without the extension: when no local browser is connected, DSH starts its own separate **DSH browser** (a window with a blue frame). See [Browser Use](Browser-Use).
+It also works without the extension: when no local browser is connected, DSH starts its own separate **Dedicated DSH browser** (a window with a blue frame). See [Browser Use](Browser-Use).
 
-## Step 4: Verify loading, run Connection Doctor, and pick an engine
+## Step 4: Verify loading, run Connection diagnostics, and pick an engine
 
 1. Open **Settings → Computer Use** in DSH (the item with the monochrome outline repository icon on the left). When the title shows the plugin version (`v0.7.1`), the plugin is loaded.
-2. Check the persistent **Connection check** status strip and **Connection Doctor** at the top of Settings to confirm all four checks pass (**1. Desktop service & permissions**, **2. Local extension bridge**, **3. Browser extension**, **4. Target page connectivity**), or run `/wincu doctor` in chat (uses zero model tokens). Optionally pick a **scene preset** at the top (**Daily collaboration (Default)** / **Fast foreground** / **Privacy isolated**).
+2. Check the persistent **Service status** bar at the top of Settings and click **Show details** to run 4-layer **Connection diagnostics** (**1. Desktop service & permissions**, **2. Local extension connection**, **3. Browser extension connection**, **4. Tab status**), or run `/wincu doctor` in chat (uses zero model tokens).
 
 > **DSH `0.3.0-rc.3+` engine choice and mode note:**
 > - DSH `0.3.0-rc.3` and later enable built-in Computer Use by default. In each chat, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run at the same time.
-> - The neutral composer button beside the message box is shown by default so you can switch between **CUWin Plugin** (with separate Desktop and Browser toggles) and **DSH Official** at any time without modifying official config. You can hide it via **Hide composer button…** in its menu and restore it under **Settings → Computer Use → Main switches → Show in chat**. **New chat** defaults to **Last used** (or switch to **Always off**).
+> - The neutral composer button beside the message box is shown by default so you can switch between **CUWin Plugin** (with separate Desktop and Browser toggles) and **DSH Official** at any time without modifying official config. You can hide it via **Hide composer button…** in its menu and restore it under **Settings → Computer Use → Main switches → Show control button in chat**. **New chat** defaults to **Last used** (or switch to **Always off**).
 > - DSH `0.3.0-rc.3`'s built-in **Chat** preset allows web search only; switch to a standard or agent mode to use Computer Use.
 
 You can also say in a new chat:
 
 > Use computer use's health check to look at the environment and tell me the result.
 
-`health` reports whether UI Automation, screenshots, input, and the browser lane are available.
+`health` reports whether UI Automation, screenshots, input, and browser control are available.
 
 ## Step 5: Give it a first task
 
@@ -75,22 +75,22 @@ Start a new chat and try:
 While it works you will see:
 
 - the **task list** at the bottom of the chat, showing which step DSH is on (and an inline handoff card when login or verification is needed);
-- the semi-transparent **progress overlay** in a corner of the screen, which clicks pass through;
+- the semi-transparent **progress overlay** in a corner of the screen (you can click through it when locked);
 - when DSH borrows the mouse and keyboard, a softer glow on the screen edges, a compact takeover capsule, and the DSH pointer.
 
-When the turn ends, the task list folds into a **step summary**. Expand it to check each step and local screenshots, or click **Copy summary**, **Save as Workflow**, or **Export Replay Report** (a self-contained offline HTML report).
+When the turn ends, the task list folds into a **step summary**. Expand it to check each step and local screenshots, or click **Copy troubleshooting summary**, **Create workflow draft**, or **Export Replay Report** (a self-contained offline HTML report).
 
 ## Stop or pause at any time
 
-- While DSH uses your mouse and keyboard, press **Esc** (or the extra stop key you set) to stop the turn at once.
-- To pause and take over temporarily, press **Pause**, hover over the takeover capsule's pause zone for 300 ms, or type `/wincu pause`; once done, click **I'm done, continue** or type `/wincu resume`.
-- Web pages, reading the screen, and background actions do not use Esc. To stop them, click DSH's own **Stop** button.
+- During foreground desktop actions, press **Esc** (or the extra stop shortcut you set) to stop the turn at once.
+- To pause and take over temporarily, click **Pause and take over**, press **Pause**, hover over the overlay pause zone for 300 ms, or type `/wincu pause`; once done, click **I'm done, continue** or type `/wincu resume`.
+- Web pages, reading the screen, and background actions do not use Esc. To stop them, click DSH's own **Stop** button (or **Stop all actions in this browser** in the extension).
 - Other ways to stop are in [Safety and Privacy](Safety-and-Privacy#stop-at-any-time).
 
 ## Next steps
 
 - Per-chat engine switching, `/wincu` commands, human handoffs, and task tips: [Usage Guide](Usage-Guide)
-- Adjust scene presets, browsers, and the overlay: [Settings Guide](Settings-Guide)
+- Adjust desktop mode, browsers, and the progress overlay: [Settings Guide](Settings-Guide)
 - Work in an isolated environment: [Work Modes and VMs](Work-Modes-and-VMs)
 - Connect Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, and any other Windows MCP client: [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables)
 - Having trouble: [FAQ](FAQ) · [Troubleshooting](Troubleshooting) · [computeruse.win](https://computeruse.win/)

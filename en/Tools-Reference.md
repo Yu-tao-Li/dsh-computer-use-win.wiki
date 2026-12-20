@@ -12,11 +12,11 @@ On **DeepSeek Harness** (DSH) `0.3.0-rc.3+`, each chat chooses either **CUWin Pl
 
 ## Tools at a glance
 
-The **Lite** column marks the 12 tools in the Lite preset. Tools marked "desktop only" are hidden when **Desktop control** is off.
+The **Essentials** column marks the 12 tools in the **Essentials** (`lite`) preset. Tools marked "desktop only" are hidden when **Desktop control** is off.
 
 ### Screen and content
 
-| Tool | Settings name | What it does | Lite |
+| Tool | Settings name | What it does | Essentials |
 |---|---|---|---|
 | `health` | Check connection | Checks desktop/browser lane status, monitor DPI layout, and failsafe configuration | |
 | `snapshot` | Screen and controls | Captures image and UI controls together; supports `detailLevel: "outline"`, `focusQuery`, `scope: "web_content"`, `viewMode: "content"` (merging same-origin `<iframe>` body text), `grid: "coords"`, and `#32770` `nativeDialog` | |
@@ -28,7 +28,7 @@ The **Lite** column marks the 12 tools in the Lite preset. Tools marked "desktop
 
 ### Mouse and keyboard
 
-| Tool | Settings name | What it does | Lite |
+| Tool | Settings name | What it does | Essentials |
 |---|---|---|---|
 | `click` | Click | Clicks a control or screen/viewport coordinate; supports `expectEffect`, `observeAfter`, `expectDialog`, and `modifiers` | ✓ |
 | `double_click` | Double-click | Double-clicks a control or screen/viewport coordinate; supports `observeAfter` | |
@@ -40,7 +40,7 @@ The **Lite** column marks the 12 tools in the Lite preset. Tools marked "desktop
 
 ### Windows and controls
 
-| Tool | Settings name | What it does | Lite |
+| Tool | Settings name | What it does | Essentials |
 |---|---|---|---|
 | `list_windows` | List windows | Lists open desktop windows (including hidden desktop entries) and connected browser tabs | ✓ |
 | `launch_app` | Launch an app | Starts an app that stays usable after the tool returns; supports hidden desktop, `observeAfter`, and `$artifact:<id>` (desktop only) | ✓ |
@@ -53,7 +53,7 @@ The **Lite** column marks the 12 tools in the Lite preset. Tools marked "desktop
 
 ### Waiting and tool management
 
-| Tool | Settings name | What it does | Lite |
+| Tool | Settings name | What it does | Essentials |
 |---|---|---|---|
 | `wait` | Wait briefly | Waits for a given duration (wakes early if a contended desktop lock releases) | |
 | `wait_for` | Wait for a target | Waits for a window, control, text, URL, or browser network state (6 conditions) | ✓ |
@@ -62,17 +62,17 @@ The **Lite** column marks the 12 tools in the Lite preset. Tools marked "desktop
 
 ## Loading presets and context budget
 
-Choose under **Settings → Computer Use → Work mode → Tool loading** (or `wcu-settings` / `WCU_TOOL_MODE` standalone):
+Choose under **Settings → Computer Use → Work mode and tools → Tool loading** (or `wcu-settings` / `WCU_TOOL_MODE` standalone):
 
 | Preset | Loaded at start | Best for |
 |---|---|---|
-| **All** (default) | 26 | Chats that use computer use regularly |
-| **Lite** | 12 common tools | Trimming the fixed tool-definition prefix |
-| **Lazy** | Only `tools`; the rest load on demand | Chats that rarely use computer use |
+| **All** (default, `full`) | 26 | Chats that use computer use regularly |
+| **Essentials** (`lite`) | 12 common tools | Trimming the fixed tool-definition prefix |
+| **On demand** (`lazy`) | Only `tools`; the rest load on demand | Chats that rarely use computer use |
 | **Custom** | The tools you tick | Exposing only selected capabilities |
 
-- `0.6.4` briefly defaulted to Lazy. In `0.6.5` benchmarks, Lazy took about 30% longer than All for the same task (extra management calls plus prompt-cache invalidation when the tool list changes), so **All (26)** remains the default.
-- For chats that rarely need automation, turn control off per chat from the neutral composer button, set **Settings → Computer Use → Main switches → New chat** to **Always off** (default is **Last used**), or pick **Lite / Lazy**. You can also choose **Hide composer button…** from the button menu without changing permissions (restore anytime under **Show in chat**).
+- `0.6.4` briefly defaulted to **On demand** (`lazy`). In `0.6.5` benchmarks, On demand took about 30% longer than All for the same task (extra management calls plus prompt-cache invalidation when the tool list changes), so **All** (26 tools) remains the default.
+- For chats that rarely need automation, turn control off per chat from the neutral composer button, set **Settings → Computer Use → Main switches → New chat** to **Always off** (default is **Last used**), or pick **Essentials / On demand**. You can also choose **Hide composer button…** from the button menu without changing permissions (restore anytime under **Show control button in chat**).
 - Tools you turn off do not appear in `tools/list`, and direct calls return `TOOL_DISABLED_IN_SETTINGS`. The agent cannot re-enable them through `tools`.
 - Switching presets keeps your custom ticks, and changes take effect after the current action finishes.
 
@@ -83,14 +83,14 @@ Choose under **Settings → Computer Use → Work mode → Tool loading** (or `w
 | Scenario | Mode | Tools | `tools/list` chars | `instructions` chars |
 |---|---|---:|---:|---:|
 | All | `full` | 26 | 43,281 | 1,968 |
-| Lite | `lite` | 12 | 24,247 | 1,968 |
-| Lazy | `lazy` | 1 | 1,785 | 2,166 |
-| Browser Use only | `browserOnly` | 23 | 31,944 | 1,339 |
-| Browser Use only + Lazy | `browserOnlyLazy` | 1 | 1,493 | 1,533 |
+| Essentials | `lite` | 12 | 24,247 | 1,968 |
+| On demand | `lazy` | 1 | 1,785 | 2,166 |
+| Browser control only | `browserOnly` | 23 | 31,944 | 1,339 |
+| Browser control only + On demand | `browserOnlyLazy` | 1 | 1,493 | 1,533 |
 | Desktop control only | `desktopOnly` | 26 | 38,585 | 1,038 |
 | Both off | `disabled` | 1 | 666 | 0 |
 
-- **DSH `0.3.0-rc.3` mutual-exclusion savings**: selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips ~`16.5 KB` of the official `computer-use:dsh-cua` system prompt section. Setting **Learning** to **Off** further omits `experience` descriptions.
+- **DSH `0.3.0-rc.3` mutual-exclusion savings**: selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips ~`16.5 KB` of the official `computer-use:dsh-cua` system prompt section. Setting **Task notes** to **Off** further omits `experience` descriptions.
 
 ### Runtime observation compaction (`v0.7.0`)
 
@@ -137,14 +137,14 @@ In `v0.7.1`, `windows_computer_use_tools` exposes **12 operations** across four 
 | `browser_borrow` | Takes `taskId` (1–128 chars), optional `browserId`, and `tabs` (1–20 entries of `{ browserTab \| tabId, access?: "read_only" \| "read_write" }`, default `read_only`) to request user-approved borrowing of already-open non-incognito tabs. Blocks downloads on `read_only` leases and never closes user-owned tabs |
 | `browser_return` | Takes `taskId` (and optional `browserId`) to return all tabs borrowed by that task |
 
-- Both operations are omitted when Browser Use is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED` (**Computer Use Win Browser Connector `0.2.0`** is live on Microsoft Edge Add-ons and [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) for Firefox 142+ `computer-use-win@computeruse.win`—also available as a signed `.xpi`, with unsigned ZIP/`about:debugging` for temporary debugging only—and in review on Chrome Web Store).
+- Both operations are omitted when **Browser control** is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED` (**Computer Use Win Browser Connector `0.2.0`** is live on Microsoft Edge Add-ons and [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) for Firefox 142+ `computer-use-win@computeruse.win`—also available as a signed `.xpi`, with unsigned ZIP/`about:debugging` for temporary debugging only—and in review on Chrome Web Store).
 
 ### 3. Cross-lane artifact management (4)
 
 | Operation | What it does |
 |---|---|
 | `list_artifacts` | Lists session-scoped `$artifact:<id>` tokens and verification status |
-| `register_artifact` | Registers a disk-verified regular local file as a session-scoped `$artifact:<id>`, enforcing path fences, Privacy Curtain checks, and the 45 blocked executable/macro extensions while preserving MOTW and CaMeL taint monotonically |
+| `register_artifact` | Registers a disk-verified regular local file as a session-scoped `$artifact:<id>`, enforcing path fences, Privacy curtain checks, and the 45 blocked executable/macro extensions while preserving MOTW and CaMeL taint monotonically |
 | `rename_artifact` | Renames a registered artifact within policy bounds and updates its record |
 | `reverify_artifact` | Re-runs identity and streaming full-file SHA-256 verification (up to 256 MiB) on an in-place edited artifact, recording `child_revision` lineage |
 
@@ -209,7 +209,7 @@ On browser `snapshot` and `accessibility_tree`, `viewMode: "content"` extracts D
 
 - **Observe before acting**: get control IDs with `snapshot`, `accessibility_tree`, or `find`, then act by ID with `click`, `set_value`, and so on.
 - **Name the window**: prefer `nativeWindowHandle` from `list_windows` over window title substrings.
-- **Web pages**: pass the tab ID from `browserLane` in `list_windows` as `browserTab`. `set_value` on `new-tab` uses default routing; `dsh:new-tab` / `agent:new-tab` target the isolated DSH browser; `<browserId>:new-tab` targets a specific connected browser.
+- **Web pages**: pass the tab ID from `browserLane` in `list_windows` as `browserTab`. `set_value` on `new-tab` uses default routing; `dsh:new-tab` / `agent:new-tab` target the **Dedicated DSH browser**; `<browserId>:new-tab` targets a specific connected browser.
 - **Coordinates**: desktop coordinates are signed physical screen pixels (not DPI-scaled; monitors left of or above the primary can be negative). Browser coordinates are CSS viewport pixels.
 - **Screenshots**: returned as local PNG file paths in DSH (`WCU_IMAGE_MODE=file`); inline MCP image blocks by default standalone.
 - **Dual-track outcome confidence**: from `v0.7.0`, actions return structured `v7` outcomes (`confirmed`, `unconfirmed`, `pending`, `rejected`) alongside legacy `verification`. Sent does not prove task success; confirm with `expectEffect`, `observeAfter`, or a read-only check.
@@ -237,7 +237,7 @@ On browser `snapshot` and `accessibility_tree`, `viewMode: "content"` extracts D
 |---|---|---|
 | `testCase` | `save`, `list`, `show`, `run`, `start_record`, `stop_record`, `list_drafts`, `save_draft`, `discard_draft`, `import_devtools` | `version: 2` saved workflows (browser, desktop, and hybrid pipelines, 7-tier `SelectorBundle`/`UiaSelectorBundle`, controlled read-only self-healing capped at 3 heals/run while write/risky steps forbid self-healing, dynamic `$artifact:download_N` binding), see [Workflows and Learning](Workflows-and-Learning) |
 | `recipe` | `list`, `show`, `run`, `dry_run` | Declarative local JSON site recipes (7 built-in read-only public-site recipes including `github-repo-meta` and `arxiv-paper-meta`, zero scripts or symlinks) |
-| `experience` | `list`, `save`, `forget`, `recent` | Learning notes (saving from tainted or unconfirmed turns requires `WCU_MEMORY_WRITE_APPROVAL`) |
+| `experience` | `list`, `save`, `forget`, `recent` | **Task notes** (saving from tainted or unconfirmed turns requires `WCU_MEMORY_WRITE_APPROVAL`) |
 
 ## Related pages
 

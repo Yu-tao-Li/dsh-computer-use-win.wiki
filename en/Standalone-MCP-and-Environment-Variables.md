@@ -79,23 +79,23 @@ wcu-install settings antigravity
 wcu-install uninstall cursor --dry-run
 wcu-install uninstall cursor
 
-# Redacted diagnostics and opt-in update check (reports runtimeVersion and kitVersion separately)
+# Client setup diagnostics and opt-in update check (reports runtimeVersion and kitVersion separately)
 wcu-install doctor
 wcu-install check-update
 ```
 
 ## Standalone settings, localhost Web UI, and per-instance stop (`wcu-settings`, `#179`)
 
-Outside DSH, Computer Use Win provides isolated per-harness data, dynamic overlay branding, and per-instance stop controls:
+Outside DSH, Computer Use Win provides isolated per-harness data, dynamic progress-overlay branding, and per-instance stop controls:
 
-- **Strict per-harness isolation + shared extension root**: each standalone client isolates settings, workflows, and experience under `%LOCALAPPDATA%\win-computer-use\harnesses\<WCU_HARNESS_ID>` (default namespace `wincu` when `WCU_HARNESS_ID` is unset, or explicit `WCU_DATA_DIR`), completely separate from DSH (`%USERPROFILE%\.dsh\dsh-computer-use-win`). Edge / Chrome / Firefox 142+ Native Messaging host registration (Firefox registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`) remains shared per Windows user so pairing never overwrites across clients.
-- **Dynamic overlay branding and per-instance stop (`#179`)**: the native overlay shows the active client brand (for example, `Antigravity is using your PC`) with whitelisted action summaries and active call count only — never raw arguments, window titles, URLs, or model reasoning. Clicking **Stop this instance** or pressing `Pause` stops only that Computer Use Win instance without broadcasting to other running harnesses (physical `Esc` stays global).
+- **Strict per-harness isolation + shared extension root**: each standalone client isolates settings, workflows, and task notes under `%LOCALAPPDATA%\win-computer-use\harnesses\<WCU_HARNESS_ID>` (default namespace `wincu` when `WCU_HARNESS_ID` is unset, or explicit `WCU_DATA_DIR`), completely separate from DSH (`%USERPROFILE%\.dsh\dsh-computer-use-win`). Edge / Chrome / Firefox 142+ Native Messaging host registration (Firefox registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`) remains shared per Windows user so pairing never overwrites across clients.
+- **Dynamic progress-overlay branding and per-instance stop (`#179`)**: the native progress overlay shows the active client brand (for example, `Antigravity is using your PC`) with whitelisted action summaries and active call count only — never raw arguments, window titles, URLs, or model reasoning. Clicking **Stop this instance** or pressing `Pause` stops only that Computer Use Win instance without broadcasting to other running harnesses (physical `Esc` stays global for foreground desktop actions).
 - **Explicit human recovery (never silent)**: errors from a stopped standalone instance print the exact `wcu-settings resume` command with `--harness` and `--pid`. Run it in your terminal or restart that MCP server to resume.
 
 ### `wcu-settings` CLI subcommands
 
 ```powershell
-# Inspect, update, or reset standalone settings (hot-reload vs restart-required clearly separated)
+# Inspect, update, or reset standalone settings (applies on save vs restart required clearly separated)
 wcu-settings get --harness antigravity
 wcu-settings set progressOverlayOpacity 85 --harness antigravity
 wcu-settings set toolPreset lite --harness antigravity
@@ -105,13 +105,22 @@ wcu-settings reset --harness antigravity
 wcu-settings resume --harness antigravity --pid <PID>
 wcu-settings resume --harness antigravity --all
 
-# Start the short-lived hardened localhost Web Settings UI (127.0.0.1 only, exact Host check, one-time #pair= to in-memory X-WCU-Token, zero CORS, strict CSP, diff-only saves, idle auto-exit)
+# Start the short-lived hardened localhost Web Settings UI (127.0.0.1 only; includes Environment check, shows "Local settings saved" on save, idle auto-exit)
 wcu-settings web --harness antigravity
 
-# Standalone diagnostics and opt-in update check
+# Standalone environment check and opt-in update check
 wcu-settings doctor --harness antigravity
 wcu-settings check-update
 ```
+
+### Difference among the 4 status and diagnostic entry points
+
+| Entry point | What it checks | Notes |
+|---|---|---|
+| DSH Settings **Service status → Show details** (**Refresh**) | Live 4-layer service and connection status | Shows desktop service, local extension connection, browser extension connection, and tab status inside DSH |
+| DSH chat **`/wincu doctor`** (**Connection diagnostics**, **Recheck**) | Live 4-layer connection diagnostics | Zero model tokens; reports all 4 layers and provides **Copy troubleshooting summary** |
+| Standalone Web UI **Environment check** (**Recheck**) / **`wcu-settings doctor`** | Static local environment & permissions | Checks Node.js (`>=22`), local desktop helper files, client settings state, and extension connection files (optional) — **distinct from live browser connection diagnostics**; CLI `wcu-settings doctor` also reports named-pipe elevation status |
+| **`wcu-install doctor`** | Standalone client setup configs | Checks installed MCP client configuration files, manifests, and setup status |
 
 ### Automatic Browser Connector (`0.2.0`) connection in standalone mode
 
@@ -120,7 +129,7 @@ When the per-user Native Messaging host for **Computer Use Win Browser Connector
 - **Extension version & browser status (`v0.7.1` / `0.2.0`)**:
   - **Microsoft Edge Add-ons**: **`0.2.0`** is live and available directly from the store.
   - **Chrome Web Store**: **`0.2.0`** is in review (`0.1.2` is currently served until approved, or load unpacked from the plugin folder).
-  - **Firefox 142+ MV3 add-on `0.2.0`** (new in `v0.7.1`, `#186`, Gecko ID `computer-use-win@computeruse.win`): **live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** and also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for persistent offline install (unsigned ZIP / `about:debugging` is for temporary debugging only); registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`; supports 3 access tiers, 30-min in-memory same-origin grants, 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics** — Recording hidden), Privacy Curtain, Class A/B gates, and multi-client session isolation; declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`); distinct from experimental headless Firefox WebDriver BiDi.
+  - **Firefox 142+ MV3 add-on `0.2.0`** (new in `v0.7.1`, `#186`, Gecko ID `computer-use-win@computeruse.win`): **live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** and also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for persistent offline install (unsigned ZIP / `about:debugging` is for temporary debugging only); registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`; supports 3 access tiers, 30-min in-memory same-origin grants, 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics** — Demo recording excluded), Privacy curtain, Class A/B gates, and multi-client session isolation; declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`); distinct from experimental headless Firefox WebDriver BiDi.
 - **Elevated named pipe fix (`#187`, `#188`)**: when an elevated primary server creates a local Windows named pipe while the browser runs the native host under standard privileges, `v0.7.1` appends only the minimal current-user client read/write ACE `0x0012019B` to elevated primary pipes (excluding `FILE_CREATE_PIPE_INSTANCE`, `DELETE`, `WRITE_DAC`, and `WRITE_OWNER`, and never granting `Everyone`/`Anonymous` write access); `wcu-settings doctor` Layer 2 retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED` without modifying NTFS ACLs.
 - Existing Chrome `0.1.2` installations stay compatible for basic single-client control, but multi-client Named Pipe Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and `browser_borrow` / `browser_return` return `BROWSER_EXTENSION_UPGRADE_REQUIRED` until upgraded to **`0.2.0`**.
 
@@ -128,12 +137,12 @@ When the per-user Native Messaging host for **Computer Use Win Browser Connector
 
 | | In DSH | Standalone (non-DSH harnesses) |
 |---|---|---|
-| Settings | DSH Settings page (3 scene presets: Daily collaboration / Fast foreground / Privacy isolated, plus persistent Connection check) | `wcu-settings` (CLI + local `127.0.0.1` Web UI) + environment variables |
+| Settings | DSH Settings page (top **Service status** bar with **Show details**, **Work mode and tools**, etc.) | `wcu-settings` (CLI + local `127.0.0.1` Web UI with **Environment check** and **Local settings saved** confirmation) + environment variables |
 | Data directory | `%USERPROFILE%\.dsh\dsh-computer-use-win` (override root via `DSH_HOME`) | `%LOCALAPPDATA%\win-computer-use\harnesses\<WCU_HARNESS_ID>` (default `wincu`) or explicit `WCU_DATA_DIR` |
 | Default tools | All 26 (switchable in Settings) | All 26 (adjust via `wcu-settings`, `WCU_TOOL_MODE`, or `WCU_ENABLED_TOOLS`) |
 | Sensitive actions (reading local files, uploads, launching programs with arguments, etc.) | DSH asks for approval | **Refused by default**; allow explicitly via environment variables |
 | Screenshots | Returned as local PNG paths (`WCU_IMAGE_MODE=file`) | Inline MCP image content by default (opt into `WCU_IMAGE_MODE=file`) |
-| Takeover overlay | Shown across the DSH turn | Shown per call with dynamic harness branding (e.g. `Antigravity is using your PC`) |
+| Progress overlay | Shown across the DSH turn | Shown per call with dynamic harness branding (e.g. `Antigravity is using your PC`) |
 | After a stop | Next turn resumes automatically | Per-instance stop (**Stop this instance** / `Pause`) halts only that PID until `wcu-settings resume --harness <id> --pid <PID>` (or `--all`) or restart; physical `Esc` stays global |
 | Browser extension | Automatically registered and attached via per-user Named Pipe Broker (Edge / Chrome / Firefox 142+) | Automatically reuses the shared per-user Named Pipe Broker (Edge / Chrome / Firefox 142+; multi-client sharing requires `0.2.0`; Chrome `0.1.2` returns `EXTENSION_UPGRADE_REQUIRED`) |
 | Tool list changes | DSH bridge refreshes automatically | Client must handle `notifications/tools/list_changed`, or refresh/reconnect manually |
@@ -150,14 +159,14 @@ When the per-user Native Messaging host for **Computer Use Win Browser Connector
 | `WCU_DATA_DIR` | Explicit absolute local private NTFS data root taking precedence over `WCU_HARNESS_ID` and `DSH_HOME`. Validated fail-closed: refuses UNC/device paths, ADS, symlinks/junctions, and bare drive roots (`INVALID_WCU_DATA_DIR` / `WCU_DATA_ROOT_ACL_FAILED`) |
 | `WCU_HARNESS_NAME`, `WCU_HARNESS_SHORT_NAME` | Optional custom overlay display name (up to 32 chars) and short name (up to 16 chars); display-only (sanitized against OS-security impersonation and reserved DSH names; never changes storage or policy) |
 | `WCU_LOCALE` | Override UI and policy locale (e.g. `en-US`, `zh-CN`) |
-| `WCU_WORK_MODE` | Override desktop work mode: `quiet` (Low disruption), `fast` (Foreground), or `direct` |
-| `WCU_PROGRESS_OVERLAY=0` | Disable the native standalone progress overlay |
+| `WCU_WORK_MODE` | Override **Desktop mode**: `quiet` (Low disruption), `fast` (Foreground), or `direct` |
+| `WCU_PROGRESS_OVERLAY=0` | Disable the native standalone **Progress overlay** |
 
 ### Tools and images
 
 | Variable | Description |
 |---|---|
-| `WCU_TOOL_MODE` | `full` (default, 26 tools), `lite` (11 common tools plus management), or `lazy` (starts only `tools` and loads the rest on demand) |
+| `WCU_TOOL_MODE` | `full` (default, **All** 26 tools), `lite` (**Essentials**: 11 common tools plus management), or `lazy` (**On demand**: starts only `tools` and loads the rest on demand) |
 | `WCU_ENABLED_TOOLS` | JSON array of tool names, e.g. `["screenshot","wait"]`. Takes precedence over `WCU_TOOL_MODE`; empty array allowed; invalid names fail. With `lazy`, must include `tools` |
 | `WCU_IMAGE_MODE` | Set to `file` so screenshots return only local PNG paths with no inline image content (default in DSH) |
 | `WCU_PARALLEL_MAX_INLINE_IMAGES` | Maximum inline images returned by read-only `batch` (`parallel: true`), default `6` |
@@ -195,11 +204,11 @@ The active configuration is reported in `failsafeDetails` of the `health` result
 |---|---|
 | `WCU_BROWSER_LANE=off` | Turns off the browser lane |
 | `WCU_BROWSER_APP` | `default`, `edge`, `chrome`, `firefox` (experimental), or `custom` |
-| `WCU_BROWSER_EXE` | Program path of the DSH browser; takes precedence over `WCU_BROWSER_APP`. Firefox-family binaries use the Firefox BiDi lane; others start as Chromium |
-| `WCU_BROWSER_HEADLESS=1` | Runs the DSH browser headless. A window is shown by default |
-| `WCU_BROWSER_SIGNIN=1` | Keeps sign-ins in the DSH browser (one profile per browser). Off by default |
-| `WCU_BROWSER_PROFILE` | Where DSH browser profiles are stored |
-| `WCU_BROWSER_DOWNLOADS` | Where the DSH browser saves downloads |
+| `WCU_BROWSER_EXE` | Program path of the dedicated browser; takes precedence over `WCU_BROWSER_APP`. Firefox-family binaries use the Firefox BiDi lane; others start as Chromium |
+| `WCU_BROWSER_HEADLESS=1` | Runs the dedicated browser headless (**Show dedicated browser window** is on by default) |
+| `WCU_BROWSER_SIGNIN=1` | Keeps sign-ins in the dedicated browser (one profile per browser). Off by default |
+| `WCU_BROWSER_PROFILE` | Where dedicated browser profiles are stored |
+| `WCU_BROWSER_DOWNLOADS` | Where the dedicated browser saves downloads |
 | `WCU_BROWSER_CDP_URL` | Also connect to this Chrome DevTools endpoint |
 | `WCU_BROWSER_BIDI_URL` | WebDriver BiDi endpoint of a Firefox you started yourself; must be a local loopback address, e.g. `ws://127.0.0.1:9222/session` |
 | `WCU_BROWSER_ATTACH_USER=1` | Allows connecting to your own Chrome or Edge through remote debugging (each connection still has to be allowed in the browser) |
@@ -219,14 +228,14 @@ When connecting Firefox with `WCU_BROWSER_BIDI_URL`, start Firefox with a dedica
 
 Running standalone, icon detection needs both `WCU_VISION_PYTHON` and `WCU_VISION_MODELS`.
 
-### Data and learning
+### Data and task notes
 
 | Variable | Description |
 |---|---|
 | `DSH_HOME` | DSH data root. Under DSH, plugin data lives in its `dsh-computer-use-win` subfolder (default `%USERPROFILE%\.dsh\dsh-computer-use-win`), which also hosts the shared per-user browser extension root |
 | `WCU_TEST_CASE_DIR` | Where saved workflows are stored |
-| `WCU_EXPERIENCE_DIR` | Where learning notes are stored |
-| `WCU_LEARNING_MODE` | `off`, `explicit`, or `auto`, matching the **Learning** mode on the settings page |
+| `WCU_EXPERIENCE_DIR` | Where **Task notes** are stored |
+| `WCU_LEARNING_MODE` | `off` (Off), `explicit` (On request), or `auto` (Automatic), matching **Task notes** on the settings page |
 
 ## Related pages
 

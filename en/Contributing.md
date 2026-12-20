@@ -6,7 +6,7 @@ Contributions are welcome! You can help without writing code.
 
 | How | Where |
 |---|---|
-| Report a problem | Run **Connection Doctor** in Settings or `wcu-settings web` and use **Copy summary**, or prepare the diagnostics file per [Reporting Issues](Reporting-Issues), then [open an issue](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new) |
+| Report a problem | Use **Copy summary** in **Service status → Show details** or `/wincu doctor` (**Connection diagnostics**), use **Copy diagnostics** under **Environment check** in `wcu-settings web`, or prepare the diagnostics file per [Reporting Issues](Reporting-Issues), then [open an issue](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/new) |
 | Suggest an idea | [Ideas discussions](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/ideas) |
 | Share how you use it and how it compares | [Show and tell](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/show-and-tell), or [the comparison with the official Computer Use](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/175) |
 | Answer other people's questions | [Q&A discussions](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/categories/q-a) |
@@ -24,7 +24,7 @@ Contributions are welcome! You can help without writing code.
    - after changing `client/src`, run `npm run build:client` and commit `mcp/client.js`;
    - after changing tool descriptions or schemas, run `node test/measure-tool-context.mjs --write` to update `docs/tool-context-sizes.json`;
    - keep Chinese and English UI strings (`client/strings/zh.json` and `en.json`, currently 1,294 keys each) and bilingual docs in strict parity;
-   - use **Computer Use Win** as the brand name in prose (**Computer Use Win Browser Connector** for the browser extension; reserve **CUWin Plugin** strictly for the literal DSH Desktop UI toggle; zero legacy mixed-case spellings; keep `/wincu`, `mcp__wincu__`, `desktopEngine: "wincu"`, and `WCU_*` strictly for commands, protocol names, and config keys);
+   - follow the [Glossary](Glossary) and use **Computer Use Win** as the brand name in prose (**Computer Use Win Browser Connector** for the browser extension; reserve **CUWin Plugin** strictly for the DSH Desktop UI toggle and engine label; zero legacy mixed-case spellings; keep `/wincu`, `mcp__wincu__`, `desktopEngine: "wincu"`, and `WCU_*` strictly for commands, protocol names, and config keys);
    - confirm no local machine paths, personal profiles, or credentials leak into code, tests, fixtures, or docs.
 5. Open a pull request that says what changed, why, and how you verified it. Reference related issues with `#number`.
 
@@ -52,7 +52,7 @@ If you can't edit the wiki directly, suggest changes in an issue or discussion.
 - **Links**: inside the wiki link only to existing page slugs `[text](Page-Name)`, and for anchors `[text](Page-Name#heading)`. To turn a heading into an anchor, lower-case it, remove punctuation and replace spaces with `-`.
 - **Notes**: use a block quote starting with `> **Note**:` (`> **注意**：` in Chinese).
 - **Images**: reference images from the main repository, with addresses like `https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/…`.
-- **UI text and branding**: write button and option names in **bold**, matching the UI verbatim (such as **CUWin Plugin**, **Compact / Full**, **Keep PC awake**, **Trusted sites**, **side panel**, **Export Replay Report**); use `code format` for code, setting keys, error codes and commands.
+- **UI text and branding**: write button and option names in **bold**, matching the [Glossary](Glossary) and UI verbatim (such as **CUWin Plugin**, **Service status**, **Connection diagnostics**, **Environment check**, **Keep PC awake during tasks**, **Trusted sites**, **Task notes**, **Export Replay Report**); use `code format` for code, setting keys, error codes and commands.
 - **Only released behavior**: content follows the current release, and every statement must be traceable to code, documents or issues. Mark anything uncertain as "experimental" or "not yet confirmed", and leave no placeholder text or local paths.
 - **Write for users**: say how to do something first, then why; link technical details to the main repository's documents instead of repeating them in the wiki.
 - **Version**: the footer states which plugin version the wiki covers; please update it together with each new release.

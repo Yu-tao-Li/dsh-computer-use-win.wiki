@@ -12,9 +12,9 @@ For specific errors, see [Troubleshooting](Troubleshooting) and [Error Codes](Er
 
 DSH `0.3.0-rc.3` enables its built-in Computer Use by default. Starting in `v0.7.0`, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run simultaneously:
 
-- The neutral composer button beside the message box is shown by default; starting in `v0.7.1`, **New chat** defaults to **Last used** (initially on with **CUWin Plugin** `desktopEngine: "wincu"`, with a one-time upgrade migration from legacy `off` / follow-global settings). You can switch per chat at any time, or choose **Hide composer button…** in its menu to hide the entry across all chats without changing permissions or engine selection (restore anytime under **Settings → Computer Use → Main switches → Show in chat**).
+- The neutral composer button beside the message box is shown by default; starting in `v0.7.1`, **New chat** defaults to **Last used** (initially on with **CUWin Plugin** `desktopEngine: "wincu"`, with a one-time upgrade migration from legacy `off` / follow-global settings). You can switch per chat at any time, or choose **Hide composer button…** in its menu to hide the entry across all chats without changing permissions or engine selection (restore anytime under **Settings → Computer Use → Main switches → Show control button in chat**).
 - Selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~16.5 KB `computer-use:dsh-cua` system prompt section via `tools.guard` and `system-prompt/assemble` without editing official settings (uninstalling restores official CUA cleanly).
-- Selecting **DSH Official** pauses and hides all Computer Use Win tools, prompts, learned recall, and plugin-only quick actions while remembering your previous lane combination across reloads. If official CUA is disabled, it displays **Inactive** without silently falling back to Computer Use Win.
+- Selecting **DSH Official** pauses and hides all Computer Use Win tools, prompts, task note recall, and plugin-only quick actions while remembering your previous control selection across reloads. If official CUA is disabled, it displays **Inactive** without silently falling back to Computer Use Win.
 
 For a side-by-side comparison of technical focus, see [discussion #175](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/175) (Chinese).
 
@@ -56,24 +56,24 @@ The plugin is free and open source. Model usage costs depend on the model provid
 
 ### Can I keep using my PC while it works?
 
-Yes. The default **Daily collaboration (Default)** preset uses **Low disruption** mode, completing most steps in the background through UI Automation and borrowing the physical mouse/keyboard only when needed before returning focus and the pointer. Use **Fast foreground** when you step away, or **Privacy isolated** when screen sharing or isolating learning. See [Work Modes and VMs](Work-Modes-and-VMs).
+Yes. The default **Low disruption** desktop mode completes most steps in the background through UI Automation and borrows the physical mouse/keyboard only when needed before returning focus and the pointer. Switch **Work mode and tools → Desktop mode** to **Foreground** when you step away, or adjust screen-sharing visibility and **Task notes** individually in Settings when needed. See [Work Modes and VMs](Work-Modes-and-VMs).
 
 ### How do I stop it?
 
-- During keyboard/mouse takeover: press `Esc` (or your custom stop key), or park the physical cursor in the top-left corner for 500 ms (physical corner failsafe).
-- During web or background actions: click DSH's stop button, click **Stop** in the extension menu, or click **Cancel** on the browser debugging bar.
-- In standalone clients (`#179`): clicking **Stop this instance** on the overlay or pressing `Pause` halts only that Computer Use Win instance (physical `Esc` stays global); resume via `wcu-settings resume --harness <id> --pid <PID>` or restart that instance.
+- During keyboard/mouse takeover: press `Esc` (or your custom **Stop shortcut**) to stop foreground desktop actions, or park the physical cursor in the top-left corner for 500 ms (physical corner failsafe).
+- During web or background actions: click DSH's **Stop task** button, click **Stop all actions in this browser** (compact: **Stop all actions**; labeled **Stop** in published `0.2.0` store builds) in the extension menu, or click **Cancel** on the browser debugging bar.
+- In standalone clients (`#179`): clicking **Stop this instance** on the overlay or pressing `Pause` halts only that Computer Use Win instance (physical `Esc` stays global for foreground desktop actions); resume via `wcu-settings resume --harness <id> --pid <PID>` or restart that instance.
 
 See [Stop at any time](Safety-and-Privacy#stop-at-any-time).
 
 ### Will login, QR codes, or CAPTCHAs hit a 90-second timeout?
 
-No. Introduced in `v0.7.0`, **human handoff** (`HandoffStore`) detaches login, password, OTP, payment, and CAPTCHA waits from the 90-second tool timeout and turns on the **Privacy Curtain** (pausing screenshots and DOM/UIA reads). After completing the step yourself, click **I'm done, continue** or send `/wincu resume`; Computer Use Win performs a read-only verification (`resuming_verify`) before resuming writes and never blindly replays the previous write.
+No. Introduced in `v0.7.0`, **human handoff** (`HandoffStore`) detaches login, password, OTP, payment, and CAPTCHA waits from the 90-second tool timeout and turns on the **Privacy curtain** (pausing screenshots and DOM/UIA reads). After completing the step yourself, click **I'm done, continue** or send `/wincu resume`; Computer Use Win performs a read-only check (`resuming_verify`) to verify the result before continuing without re-submitting.
 
 ### What do `Ctrl+Shift+K` and `/wincu` slash commands do?
 
-- **`Ctrl+Shift+K`**: opens the global quick command palette in DSH (IME-safe) to run Connection Doctor, pause or resume handoff, export the latest Replay Report, toggle **Compact / Full** view density, or launch saved workflows.
-- **`/wincu` local commands (zero model tokens)**: starting in `v0.7.0`, **6 local commands** stay registered even when you choose **Hide composer button…** or turn off **Settings → Computer Use → Main switches → Show in chat**: `/wincu status`, `/wincu doctor`, `/wincu pause`, `/wincu resume`, `/wincu workflows` (`wf`), and `/wincu save-workflow` (`save-wf`). When **Show in chat** is enabled, `/wincu on|off|toggle|desktop|browser|engine` also switch lanes or engines directly in chat.
+- **`Ctrl+Shift+K`**: opens the global quick command palette in DSH (IME-safe) to run **Connection diagnostics**, pause or resume handoff, export the latest Replay Report, or launch saved workflows.
+- **`/wincu` local commands (zero model tokens)**: starting in `v0.7.0`, **6 local commands** stay registered even when you choose **Hide composer button…** or turn off **Settings → Computer Use → Main switches → Show control button in chat**: `/wincu status`, `/wincu doctor`, `/wincu pause`, `/wincu resume`, `/wincu workflows` (`wf`), and `/wincu save-workflow` (`save-wf`). When **Show control button in chat** is enabled, `/wincu on|off|toggle|desktop|browser|engine` also switch controls or engines directly in chat.
 
 ### Which apps can it operate? What about pure-bitmap VM or RDP/VNC windows?
 
@@ -99,7 +99,7 @@ Current distribution status for **Computer Use Win Browser Connector** `0.2.0`:
 Compatibility and capabilities:
 
 - **Backward compatibility**: `0.1.2` on Chrome/Edge continues to work for basic single-client control, but multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
-- **Features requiring `0.2.0`**: **Strict / Balanced / Trusted sites** 3-tier access modes + `#178` **Allow this site (session)** (in-memory same-origin grant up to 30 min, auto-detached on expiry or cross-origin nav, never granting close rights on user tabs), task-scoped borrowing of up to 20 open tabs (`read_only`/`read_write`, never closing user tabs), Class B 6-factor confirmations (warning on up to 5 pre-checked checkboxes in the same `<form>`), multi-client Named Pipe Broker (`v0.7.1` `#187`/`#188` also fixes same-user `EACCES` pipe denials between elevated primary servers and standard-privilege browser extension hosts), Win11 Smart App Control Node-host fallback, popup **Reconnect now**, and the `Ctrl+K` palette. Chrome/Edge `0.2.0` includes the 4-tab side panel (**Live Tasks / Recording / Library / Access & Diagnostics**), optional `notifications`, `chrome.storage.session` restart reconciliation, Level-4 PageOps, and the persistent debugging-bar Cancel lock; Firefox 142+ `0.2.0` provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages, and reports `trustedClick: false`.
+- **Features requiring `0.2.0`**: **Strict single-tab / Balanced borrow / Trusted sites** 3-tier access modes + `#178` **Allow this site (session)** (in-memory same-origin grant up to 30 min, auto-detached on expiry or cross-origin nav, never granting close rights on user tabs), task-scoped borrowing of up to 20 open tabs (`read_only`/`read_write`, never closing user tabs), Class B 6-factor confirmations (warning on up to 5 pre-checked checkboxes in the same `<form>`), multi-client Named Pipe Broker (`v0.7.1` `#187`/`#188` also fixes same-user `EACCES` pipe denials between elevated primary servers and standard-privilege browser extension hosts), Win11 Smart App Control Node-host fallback, popup **Reconnect now**, and the `Ctrl+K` palette. Chrome/Edge `0.2.0` includes the 4-tab side panel (**Live Tasks / Demo recording / Library / Access & Diagnostics**; labeled **Recording** in published `0.2.0` store builds), optional `notifications`, `chrome.storage.session` restart reconciliation, Level-4 PageOps, and the debugging-bar Cancel connection lock; Firefox 142+ `0.2.0` provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Demo recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages, and reports `trustedClick: false`.
 
 See [Browser Use](Browser-Use).
 
@@ -107,12 +107,12 @@ See [Browser Use](Browser-Use).
 
 **Yes, via two distinct paths:**
 
-1. **Firefox 142+ Browser Connector `0.2.0` (new in `v0.7.1`, `#186`)**: the MV3 **Computer Use Win Browser Connector** add-on (Gecko ID `computer-use-win@computeruse.win`) connects directly to your visible, signed-in Firefox tabs. Install `0.2.0` from [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) or install the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) offline for persistent use (unsigned ZIP / `about:debugging` is for temporary debugging only and resets on restart). It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages (`addons.mozilla.org`, `accounts.firefox.com`), and reports `trustedClick: false` for synthetic WebExtension events.
-2. **DSH dedicated browser (experimental headless WebDriver BiDi)**: separate from the Firefox extension above, this background-only lane runs headless with no per-site sign-in allowlist isolation. If a site requires native `isTrusted` clicks or workflow recording, use Chrome/Edge or the dedicated lane.
+1. **Firefox 142+ Browser Connector `0.2.0` (new in `v0.7.1`, `#186`)**: the MV3 **Computer Use Win Browser Connector** add-on (Gecko ID `computer-use-win@computeruse.win`) connects directly to your visible, signed-in Firefox tabs. Install `0.2.0` from [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) or install the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) offline for persistent use (unsigned ZIP / `about:debugging` is for temporary debugging only and resets on restart). It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Demo recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages (`addons.mozilla.org`, `accounts.firefox.com`), and reports `trustedClick: false` for synthetic WebExtension events.
+2. **Dedicated DSH browser (experimental headless WebDriver BiDi)**: separate from the Firefox extension above, this background-only lane runs headless with no per-site sign-in allowlist isolation. If a site requires native `isTrusted` clicks or demo recording, use Chrome/Edge or the dedicated lane.
 
 ### Are portable or non-standard Chromium browsers like Chrome++ supported?
 
-Yes (`#159`, `#186`). Enter the custom `.exe` path (Chrome++, portable Chromium, or custom `firefox.exe`) under **Settings → Computer Use → Web and browser** or click **Register browser** in Connection Doctor so Computer Use Win registers the Native Messaging Host and supports both extension connectivity and browser launch.
+Yes (`#159`, `#186`). Enter the custom `.exe` path (Chrome++, portable Chromium, or custom `firefox.exe`) under **Settings → Computer Use → Web and browser** or click **Register browser** in **Connection diagnostics** (or **Service status → Show details**) so Computer Use Win registers the Native Messaging Host and supports both extension connectivity and browser launch.
 
 ### Are multiple monitors and high DPI supported?
 
@@ -124,7 +124,7 @@ Yes. Pro, Enterprise, and Education can use Hyper-V or Windows Sandbox; Home can
 
 ### Can I save common procedures and reuse them?
 
-Yes. Click **Save as Workflow** on a completed turn summary (or send `/wincu save-workflow`) to compile a `v2` workflow draft without plaintext inputs (auto-linking `$artifact:` tokens and parameter slots). Replay limits controlled self-healing to read-only navigation steps (capped at 3 heals/run) while write and risky steps halt on page drift. Built-in read-only site recipes are also included; see [Workflows and Learning](Workflows-and-Learning).
+Yes. Click **Create workflow draft** on a completed turn summary (or send `/wincu save-workflow`) to generate a `v2` workflow draft without plaintext inputs (auto-linking `$artifact:` tokens and parameter slots), then review and click **Save workflow**. Replay limits controlled self-healing to read-only navigation steps (capped at 3 heals/run) while write and risky steps halt on page drift. Built-in read-only site recipes are also included; see [Workflows and Learning](Workflows-and-Learning).
 
 ## Performance and cost
 
@@ -134,11 +134,11 @@ You can pick a tool loading preset. Exact `v0.7.1` measurements from `docs/tool-
 
 | Preset | Tools | `tools/list` (UTF-16 chars) | `instructions` (UTF-16 chars) |
 |---|---:|---:|---:|
-| `full` (All, default) | 26 | 43,281 | 1,968 |
-| `lite` (Lite) | 12 | 24,247 | 1,968 |
-| `lazy` (Lazy) | 1 | 1,785 | 2,166 |
-| `browserOnly` | 23 | 31,944 | 1,339 |
-| `desktopOnly` | 26 | 38,585 | 1,038 |
+| `full` (**All**, default) | 26 | 43,281 | 1,968 |
+| `lite` (**Essentials**) | 12 | 24,247 | 1,968 |
+| `lazy` (**On demand**) | 1 | 1,785 | 2,166 |
+| `browserOnly` (**Browser control** only) | 23 | 31,944 | 1,339 |
+| `desktopOnly` (**Desktop control** only) | 26 | 38,585 | 1,038 |
 
 In addition, selecting **CUWin Plugin** on DSH `0.3.0-rc.3` strips the ~16.5 KB official CUA prompt so the two prompts never stack, and runtime compaction (static-chrome outline folding, `@repeat(N)` sibling folding, `observeAfter` inline deltas, and `batch.collectObservations` under a `<10 KiB` whole-response budget) keeps per-turn payloads small. See [Tools Reference](Tools-Reference#loading-presets-and-context-budget).
 
@@ -158,7 +158,7 @@ Even under DSH's **Full Access** preset, `v0.7.1` enforces Class A password/OTP/
 
 ### Are passwords recorded?
 
-Not deliberately. Browser and desktop password/OTP fields are blocked pre-dispatch by Class A takeover; structured browser reads return length only for password, OTP, and card fields; workflows, notes, summaries, and diagnostics exclude typed plaintext, and shared summaries redact Windows account SIDs to `<sid>`.
+Not deliberately. Browser and desktop password/OTP fields are blocked pre-dispatch by Class A takeover; structured browser reads return length only for password, OTP, and card fields; workflows, task notes, summaries, and diagnostics exclude typed plaintext, and shared summaries redact Windows account SIDs to `<sid>`.
 
 ## Other
 

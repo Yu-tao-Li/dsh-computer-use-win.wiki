@@ -4,20 +4,20 @@ Clear diagnostics and reproduction steps help the maintainer pinpoint and fix pr
 
 ## Check first
 
-- You ran [Connection Doctor and fully quit/reopened DeepSeek Harness (DSH)](Troubleshooting#start-with-connection-doctor) (or ran `wcu-settings doctor` and restarted your standalone client), and the problem persists.
+- You checked **Service status → Show details** in Settings or ran `/wincu doctor` (**Connection diagnostics**), and fully quit and reopened DeepSeek Harness (DSH) (see [Troubleshooting](Troubleshooting); for standalone clients, run `wcu-settings doctor` for **Environment check** and restart your client), and the problem persists.
 - You are on the latest version (`v0.7.1`). When an update is available, click the soft-blue **Update** button in the **Settings → Computer Use** title bar (opening the equal-width **Enable Auto-update** / **Update now** menu), click **Check for updates**, or run `npm install -g dsh-computer-use-win@latest`; see [Releases and Compatibility](Releases-and-Compatibility).
 - You searched the [FAQ](FAQ), [Troubleshooting](Troubleshooting), and [existing issues](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues?q=is%3Aissue). If a matching issue exists, add your environment and redacted diagnostics as a comment there.
 
-## Diagnostic tools in `v0.7.0`
+## Diagnostic tools
 
 Capture diagnostics right after the problem occurs if possible—before restarting DSH or your client.
 
 ### 1. Copy summary (fast redacted snippet)
 
-Click **Copy summary** in the **Connection doctor** section (below the persistent top **Connection check** bar in **Settings → Computer Use**), or on a completed **turn summary** row, to copy a compact redacted block ready to paste into a GitHub Issue or comment.
+Click **Show details** on the top **Service status** bar in **Settings → Computer Use** (or open **Connection diagnostics** via `/wincu doctor`, or use a completed **turn summary** row) and click **Copy summary** to copy a compact redacted block ready to paste into a GitHub Issue or comment.
 
 - Automatically redacts Windows account SIDs (`S-1-5-21-*` and `S-1-12-1-*`) to **`<sid>`** (`#180`) and excludes typed plaintext.
-- From `v0.7.1`, Doctor Layer 2 retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED` without exposing account names or SIDs (`#187`, `#188`).
+- From `v0.7.1`, **Service status → Show details → Local extension connection** (and **Connection diagnostics** Layer 2) retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED` without exposing account names or SIDs (`#187`, `#188`).
 - Best for quick connection reports, error codes, and follow-up comments.
 
 ### 2. Export full diagnostics TXT (`Report a problem`)
@@ -31,7 +31,7 @@ For complex bugs, crashes, or bridge issues, export the full diagnostics TXT:
 |---|---|
 | Environment | Windows, DSH, and plugin versions, engine state, etc. |
 | Related settings | Computer Use setting values |
-| Self-check | Plugin self-check and Connection Doctor results |
+| Self-check | Plugin self-check and Connection diagnostics results |
 | The last 30 tool calls | Typed text keeps only its length, never plaintext |
 | Up to 200 lines of plugin log | Entries that cannot be reliably redacted are omitted |
 | Summaries of DSH's last 3 crash reports | Only the source, stage, version, opening error lines, and lines mentioning this plugin |
@@ -42,7 +42,7 @@ Console output from DSH's renderer process is never included. Screenshots are no
 
 For multi-step web/desktop drift or cross-lane issues, click **Export Replay Report** on a completed **turn summary** row (or open the `Ctrl+Shift+K` command palette to export the latest report). This produces a **single-file, offline self-contained HTML turn replay report** containing the step timeline and metadata for offline review or issue attachment.
 
-### 4. Standalone AI client diagnostics (`wcu-settings doctor`)
+### 4. Standalone AI client environment check (`wcu-settings doctor`)
 
 When running **Computer Use Win** outside **DeepSeek Harness** (such as Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, or Qoder), run in PowerShell:
 
@@ -50,7 +50,7 @@ When running **Computer Use Win** outside **DeepSeek Harness** (such as Antigrav
 wcu-settings doctor
 ```
 
-If you also use the multi-harness setup CLI, you can run `wcu-install doctor` and include the redacted output together with your client ID (`WCU_HARNESS_ID`) and Node.js version.
+You can also click **Copy diagnostics** under **Environment check** in `wcu-settings web`. If you use the multi-harness setup CLI, run `wcu-install doctor` to check client configuration and include the redacted output together with your client ID (`WCU_HARNESS_ID`) and Node.js version.
 
 > **Privacy check before posting**: Diagnostics TXT files, copied summaries, and offline HTML Replay Reports are redacted where possible, but **always inspect them yourself before uploading**. **Never** paste unredacted passwords, cookies, private tokens, sensitive URLs, private paths, or screenshots containing private data into public Issues or Discussions.
 
@@ -58,7 +58,7 @@ If you also use the multi-harness setup CLI, you can run `wcu-install doctor` an
 
 ### Title
 
-State the concrete symptom in one sentence, for example "Extension `0.2.0` stays locked (`canceledLock`) after clicking Cancel on Edge debugging bar", rather than "It doesn't work".
+State the concrete symptom in one sentence, for example "Extension `0.2.0` stays in Connection locked (`USER_CANCELED_LOCKED`) state after clicking Cancel on the Edge debugging bar", rather than "It doesn't work".
 
 ### Body template
 
@@ -69,8 +69,8 @@ Copy, fill in, and submit:
 - Windows version: (e.g. Windows 11 Pro 24H2)
 - Client / Host version: (e.g. DeepSeek Harness Desktop 0.3.0-rc.3 / Antigravity / OpenClaw / Cursor)
 - Computer Use Win version: (e.g. 0.7.1)
-- Engine & work mode: CUWin Plugin / DSH Official; Low disruption / Foreground / Virtual machine (connection)
-- Browser (required for web issues): browser name & version, Computer Use Win Browser Connector version (Edge/Chrome 0.1.2 / 0.2.0, Firefox 142+ 0.2.0 `computer-use-win@computeruse.win` from AMO / signed `.xpi` or temporary `about:debugging`) or DSH browser
+- Engine & desktop mode: CUWin Plugin / DSH Official; Low disruption / Foreground / Virtual machine (connection)
+- Browser (required for web issues): browser name & version, Computer Use Win Browser Connector version (Edge/Chrome 0.1.2 / 0.2.0, Firefox 142+ 0.2.0 `computer-use-win@computeruse.win` from AMO / signed `.xpi` or temporary `about:debugging`) or dedicated DSH browser
 
 ## What happened
 (Describe what occurred, including the exact error message or upper-case error code)

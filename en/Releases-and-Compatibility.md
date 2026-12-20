@@ -4,9 +4,9 @@ The current version is **v0.7.1** (2026-12-17), alongside the official website [
 
 ## v0.7.1 (2026-12-17)
 
-- **Firefox 142+ MV3 Computer Use Win Browser Connector `0.2.0`** (`#186`, Gecko ID `computer-use-win@computeruse.win`): adds native messaging host registration (`com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`), lazy-loaded `mcp/browser-firefox-extension.mjs` (`transport: "webext"`), custom `firefox.exe` detection, read-only profile `extensions.json` checks, and a BiDi `<output>` role fix. Ships a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; Recording hidden on Firefox) and declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` disclosures. **Live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** and also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for persistent offline install (unsigned ZIP packages / `about:debugging` are for temporary debugging only).
-- **Settings UI and Hideable Composer Button** (`#190`, `#191`): replaces the composer entry with a neutral hideable button (**Hide composer button…** in its menu; restorable under **Settings → Computer Use → Main switches → Show in chat**); splits the switch into **Show in chat** and **New chat** (**Last used** by default with a one-time upgrade migration, or **Always off**); arranges **Main switches** in a 2×2 illustrated layout; updates presets to **Daily collaboration (Default)** / **Fast foreground** / **Privacy isolated**; adds a persistent top **Connection check** bar and monochrome outline repo sidebar icon; renames the bottom card to **Configure other AI clients** (`22 presets · Any MCP`); and adds a soft-blue title-bar **Update** button opening an equal-width **Enable Auto-update** / **Update now** menu.
-- **Elevated Named Pipe Same-User Access Fix** (`#187`, `#188`): appends only the minimal current-user client read/write ACE `0x0012019B` on elevated primary named pipes (excluding instance creation, `DELETE`, `WRITE_DAC`, and `WRITE_OWNER`, and never granting `Everyone`/`Anonymous` write); standard non-elevated servers short-circuit. Connection Doctor Layer 2 retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED`.
+- **Firefox 142+ MV3 Computer Use Win Browser Connector `0.2.0`** (`#186`, Gecko ID `computer-use-win@computeruse.win`): adds native messaging host registration (`com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`), lazy-loaded `mcp/browser-firefox-extension.mjs` (`transport: "webext"`), custom `firefox.exe` detection, read-only profile `extensions.json` checks, and a BiDi `<output>` role fix. Ships a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; demo recording hidden on Firefox) and declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` disclosures. **Live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** and also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for persistent offline install (unsigned ZIP packages / `about:debugging` are for temporary debugging only).
+- **Settings UI and Hideable Composer Button** (`#190`, `#191`): replaces the composer entry with a neutral hideable button (**Hide composer button…** in its menu; restorable under **Settings → Computer Use → Main switches → Show control button in chat**); splits the switch into a chat-button visibility switch and **New chat** (**Last used** by default with a one-time upgrade migration, or **Always off**); arranges **Main switches** in a 2×2 illustrated layout; adds a persistent top connection status bar and monochrome outline repo sidebar icon; renames the bottom card to **Configure other AI clients**; and adds a soft-blue title-bar **Update** button opening an equal-width **Enable Auto-update** / **Update now** menu (`v0.7.1` also adjusted its quick presets at release).
+- **Elevated Named Pipe Same-User Access Fix** (`#187`, `#188`): appends only the minimal current-user client read/write ACE `0x0012019B` on elevated primary named pipes (excluding instance creation, `DELETE`, `WRITE_DAC`, and `WRITE_OWNER`, and never granting `Everyone`/`Anonymous` write); standard non-elevated servers short-circuit. **Connection diagnostics** (`/wincu doctor` and Settings **Service status → Show details**) Layer 2 retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED`.
 
 ## Compatibility
 
@@ -30,7 +30,7 @@ CI runs 25 jobs in total: compatibility and approval checks across these 9 DSH h
 | Chrome Web Store, developer mode | 0.6.6 or later | Store currently serves **0.1.2**; **0.2.0** is in review (available via store update once approved, or local unpacked load from `extension/`) |
 | Firefox 142+ (MV3 add-on) | 0.7.1 or later | **0.2.0 is live** on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) (Gecko ID `computer-use-win@computeruse.win`) and available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for persistent offline install; unsigned ZIP / `about:debugging` is for temporary debugging only; the dedicated browser also keeps the experimental headless Firefox WebDriver BiDi lane |
 
-Existing **0.1.2** installations remain compatible for basic single-client control and web workflow recording (0.1.1 returns `WORKFLOW_EXTENSION_UPDATE_REQUIRED`). Multi-client Named Pipe Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` on `0.1.2`, and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`; 3-tier access modes, **Allow this site (session)** (`#178`), the sidebar (4 tabs on Chrome/Edge; 3 tabs on Firefox with Recording hidden), and Level-4 PageOps require **Computer Use Win Browser Connector `0.2.0`**. Reading and writing cross-site iframes needs Chrome 125 or later.
+Existing **0.1.2** installations remain compatible for basic single-client control and web workflow recording (0.1.1 returns `WORKFLOW_EXTENSION_UPDATE_REQUIRED`). Multi-client Named Pipe Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` on `0.1.2`, and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`; 3-tier access modes (**Strict single-tab / Balanced borrow / Trusted sites**), **Allow this site (session)** (`#178`), the sidebar (4 tabs on Chrome/Edge; 3 tabs on Firefox with demo recording hidden), and Level-4 PageOps require **Computer Use Win Browser Connector `0.2.0`**. Reading and writing cross-site iframes needs Chrome 125 or later.
 
 ## Known version issues
 
@@ -39,30 +39,30 @@ Existing **0.1.2** installations remain compatible for basic single-client contr
 | DSH `0.3.0-rc.3` built-in **Chat** preset | Allows web search only; computer use tools are not exposed in this preset | Switch the chat to a standard / agent mode before turning on Computer Use |
 | Plugin `v0.7.0` or earlier running elevated with a standard-privilege browser extension | Extension host hits `EACCES` / `PIPE_ACCESS_DENIED` connecting to the primary named pipe ([#187](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/187)) | Upgrade to `v0.7.1` or later ([#188](https://github.com/Yu-tao-Li/dsh-computer-use-win/pull/188)) |
 | Plugin `v0.7.0+` with Chrome Web Store `0.1.2` extension | Basic single-client control works; multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED`, and `browser_borrow` / `browser_return` return `BROWSER_EXTENSION_UPGRADE_REQUIRED` | Edge Add-ons `0.2.0` is live; on Chrome, wait for `0.2.0` store review or load the unpacked `extension/` folder locally |
-| Plugin 0.6.10 with DSH 0.2.2-rc.5 | Learning recall used a retired message source and failed at the start of a session ([#155](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/155)) | Upgrade to 0.6.11 or later |
-| Upgrading from 0.6.10 to 0.6.11 | The old and new locks may conflict when both write the note files | Fully quit the old DSH before upgrading, see [the upgrade notes](Workflows-and-Learning#historical-upgrade-note-0610--0611) |
+| Plugin 0.6.10 with DSH 0.2.2-rc.5 | Task-note recall used a retired message source and failed at the start of a session ([#155](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/155)) | Upgrade to 0.6.11 or later |
+| Upgrading from 0.6.10 to 0.6.11 | The old and new locks may conflict when both write the task note files | Fully quit the old DSH before upgrading, see [the upgrade notes](Workflows-and-Learning#historical-upgrade-note-0610--0611) |
 | 0.6.4 and earlier | Updating from the settings page waits for the plugin market (24 hours after release) | Install the new version once from the terminal; after that you can update from the settings page on release day |
 
 ## Which version added what
 
 | Feature | Version |
 |---|---|
-| Lazy loading | 0.5.0 |
-| Browser Use first, Keep sign-ins | 0.5.2 |
+| On-demand tool loading (originally "Lazy loading") | 0.5.0 |
+| Browser control first, Keep sign-ins | 0.5.2 |
 | Firefox-family browsers (experimental) | 0.5.3 |
 | Progress overlay, batch actions | 0.5.4 |
 | Local hidden desktop, Hyper-V | 0.6.2 |
-| Three work modes | 0.6.3 |
+| Three desktop modes (Low disruption / Foreground / Virtual machine) | 0.6.3 |
 | Remote Windows (WinRM, experimental) | 0.6.4 |
 | Separate desktop and browser switches, Windows Sandbox, same-day updates from Settings | 0.6.5 |
-| Browser extension, saved workflows and learning, Auto-update switch | 0.6.6 |
+| Browser extension, workflows and task notes, Auto-update switch | 0.6.6 |
 | VirtualBox (works on Windows Home) | 0.6.7 |
 | Local browser first, on-demand sandboxes | 0.6.8 |
 | Web workflow recording, per-site sign-in isolation, WSL browser | 0.6.9 |
 | Screen-corner failsafe, shared allowlist sign-ins | 0.6.10 |
 | DSH 0.3 compatibility | 0.6.11 |
 | DSH `0.3.0-rc.3` **CUWin Plugin / DSH Official** mutual exclusion (`#168`), single-package support for 22 Windows AI client presets (`wcu-mcp` / `wcu-settings` / on-demand `wcu-install` dormant by default, `#179`), Extension `0.2.0` & `#178` same-origin session grants, portable Chrome++ (`#159`), pixel coordinate grid `grid: "coords"` (`#165`), multi-column virtual list locators & `batch.collectObservations` (`#136`), private ACL SID diagnostics (`#180`), timeout-detached human handoffs, v2 workflows & site recipes, offline HTML replay reports, Desktop ↔ Browser `$artifact:` / `$snippet:` synergy, 30%+ smaller tool context | 0.7.0 |
-| Firefox 142+ MV3 **Computer Use Win Browser Connector `0.2.0`** (`#186`, `computer-use-win@computeruse.win`), hideable neutral composer button & **New chat: Last used** with one-time migration (`#190`/`#191`), 2×2 illustrated Main switches, updated presets (**Daily collaboration (Default)** / **Fast foreground** / **Privacy isolated**), persistent **Connection check** bar, soft-blue title-bar **Update** menu, elevated named pipe same-user minimal ACE `0x0012019B` fix & Doctor Layer 2 privilege-mismatch guidance (`#187`/`#188`) | 0.7.1 |
+| Firefox 142+ MV3 **Computer Use Win Browser Connector `0.2.0`** (`#186`, `computer-use-win@computeruse.win`), hideable neutral composer button & **New chat: Last used** with one-time migration (`#190`/`#191`), 2×2 illustrated Main switches, persistent top status bar, soft-blue title-bar **Update** menu, elevated named pipe same-user minimal ACE `0x0012019B` fix & Connection diagnostics Layer 2 privilege-mismatch guidance (`#187`/`#188`) | 0.7.1 |
 
 ## Version history
 

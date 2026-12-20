@@ -79,23 +79,23 @@ wcu-install settings antigravity
 wcu-install uninstall cursor --dry-run
 wcu-install uninstall cursor
 
-# 脱敏体检与按需版本检查（分别报告 runtimeVersion 与 kitVersion）
+# 客户端配置检查与按需版本检查（分别报告 runtimeVersion 与 kitVersion）
 wcu-install doctor
 wcu-install check-update
 ```
 
 ## 独立设置、本机 Web 设置页与按实例急停（`wcu-settings`，`#179`）
 
-在非 DSH 客户端中运行时，Computer Use Win 自动启用按客户端严格隔离的数据目录、动态品牌浮窗与按实例急停机制：
+在非 DSH 客户端中运行时，Computer Use Win 自动启用按客户端严格隔离的数据目录、动态品牌进度浮窗与按实例急停机制：
 
-- **数据隔离与共享扩展根**：每个独立客户端通过 `WCU_HARNESS_ID=<id>`（未设置时默认 `wincu`）将独立设置、工作流和经验保存在 `%LOCALAPPDATA%\win-computer-use\harnesses\<id>`（或显式 `WCU_DATA_DIR`），与 DSH 的 `%USERPROFILE%\.dsh\dsh-computer-use-win` 完全隔离。Edge / Chrome / Firefox 142+ 扩展的每用户 Native Messaging 主机注册（Firefox 注册 `com.dsh.computer_use.firefox.json` 至 `HKCU\Software\Mozilla\NativeMessagingHosts`）与密钥目录保持跨客户端共享，配对不会互相覆盖。
-- **动态品牌浮窗与按实例急停（`#179`）**：浮窗按当前客户端显示品牌（如 `Antigravity 正在使用你的电脑`），仅展示白名单动作文案与活跃调用数，绝不显示原始参数、窗口标题、网址或模型思考。点击浮窗上的 **停止本实例** 或按 `Pause` 键仅停止当前这一路 MCP 实例，不影响同机其他客户端（物理 `Esc` 仍保持全局急停）。
+- **数据隔离与共享扩展根**：每个独立客户端通过 `WCU_HARNESS_ID=<id>`（未设置时默认 `wincu`）将独立设置、工作流和操作经验保存在 `%LOCALAPPDATA%\win-computer-use\harnesses\<id>`（或显式 `WCU_DATA_DIR`），与 DSH 的 `%USERPROFILE%\.dsh\dsh-computer-use-win` 完全隔离。Edge / Chrome / Firefox 142+ 扩展的每用户 Native Messaging 主机注册（Firefox 注册 `com.dsh.computer_use.firefox.json` 至 `HKCU\Software\Mozilla\NativeMessagingHosts`）与密钥目录保持跨客户端共享，配对不会互相覆盖。
+- **动态品牌进度浮窗与按实例急停（`#179`）**：进度浮窗按当前客户端显示品牌（如 `Antigravity 正在使用你的电脑`），仅展示白名单动作文案与活跃调用数，绝不显示原始参数、窗口标题、网址或模型思考。点击浮窗上的 **停止本实例** 或按 `Pause` 键仅停止当前这一路 MCP 实例，不影响同机其他客户端（物理 `Esc` 仍作用于全局前台桌面操作）。
 - **人工显式恢复（绝不静默恢复）**：独立实例被停止后，报错中会给出带 `--harness` 与 `--pid` 的精确恢复命令，由你本人在终端运行 `wcu-settings resume` 或重启该 MCP 服务后恢复。
 
 ### `wcu-settings` 全部子命令
 
 ```powershell
-# 查看 / 修改 / 重置指定客户端的独立设置（清晰区分热更新项与需重启项）
+# 查看 / 修改 / 重置指定客户端的独立设置（清晰区分保存后生效项与需重启项）
 wcu-settings get --harness antigravity
 wcu-settings set progressOverlayOpacity 85 --harness antigravity
 wcu-settings set toolPreset lite --harness antigravity
@@ -105,13 +105,22 @@ wcu-settings reset --harness antigravity
 wcu-settings resume --harness antigravity --pid <PID>
 wcu-settings resume --harness antigravity --all
 
-# 启动短时本机加固 Web 设置页（仅监听 127.0.0.1，严格校验 Host、一次性 #pair= 配对换内存 X-WCU-Token、零 CORS、严格 CSP、仅提交变更项、空闲自动退出）
+# 启动短时本机加固 Web 设置页（仅监听 127.0.0.1，含「环境检查」与本机设置，保存后显示「本机设置已保存」，空闲自动退出）
 wcu-settings web --harness antigravity
 
-# 独立模式体检与按需检查更新
+# 独立环境检查与按需检查更新
 wcu-settings doctor --harness antigravity
 wcu-settings check-update
 ```
+
+### 4 类状态与检查入口的区别
+
+| 入口 | 检查范围 | 说明 |
+|---|---|---|
+| DSH 设置页 **服务状态 → 展开详情**（按钮 **刷新**） | 实时 4 层运行与连接状态 | 查看 DSH 内的桌面服务、扩展本地连接、浏览器扩展连接与标签页状态 |
+| DSH 对话 **`/wincu doctor`**（**连接诊断**，按钮 **重新检查**） | 实时 4 层连接诊断 | 不消耗模型 token，可输出 4 层检查结果并 **复制排障摘要** |
+| 独立 Web 设置页 **环境检查**（按钮 **重新检查**） / **`wcu-settings doctor`** | 本地静态环境与权限 | 检查 Node.js 版本（`>=22`）、本机桌面组件文件、客户端设置与扩展连接文件（可选），**不同于实时浏览器连接检查**；CLI `wcu-settings doctor` 还会报告命名管道提权与权限匹配状态 |
+| **`wcu-install doctor`** | 独立客户端接入配置 | 检查已配置独立 AI 客户端的 MCP 清单、路径与接入状态 |
 
 ### 独立模式自动连接浏览器扩展（`0.2.0`）
 
@@ -120,7 +129,7 @@ wcu-settings check-update
 - **扩展版本与浏览器状态（`v0.7.1` / `0.2.0`）**：
   - **Microsoft Edge 加载项商店**：**`0.2.0`** 已上线，可直接安装或更新。
   - **Chrome 应用商店**：**`0.2.0`** 审核中（过审前线上仍提供 **`0.1.2`**，也可从插件目录本地加载未打包扩展）。
-  - **Firefox 142+ MV3 扩展 `0.2.0`**（`v0.7.1` 新增，`#186`，Gecko ID `computer-use-win@computeruse.win`）：**已在 [Firefox 附加组件商店（Mozilla AMO）](https://addons.mozilla.org/firefox/addon/computer-use-win/) 上线**，亦支持 Mozilla 签名 [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) 离线持久安装（未签名 ZIP / `about:debugging` 仅限临时调试）；注册 `com.dsh.computer_use.firefox.json` 至 `HKCU\Software\Mozilla\NativeMessagingHosts`，支持三档权限、30 分钟内存同源授权、3 页签侧栏（**实时任务 / 资料库 / 权限与诊断**，隐藏示教录制）、隐私幕布、A/B 类门禁与多客户端会话隔离，声明 `browsingActivity`、`websiteContent` 与可选 `bookmarksInfo`（无可选 `notifications`），与实验性无头 Firefox WebDriver BiDi 相互独立。
+  - **Firefox 142+ MV3 扩展 `0.2.0`**（`v0.7.1` 新增，`#186`，Gecko ID `computer-use-win@computeruse.win`）：**已在 [Firefox 附加组件商店（Mozilla AMO）](https://addons.mozilla.org/firefox/addon/computer-use-win/) 上线**，亦支持 Mozilla 签名 [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) 离线持久安装（未签名 ZIP / `about:debugging` 仅限临时调试）；注册 `com.dsh.computer_use.firefox.json` 至 `HKCU\Software\Mozilla\NativeMessagingHosts`，支持三档权限、30 分钟内存同源授权、3 页签侧栏（**实时任务 / 资料库 / 权限与诊断**，不含示范录制）、隐私幕布、A/B 类门禁与多客户端会话隔离，声明 `browsingActivity`、`websiteContent` 与可选 `bookmarksInfo`（无可选 `notifications`），与实验性无头 Firefox WebDriver BiDi 相互独立。
 - **提权命名管道修复（`#187`、`#188`）**：当独立客户端或主服务以管理员权限运行、而浏览器在普通权限下启动扩展宿主时，`v0.7.1` 仅为提权主监听管道按当前用户 SID 追加最小客户端读写 ACE `0x0012019B`（不含创建管道实例、删除、`WRITE_DAC`、`WRITE_OWNER`，绝不向 `Everyone`/`Anonymous` 开放写权限）；`wcu-settings doctor` 第 2 层保留布尔型提权状态，并在 `PIPE_ACCESS_DENIED` 时给出脱敏排查指引且不修改 NTFS ACL。
 - 旧版 Chrome `0.1.2` 仍兼容单客户端基础操控，但在多个客户端/会话通过 Named Pipe Broker 共享复用时会返回 `EXTENSION_UPGRADE_REQUIRED`，调用 `browser_borrow` / `browser_return` 会返回 `BROWSER_EXTENSION_UPGRADE_REQUIRED`；升级到 **`0.2.0`** 后即可完整支持多客户端并发共享与任务级标签页借还。
 
@@ -128,12 +137,12 @@ wcu-settings check-update
 
 | | 在 DSH 里 | 独立运行（非 DSH 客户端） |
 |---|---|---|
-| 设置方式 | DSH 设置页（支持 3 档场景预设：日常协作 / 极速前台 / 隐私隔离，与常驻自动检测状态条） | `wcu-settings`（CLI 与本地 `127.0.0.1` Web 设置页）+ 环境变量 |
+| 设置方式 | DSH 设置页（含顶部 **服务状态** 栏与展开详情、**工作方式与工具** 等分区） | `wcu-settings`（CLI 与本地 `127.0.0.1` Web 设置页，含 **环境检查**，保存后提示 **本机设置已保存**）+ 环境变量 |
 | 数据目录 | `%USERPROFILE%\.dsh\dsh-computer-use-win`（可用 `DSH_HOME` 改根） | `%LOCALAPPDATA%\win-computer-use\harnesses\<WCU_HARNESS_ID>`（默认 `wincu`）或显式 `WCU_DATA_DIR` |
 | 默认工具 | 全部 26 项（可在设置页切换） | 全部 26 项（用 `wcu-settings`、`WCU_TOOL_MODE` 或 `WCU_ENABLED_TOOLS` 调整） |
 | 敏感操作（读本机文件、上传、带参数启动程序等） | 由 DSH 弹出批准 | **默认拒绝**，需要用环境变量明确放行 |
 | 截图返回 | 以本地 PNG 路径返回（`WCU_IMAGE_MODE=file`） | 默认返回内联 MCP 图片块（可设 `WCU_IMAGE_MODE=file`） |
-| 接管浮窗 | 按 DSH 一轮对话显示 | 按单次调用显示，自动带客户端品牌（如 `Antigravity 正在使用你的电脑`） |
+| 进度浮窗 | 按 DSH 一轮对话显示 | 按单次调用显示，自动带客户端品牌（如 `Antigravity 正在使用你的电脑`） |
 | 停止与恢复 | 下一轮对话自动恢复 | 按实例停止（**停止本实例** / `Pause`）仅停当前进程，需显式 `wcu-settings resume --harness <id> --pid <PID>`（或 `--all`）或重启；物理 `Esc` 保持全局 |
 | 浏览器扩展 | 自动登记并接入共享每用户 Named Pipe Broker（Edge / Chrome / Firefox 142+） | 自动复用已登记的共享每用户 Named Pipe Broker（Edge / Chrome / Firefox 142+；多端共享需扩展 `0.2.0`，Chrome `0.1.2` 报 `EXTENSION_UPGRADE_REQUIRED`） |
 | 工具列表变化 | DSH 桥接自动刷新 | 客户端需处理 `notifications/tools/list_changed`，否则需手动刷新或重连 |
@@ -150,14 +159,14 @@ wcu-settings check-update
 | `WCU_DATA_DIR` | 显式指定绝对本地私有 NTFS 数据根目录，优先级高于 `WCU_HARNESS_ID` 与 `DSH_HOME`。严格校验：禁止 UNC/设备路径、ADS、符号链接/目录联接与盘符根目录（违者报 `INVALID_WCU_DATA_DIR` / `WCU_DATA_ROOT_ACL_FAILED`） |
 | `WCU_HARNESS_NAME`、`WCU_HARNESS_SHORT_NAME` | 可选自定义浮窗完整名（最多 32 字符）与简称（最多 16 字符），仅影响展示，不改变存储或策略（自动过滤冒充系统安全提示与保留的 DSH 名称） |
 | `WCU_LOCALE` | 覆盖界面与策略文案语言（如 `zh-CN`、`en-US`） |
-| `WCU_WORK_MODE` | 覆盖桌面工作方式：`quiet`（少打扰）、`fast`（前台）或 `direct` |
-| `WCU_PROGRESS_OVERLAY=0` | 关闭独立模式原生进度浮窗 |
+| `WCU_WORK_MODE` | 覆盖 **桌面模式**：`quiet`（少打扰）、`fast`（前台操作）或 `direct` |
+| `WCU_PROGRESS_OVERLAY=0` | 关闭独立模式原生 **进度浮窗** |
 
 ### 工具与图像
 
 | 变量 | 说明 |
 |---|---|
-| `WCU_TOOL_MODE` | `full`（默认，26 项）、`lite`（11 个常用工具加管理工具）或 `lazy`（只启动管理工具，按需加载） |
+| `WCU_TOOL_MODE` | `full`（默认，**全部** 26 项）、`lite`（**常用**：11 个常用工具加管理工具）或 `lazy`（**按需加载**：只启动管理工具，其余按需加载） |
 | `WCU_ENABLED_TOOLS` | 工具名的 JSON 数组，例如 `["screenshot","wait"]`。优先于 `WCU_TOOL_MODE`；允许空数组；名称无效会报错。与 `lazy` 同用时必须包含 `tools` |
 | `WCU_IMAGE_MODE` | 设为 `file` 时，截图只返回本地 PNG 路径，不返回图片内容（DSH 默认如此设置） |
 | `WCU_PARALLEL_MAX_INLINE_IMAGES` | 只读 `batch`（`parallel: true`）允许返回的最大内联图片数，默认 `6` |
@@ -196,7 +205,7 @@ wcu-settings check-update
 | `WCU_BROWSER_LANE=off` | 关闭浏览器通道 |
 | `WCU_BROWSER_APP` | `default`、`edge`、`chrome`、`firefox`（实验）或 `custom` |
 | `WCU_BROWSER_EXE` | 专用浏览器的程序路径，优先于 `WCU_BROWSER_APP`。Firefox 系程序走 Firefox 通道，其他按 Chromium 启动 |
-| `WCU_BROWSER_HEADLESS=1` | 专用浏览器无头运行。默认显示窗口 |
+| `WCU_BROWSER_HEADLESS=1` | 专用浏览器无头运行。默认开启 **显示专用浏览器窗口** |
 | `WCU_BROWSER_SIGNIN=1` | 专用浏览器保留网站登录（每种浏览器一份配置）。默认关闭 |
 | `WCU_BROWSER_PROFILE` | 专用浏览器配置的存放位置 |
 | `WCU_BROWSER_DOWNLOADS` | 专用浏览器的下载位置 |
@@ -219,14 +228,14 @@ wcu-settings check-update
 
 独立运行时同时设置 `WCU_VISION_PYTHON` 和 `WCU_VISION_MODELS`，才能使用图标识别。
 
-### 数据与学习
+### 数据与操作经验
 
 | 变量 | 说明 |
 |---|---|
 | `DSH_HOME` | DSH 数据根目录。DSH 宿主下插件数据在 `dsh-computer-use-win` 子目录，默认 `%USERPROFILE%\.dsh\dsh-computer-use-win`；每用户浏览器扩展共享根也沿用此位置 |
-| `WCU_TEST_CASE_DIR` | 固定工作流的存放目录 |
-| `WCU_EXPERIENCE_DIR` | 学习经验的存放目录 |
-| `WCU_LEARNING_MODE` | `off`、`explicit` 或 `auto`，对应设置页的自我学习方式 |
+| `WCU_TEST_CASE_DIR` | 工作流的存放目录 |
+| `WCU_EXPERIENCE_DIR` | **操作经验** 的存放目录 |
+| `WCU_LEARNING_MODE` | `off`（关闭）、`explicit`（按需记录）或 `auto`（自动记录），对应设置页的 **操作经验** 模式 |
 
 ## 相关页面
 

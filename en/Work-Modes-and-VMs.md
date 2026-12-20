@@ -1,8 +1,8 @@
 [简体中文](工作方式与虚拟机) | **English**
 
-**Computer Use Win** (`v0.7.1`, 2026-12-17) can work in the background on your desktop, take over the foreground, or work inside a virtual machine. Switch under **DeepSeek Harness** (DSH) **Settings → Computer Use → Work mode** (or via `wcu-settings web --harness <id>` for standalone AI clients); changes take effect immediately without a restart.
+**Computer Use Win** (`v0.7.1`, 2026-12-17) can work in the background on your desktop, take over the foreground, or work inside a virtual machine. Switch under **DeepSeek Harness** (DSH) **Settings → Computer Use → Work mode and tools → Desktop mode** (or via `wcu-settings web --harness <id>` for standalone AI clients); changes take effect immediately without a restart.
 
-## Three work modes
+## Three desktop modes
 
 | | Low disruption (default) | Foreground | Virtual machine |
 |---|---|---|---|
@@ -12,7 +12,7 @@
 | Speed and stability | Slower than Foreground; sometimes waits for you | Fastest and steadiest; menus are not interrupted | Depends on the VM |
 | Cues | Compact takeover capsule and softer edge glow from the first real mouse or keyboard step | Foreground takeover capsule at the top; press Esc to stop at any time | Stop with DSH's stop button on the host |
 
-In Low disruption and Foreground, web tasks go through the browser lane first and run in background tabs, see [Browser Use](Browser-Use). In Virtual machine mode, the browser also runs inside the VM.
+In Low disruption and Foreground, web tasks use browser control first and run in background tabs, see [Browser Use](Browser-Use). In Virtual machine mode, the browser also runs inside the VM.
 
 ## Low disruption
 
@@ -63,7 +63,7 @@ For when you step away from the PC. The working window stays in front and uses t
 - A softer screen edge glow and compact takeover capsule appear at the top; press `Esc` to stop at any time, use `Pause` or a 300 ms overlay hover for soft pause, or hold the physical mouse in the top-left corner for 500 ms to trip `WCU_FAILSAFE`.
 - With **Shrink DSH** on (the default), the DSH main window shrinks to the top-right corner the first time a turn uses the mouse or keyboard, and is restored afterwards, see [Settings Guide](Settings-Guide#takeover-cues-and-stopping).
 - During the turn, the Windows pointer turns into the DSH triangle; your pointer scheme comes back when the turn ends, is stopped or the plugin exits.
-- **Keep PC awake (`preventSleepDuringTasks`, off by default)**: for long unattended runs, turn on **Keep PC awake** under [Settings Guide](Settings-Guide#takeover-cues-and-stopping). It enables `ES_SYSTEM_REQUIRED` while tasks run (allowing the display to sleep) and restores power policy immediately when the task ends or stops.
+- **Keep PC awake during tasks (`preventSleepDuringTasks`, off by default)**: for long unattended runs, turn on **Keep PC awake during tasks** under [Settings Guide](Settings-Guide#work-mode-and-tools). It enables `ES_SYSTEM_REQUIRED` while tasks run (allowing the display to sleep) and restores power policy immediately when the task ends or stops.
 
 ## Pure-bitmap windows and coordinate grid
 
@@ -87,7 +87,7 @@ With **Virtual machine**, browser, screenshot, mouse and keyboard actions all ru
 | Keeps changes | Yes | No, cleared when the sandbox closes | Yes | Yes |
 | Special requirement | Your account in Hyper-V Administrators | Only one sandbox at a time | Guest Additions | WinRM on the target; this PC trusts the target address |
 
-With **Virtual machine** selected, the settings page first checks this PC read-only for the chosen connection. On Windows Home, or when Hyper-V is not turned on, it says so and offers to switch to another connection in one click. Each connection's setup steps begin with **Recommended: let DSH do it**: copy it into a new chat and DSH checks each step, fills in what is missing, and asks you before anything that needs administrator rights or a restart.
+With **Virtual machine** selected, the settings page first checks this PC read-only for the chosen connection. On Windows Home, or when Hyper-V is not turned on, it says so and lets you choose **VirtualBox (local)** or another connection above. Each connection's setup steps begin with **Recommended: let DSH do it**: copy it into a new chat and DSH checks each step, fills in what is missing, and asks you before anything that needs administrator rights or a restart.
 
 > **Note**: You enter accounts and passwords in a Windows credential prompt. They are encrypted by Windows for the current local Windows account only, and **Restore defaults** does not remove them.
 
@@ -105,7 +105,7 @@ One-time setup:
    When DSH does not run as administrator, only members of the Hyper-V Administrators group can query and connect to VMs. The command names the group by SID, so it works in any Windows language.
 3. **Prepare the VM**: create a Windows 10 or 11 VM in Hyper-V Manager and install Node.js 22 or newer inside it.
 4. **Sign in to the desktop**: sign in to the VM's desktop with your Windows account and stay signed in. You can close Hyper-V's preview window.
-5. **Enter the VM name**: exactly as Hyper-V Manager shows it, then press Enter. Until then, DSH keeps its previous work mode.
+5. **Enter the VM name**: exactly as Hyper-V Manager shows it, then press Enter. Until then, DSH keeps its previous desktop mode.
 6. **Configure connection**: click **Configure connection** and enter the user name and password (not the PIN) of the account from step 4.
 
 **Configure connection** signs in to the VM, checks for a desktop signed in with that account and for Node.js 22+, and tells you which step to fix. If the credentials work but the desktop sign-in or Node.js is missing, the credentials are already saved; fix that step and click **Configure connection** again.
@@ -118,7 +118,7 @@ For a temporary clean desktop without building your own VM. No account, password
 
 1. **Turn on Windows Sandbox**: tick **Windows Sandbox** (`Containers-DisposableClientVM`) in "Turn Windows features on or off", then restart. The first time you open the sandbox from the Start menu, Windows may download its client from the Microsoft Store; close the window once the sandbox desktop appears.
 2. **Install Node.js 22+ on this PC**: the sandbox maps this PC's Node.js and the plugin's runtime files read-only, so nothing is installed inside it.
-3. **Check readiness**: click **Check readiness**; no name or address is needed.
+3. **Check readiness**: click **Check readiness** (this does not open a sandbox window immediately); no name or address is needed.
 
 DSH starts the sandbox the first time a desktop tool is called in it, reporting staged startup progress and using 1 MB relay chunks in `v0.7.0`. **Closing the sandbox discards every change inside it**, so save files you need to the host first. If another sandbox is already running, DSH asks you to try again later (`WCU_WSB_ALREADY_RUNNING`).
 
@@ -127,7 +127,7 @@ DSH starts the sandbox the first time a desktop tool is called in it, reporting 
 Works on Windows Home, without a guest IP, port forwarding or WinRM.
 
 1. Start the guest, install Oracle **Guest Additions** (detected automatically in `v0.7.0`) and Node.js 22 or newer, and sign in to the Windows desktop to control.
-2. Back on the settings page, refresh the list under **Work mode → Virtual machine → VirtualBox (local)** and pick the VM (selecting it saves it).
+2. Back on the settings page, refresh the list under **Work mode and tools → Desktop mode → Virtual machine → VirtualBox (local)** and pick the VM (selecting it saves it).
 3. Click **Configure connection** and enter the account and password you signed in to the guest with.
 
 The connection uses VirtualBox 7.2 Guest Control and finds the VM by ID, so renaming the VM keeps your choice. Shutting down the guest or signing out of that desktop interrupts control; sign in to the same account again to reconnect.
@@ -164,18 +164,18 @@ If the credentials are right but you still get "access denied", check `(Get-PSSe
 
 - To stop, use DSH's stop button on the host.
 - When connecting, signing in, unlocking (`WCU_HYPERV_DESKTOP_LOCKED`) or starting fails, the turn pauses; error codes are explained in [Error Codes](Error-Codes#virtual-machines).
-- To return to this PC, choose **Low disruption** or **Foreground** under **Work mode**.
+- To return to this PC, choose **Low disruption** or **Foreground** under **Work mode and tools → Desktop mode**.
 - In Virtual machine mode, **Local icon detection** needs its Python environment inside the guest.
 
 ## WSL2 environment
 
-When running inside WSL2, Connection doctor automatically shows a **WSL2 Diagnostics** card reporting the live networking mode (`NAT` vs. `Mirrored`), WSLg graphics status (`DISPLAY` / `WAYLAND_DISPLAY`), and the cross-OS boundary: the Windows Browser Connector extension uses a Windows Named Pipe and cannot cross the WSL2 VM boundary, and the plugin never overwrites Windows' native-host registration from inside WSL.
+When running inside WSL2, **Service status → Show details** (and **Connection diagnostics**) automatically shows a **WSL2 Diagnostics** card reporting the live networking mode (`NAT` vs. `Mirrored`), WSLg graphics status (`DISPLAY` / `WAYLAND_DISPLAY`), and the cross-OS boundary: the Windows Browser Connector extension uses a Windows Named Pipe and cannot cross the WSL2 VM boundary, and the plugin never overwrites Windows' native-host registration from inside WSL.
 
 Two recommended browser routes are supported under WSL2:
 
 1. **Route A (recommended): Native Linux browser inside WSL2**
-   - Install Linux Chrome, Chromium, or Microsoft Edge inside WSL2. The DSH browser communicates over same-OS `--remote-debugging-pipe` (no CDP TCP port, no `--no-sandbox`, no automatic download), keeping temporary profiles on POSIX filesystems away from `/mnt/<drive>`.
-   - Visible windows require WSLg; when absent, the plugin fails explicitly with `BROWSER_DISPLAY_UNAVAILABLE` so you can turn off **Show window** for headless mode. **Keep sign-ins** is not supported in WSL (`BROWSER_KEPT_PROFILE_UNSUPPORTED_IN_WSL`).
+   - Install Linux Chrome, Chromium, or Microsoft Edge inside WSL2. The Dedicated DSH browser communicates over same-OS `--remote-debugging-pipe` (no CDP TCP port, no `--no-sandbox`, no automatic download), keeping temporary profiles on POSIX filesystems away from `/mnt/<drive>`.
+   - Visible windows require WSLg; when absent, the plugin fails explicitly with `BROWSER_DISPLAY_UNAVAILABLE` so you can turn off **Show dedicated browser window** for headless mode. **Keep sign-ins** is not supported in WSL (`BROWSER_KEPT_PROFILE_UNSUPPORTED_IN_WSL`).
 2. **Route B: Connect to the host Windows browser (Mirrored networking + Remote debugging)**
    - Add the following to `%USERPROFILE%\.wslconfig` on Windows:
 
@@ -185,7 +185,7 @@ Two recommended browser routes are supported under WSL2:
      ```
 
    - Run `wsl --shutdown` in Windows PowerShell to restart WSL2.
-   - In Settings, expand **Web and browser → Your browser → Can't install the extension? See alternatives** and enable **Remote debugging**. Read-only discovery via `wslpath` reports `natUnreachable` under `nat` mode; under `mirrored` mode, it connects over Windows `127.0.0.1` loopback (keeping the browser's Allow prompt) and maps Windows download paths back to Linux paths.
+   - In Settings, expand **Web and browser → Local browser → Can't install the extension? See alternatives** and enable **Remote debugging**. Read-only discovery via `wslpath` reports `natUnreachable` under `nat` mode; under `mirrored` mode, it connects over Windows `127.0.0.1` loopback (keeping the browser's Allow prompt) and maps Windows download paths back to Linux paths.
 
 ## Related pages
 

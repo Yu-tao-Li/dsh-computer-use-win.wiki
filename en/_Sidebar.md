@@ -1,4 +1,4 @@
-**[dsh-computer-use-win](Home#english)** · [简体中文](Home)
+**[Computer Use Win](Home#english)** · [简体中文](Home)
 
 **Getting started**
 
@@ -11,7 +11,7 @@
 - [Settings Guide](Settings-Guide)
 - [Work Modes and VMs](Work-Modes-and-VMs)
 - [Browser Use](Browser-Use)
-- [Workflows and Learning](Workflows-and-Learning)
+- [Workflows and Task Notes](Workflows-and-Learning)
 - [Safety and Privacy](Safety-and-Privacy)
 
 **Help**

@@ -31,7 +31,7 @@ For everyday use, install the released version from npm. The GitHub source insta
 
 ### Coexistence with DSH `0.3.0-rc.3+` built-in Computer Use
 
-DSH `0.3.0-rc.3` and later enable built-in Computer Use by default. Installing `v0.7.1` never edits official DSH settings; instead, the neutral composer button lets each chat choose **CUWin Plugin** or **DSH Official** (strictly mutually exclusive; hideable via **Hide composer button…** and restorable under **Settings → Computer Use → Main switches → Show in chat**, with **New chat** defaulting to **Last used** and a one-time upgrade migration—see [Usage Guide](Usage-Guide#per-chat-control-and-engine-selection)). Uninstalling Computer Use Win and restarting DSH cleanly restores DSH Official with no manual cleanup.
+DSH `0.3.0-rc.3` and later enable **DSH Official** Computer Use by default. Installing `v0.7.1` never edits official DSH settings; instead, the neutral composer button lets each chat choose **CUWin Plugin** or **DSH Official** (strictly mutually exclusive; hideable via **Hide composer button…** and restorable under **Settings → Computer Use → Main switches → Show control button in chat**, with **New chat** defaulting to **Last used** and a one-time upgrade migration—see [Usage Guide](Usage-Guide#per-chat-control-and-engine-selection)). Uninstalling Computer Use Win and restarting DSH cleanly restores **DSH Official** with no manual cleanup.
 
 ## Browser Connector extension (0.1.2 to 0.2.0)
 
@@ -39,14 +39,14 @@ DSH `0.3.0-rc.3` and later enable built-in Computer Use by default. Installing `
 
 - Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/jjoeekfcdjepbhjbkfaepdjoaihdnkga?hl=en) (**`0.2.0` is live**)
 - Chrome (works for Edge too): [Chrome Web Store](https://chromewebstore.google.com/detail/gkkafiaamdmjfffnegnineckhabkbmgp?hl=en) (`0.1.2` currently served; **`0.2.0` is in review**)
-- Firefox 142+: [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) (**`0.2.0` is live**, Gecko ID `computer-use-win@computeruse.win`, also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for offline persistent install; 3-tab sidebar—**Live Tasks / Library / Access & Diagnostics**, no Recording—and separate from experimental headless Firefox WebDriver BiDi)
+- Firefox 142+: [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) (**`0.2.0` is live**, Gecko ID `computer-use-win@computeruse.win`, also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for offline persistent install; 3-tab sidebar—**Live Tasks / Library / Access & Diagnostics**, without demo recording—and separate from experimental headless Firefox WebDriver BiDi)
 
 ### Store rollout (`0.1.2` → `0.2.0`) and local unpacked fallback
 
 - **Store availability:** **Microsoft Edge Add-ons** and **[Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** now serve **`0.2.0`** (Firefox 142+ MV3, `computer-use-win@computeruse.win`; a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) is also available for persistent offline installation). **Chrome Web Store** currently serves `0.1.2` while **`0.2.0`** is in review and will update automatically once approved.
-- **Compatibility:** Existing Chrome/Edge `0.1.2` installations stay compatible for basic single-client control. Features that require **`0.2.0`** include 3-tier access modes and per-session site allow grants, sidebar controls (4 tabs on Edge/Chrome; 3 tabs without Recording on Firefox), multi-client Broker reuse (`EXTENSION_UPGRADE_REQUIRED` when invoked on `0.1.2`), and task-scoped tab borrowing (`BROWSER_EXTENSION_UPGRADE_REQUIRED` on `0.1.2`).
+- **Compatibility:** Existing Chrome/Edge `0.1.2` installations stay compatible for basic single-client control. Features that require **`0.2.0`** include 3-tier access modes and per-session site allow grants, sidebar controls (4 tabs on Edge/Chrome; 3 tabs without demo recording on Firefox), multi-client Broker reuse (`EXTENSION_UPGRADE_REQUIRED` when invoked on `0.1.2`), and task-scoped tab borrowing (`BROWSER_EXTENSION_UPGRADE_REQUIRED` on `0.1.2`).
 - **Local unpacked fallback (before store approval or without store access):**
-  - **Chrome / Edge:** In **Settings → Computer Use → Web and browser → Your browser**, expand the fallback instructions, turn on **Developer mode** on your browser's extensions page, click **Load unpacked**, and select `browser-extension\` inside the [plugin data folder](#plugin-data-folder) (`0.2.0` build).
+  - **Chrome / Edge:** In **Settings → Computer Use → Web and browser → Local browser**, expand the installation instructions (**View install instructions**), turn on **Developer mode** on your browser's extensions page, click **Load unpacked**, and select `browser-extension\` inside the [plugin data folder](#plugin-data-folder) (`0.2.0` build).
   - **Firefox 142+ (signed XPI vs. temporary unsigned ZIP):** For persistent offline installation without opening the AMO page, download the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) and install it via `about:addons` → gear icon → **Install Add-on From File…**. The unsigned `.zip` on [GitHub Releases](https://github.com/Yu-tao-Li/dsh-computer-use-win/releases) and the local `browser-extension-firefox\` folder in the [plugin data folder](#plugin-data-folder) are for temporary debugging only: open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** and pick `manifest.json` (or the `.zip`); temporary add-ons are removed when Firefox closes and cannot be permanently installed in standard Release Firefox.
 - **Elevated primary server & extension host connectivity (`v0.7.1`, `#187`, `#188`):** When an elevated primary server creates a local Windows named pipe while the browser launches `browser-host.exe` / `host.mjs` under standard privileges, `v0.7.1` appends only the minimal current-user read/write ACE (`0x0012019B`) so standard-privilege extension hosts connect cleanly without widening directory or pipe ACLs.
 
@@ -72,7 +72,7 @@ This project ships as a single npm package, **`dsh-computer-use-win@0.7.1`**, pr
   wcu-settings web --harness antigravity
   ```
 
-- **Read-only guide card in DSH Settings:** Open **Settings → Computer Use → Configure other AI clients** (`22 presets · Any MCP`), which shows quick picks for `Antigravity`, `OpenClaw`, `Cursor`, `WorkBuddy`, `TRAE`, and `Qoder`, lists all 22 presets in the dropdown, and explains how any MCP client connects via `wcu-mcp`. Copy install and `--dry-run` preview commands or a guided setup prompt for DSH—with zero network calls and zero host probing.
+- **Read-only guide card in DSH Settings:** Open **Settings → Computer Use → Configure other AI clients**, which shows quick picks for `Antigravity`, `OpenClaw`, `Cursor`, `WorkBuddy`, `TRAE`, and `Qoder`, lists all 22 presets in the dropdown, and explains how any MCP client connects via `wcu-mcp`. Copy install and `--dry-run` preview commands or a guided setup prompt for DSH—with zero network calls and zero host probing.
 - **Safety and upgrade boundaries:** `wcu-install` auto-merges JSON only for 7 stable single-schema JSON clients (such as `cursor`, `vscode`, `gemini-cli`, `windsurf`, and `cline`), and outputs copy-paste snippets (`snippet_only`) for **Antigravity**, `openclaw`, `workbuddy`, `trae`, `qoder`, and the other 10 clients without rewriting their files. Future upgrades run in place via `npm install -g dsh-computer-use-win@latest` followed by restarting each client.
 
 See [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables) for the full 22+ client matrix and environment variables.
@@ -93,7 +93,7 @@ The **Updates** card in Settings has two switches (when a new release is availab
 
 | Switch | Default | What it does |
 |---|---|---|
-| Auto-check | On | Checks npm once when DSH starts. Opening the settings page checks again if the last check failed or is more than 6 hours old. When off, it checks only when you click **Check for updates**. |
+| Auto-check updates | On | Checks npm once when DSH starts. Opening the settings page checks again if the last check failed or is more than 6 hours old. When off, it checks only when you click **Check for updates**. |
 | Auto-update | Off | When on, DSH installs a new version as soon as it finds one at startup, without asking; it takes effect after DSH restarts. If DSH is running a task, the plugin folder is in use, or the install fails, it skips this time and shows the reason and **Retry** next to the title. |
 
 **Auto-update** depends on the package manager DSH hands to the plugin. DSH Desktop provides one; `dsh web` started from a command line does not, so the switch is greyed out there. Update from the terminal instead.
@@ -109,7 +109,7 @@ The settings page of these versions waits for the plugin market to list a new ve
 
 ### Before upgrading from 0.6.10 or earlier
 
-Fully quit the old DSH Desktop first and make sure no `server.mjs` process is left running. 0.6.10 and 0.6.11+ write the experience files with different lock protocols, and running both at once may interfere. See the historical upgrade note in [Workflows and Learning](Workflows-and-Learning).
+Fully quit the old DSH Desktop first and make sure no `server.mjs` process is left running. 0.6.10 and 0.6.11+ write the task note files with different lock protocols, and running both at once may interfere. See the historical upgrade note in [Workflows and Task Notes](Workflows-and-Learning).
 
 ## Check the installed version
 
@@ -135,10 +135,10 @@ If **Auto-update** is on, the next start upgrades to the latest version again; t
    dsh plugin --profile desktop remove dsh-computer-use-win
    ```
 
-2. **Quit** from the tray and reopen DSH. On DSH `0.3.0-rc.3+`, removing the plugin cleanly restores **DSH Official** built-in Computer Use because official settings were never modified.
+2. **Quit** from the tray and reopen DSH. On DSH `0.3.0-rc.3+`, removing the plugin cleanly restores **DSH Official** Computer Use because official settings were never modified.
 3. (Optional) If you configured other AI clients with `wcu-install`, preview and remove managed entries via `wcu-install uninstall <client-id> --dry-run` / `wcu-install uninstall <client-id>`, and optionally run `npm uninstall -g dsh-computer-use-win`.
 4. (Optional) Remove **Computer Use Win Browser Connector** on your browser's extensions page.
-5. (Optional) After quitting DSH and any browser the plugin used, delete the [plugin data folder](#plugin-data-folder). It holds kept site sign-ins, downloaded files, saved workflows, and learning notes, and cannot be recovered once deleted.
+5. (Optional) After quitting DSH and any browser the plugin used, delete the [plugin data folder](#plugin-data-folder). It holds kept site sign-ins, downloaded files, saved workflows, and task notes, and cannot be recovered once deleted.
 
 ## Plugin data folder
 
@@ -146,10 +146,10 @@ In DSH mode, the default location is `%USERPROFILE%\.dsh\dsh-computer-use-win`. 
 
 | Subfolder | Contents |
 |---|---|
-| `agent-browser\` | Profiles of the DSH browser, including sign-in data kept by **Keep sign-ins** |
-| `downloads\` | Files downloaded by the DSH browser |
-| `test-cases\` | Saved workflows (Markdown files); recorded drafts are in `test-cases\drafts\` |
-| `experience\` | Learning notes and records |
+| `agent-browser\` | Profiles of the dedicated DSH browser, including sign-in data kept by **Keep sign-ins** |
+| `downloads\` | Files downloaded by the dedicated DSH browser |
+| `test-cases\` | Saved workflows (Markdown files); workflow drafts are in `test-cases\drafts\` |
+| `experience\` | Task notes and records |
 | `browser-extension\` | Chrome / Edge browser extension files (`0.2.0`) copied out by the plugin; load this folder for a developer-mode install |
 | `browser-extension-firefox\` | Unsigned local Firefox 142+ MV3 add-on files (`0.2.0`, `computer-use-win@computeruse.win`) copied out by the plugin; for temporary debugging in `about:debugging` only (for permanent install, use [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/computer-use-win/) or the signed `.xpi`) |
 | `browser-host\` | Native messaging host binary, Chrome/Edge/Firefox host manifests, and key, readable only by the current Windows user |
@@ -160,7 +160,7 @@ Move the whole `.dsh` folder to another drive with a directory junction, and the
 
 ### Migrate from the old location (#117)
 
-Versions before 0.6.7 kept data in `%LOCALAPPDATA%\dsh-computer-use-win`. If only that old folder exists, the plugin keeps using it after an upgrade, so browser sign-ins, downloads, saved workflows, notes, and saved VM connections stay. To move them to the new location:
+Versions before 0.6.7 kept data in `%LOCALAPPDATA%\dsh-computer-use-win`. If only that old folder exists, the plugin keeps using it after an upgrade, so browser sign-ins, downloads, saved workflows, task notes, and saved VM connections stay. To move them to the new location:
 
 1. Quit DSH from the tray and close the browsers the plugin used. Under the same Windows account, copy the whole old folder to `%USERPROFILE%\.dsh\dsh-computer-use-win`. When copying across drives, keep the NTFS permissions so only you, administrators, and SYSTEM can access the target. If both locations already hold data, compare them first.
 2. Once the copy is verified, rename the old folder as a backup. If you installed the extension in developer mode or still use an older plugin, create a directory junction at the old location pointing to the new folder, so the path the browser remembers keeps working:
