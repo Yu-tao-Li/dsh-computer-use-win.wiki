@@ -235,7 +235,7 @@ wcu-settings check-update
 | `DSH_HOME` | DSH 数据根目录。DSH 宿主下插件数据在 `dsh-computer-use-win` 子目录，默认 `%USERPROFILE%\.dsh\dsh-computer-use-win`；每用户浏览器扩展共享根也沿用此位置 |
 | `WCU_TEST_CASE_DIR` | 工作流的存放目录 |
 | `WCU_EXPERIENCE_DIR` | **操作经验** 的存放目录 |
-| `WCU_LEARNING_MODE` | `off`（关闭）、`explicit`（按需记录）或 `auto`（自动记录），对应设置页的 **操作经验** 模式 |
+| `WCU_LEARNING_MODE` | `off`（关闭）、`explicit`（说了才学）或 `auto`（自动记录），对应设置页的 **操作经验** 模式 |
 
 ## 相关页面
 
