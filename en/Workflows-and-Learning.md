@@ -1,6 +1,6 @@
 [简体中文](固定工作流与自我学习) | **English**
 
-Repeatable browser, desktop, or cross-lane procedures can be saved as **workflows** and replayed with one sentence or one click. Common read-only public-site lookups are covered out of the box by built-in **site recipes**. **Task notes** save short local notes per app or site for future turns. Updated for `v0.7.1`; everything stays on this PC (isolated per `WCU_HARNESS_ID` in standalone MCP clients).
+Repeatable browser, desktop, or cross-lane procedures can be saved as **workflows** and replayed with one sentence or one click. Common read-only public-site lookups are covered out of the box by built-in **site recipes**. **Task notes** save short local notes per app or site for future turns. Updated for `v0.7.2`; everything stays on this PC (isolated per `WCU_HARNESS_ID` in standalone MCP clients).
 
 ## Saved workflows (`v0.7.0` / `version: 2`)
 
@@ -33,7 +33,7 @@ Later, in a new chat (or pick it from `/wincu workflows` / `/wincu wf`):
 You can also demonstrate a web procedure yourself and record it as a v2 workflow draft:
 
 1. Choose one of two recording entry points:
-   - **Extension side panel "Demo recording" tab (recommended, Edge / Chrome extension `0.2.0`)**: open the **Computer Use Win Browser Connector** side panel in Edge or Chrome → **Demo recording** (labeled **Recording** in published `0.2.0` store builds) to start and stop controlled single-tab recording directly from the trusted extension UI (Edge `0.2.0` is live; while Chrome `0.2.0` is in store review, load unpacked or record via `0.1.2` with host confirmation + popup tab consent; `0.1.1` returns `WORKFLOW_EXTENSION_UPDATE_REQUIRED`; untrusted MCP calls targeting extension tabs stay blocked with `WCU_POLICY_DENIED`). Note: the Firefox 142+ MV3 add-on `0.2.0` added in `v0.7.1` does not include **Demo recording** (its 3-tab sidebar provides **Live Tasks / Library / Access & Diagnostics**); on Firefox, use Way 1 (**Create workflow draft**) or visible dedicated DSH browser recording instead.
+   - **Extension side panel "Demo recording" tab (recommended, Edge / Chrome extension `0.2.0`)**: open the **Computer Use Win Browser Connector** side panel in Edge or Chrome → **Demo recording** (labeled **Recording** in published `0.2.0` store builds) to start and stop controlled single-tab recording directly from the trusted extension UI (Edge and Chrome `0.2.0` are both live on their stores; older `0.1.2` installs still support recording via host confirmation + popup tab consent; `0.1.1` returns `WORKFLOW_EXTENSION_UPDATE_REQUIRED`; untrusted MCP calls targeting extension tabs stay blocked with `WCU_POLICY_DENIED`). Note: the Firefox 142+ MV3 add-on `0.2.0` added in `v0.7.1` does not include **Demo recording** (its 3-tab sidebar provides **Live Tasks / Library / Access & Diagnostics**); on Firefox, use Way 1 (**Create workflow draft**) or visible dedicated DSH browser recording instead.
    - **Dedicated DSH browser (visible window)**: requires **Show dedicated browser window** on (headless returns `WORKFLOW_RECORDING_REQUIRES_VISIBLE_BROWSER`) plus non-skippable host confirmation.
 2. Perform the steps on the page yourself. While recording with the extension, the icon shows a red `REC` badge and all AI-automated input is blocked (`RECORDING_INPUT_BLOCKED`). Recording captures structural locators and step types only — it **never reads, records, or saves typed plaintext, passwords, OTPs, payment values, screenshots, or page content**.
 3. Stop recording when finished. Recording also stops automatically on cross-origin navigation, closing the tab, or reaching 15 minutes. Each recording holds up to 100 steps on a single tab and does not record actions inside iframes.
@@ -107,7 +107,7 @@ Workflows and drafts live in `test-cases` (`WCU_TEST_CASE_DIR`), local/override 
 
 ## Historical upgrade note (0.6.10 → 0.6.11+)
 
-If you are upgrading directly from `0.6.10` or earlier to `0.6.11+` (including `v0.7.0`–`v0.7.1`), note that `0.6.11` rewrote the concurrency lock of the note store. To avoid old and new locks writing note files at the same time:
+If you are upgrading directly from `0.6.10` or earlier to `0.6.11+` (including `v0.7.0`–`v0.7.2`), note that `0.6.11` rewrote the concurrency lock of the note store. To avoid old and new locks writing note files at the same time:
 
 1. Before upgrading, **fully quit the old DSH Desktop** (right-click the tray icon → Quit) and make sure no `server.mjs` process remains.
 2. The note store requires a local file system that supports hard links (for example, a local NTFS drive).

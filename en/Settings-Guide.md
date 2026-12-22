@@ -1,6 +1,6 @@
 [简体中文](设置详解) | **English**
 
-Every option on **Settings → Computer Use** (`v0.7.1`, 2026-12-17; website [computeruse.win](https://computeruse.win/)), card by card, with defaults and when to use it. For standalone Windows AI clients (Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, and others), run `wcu-settings web --harness <id>` to open a matching local Web Settings UI. The repository document [Computer Use settings](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/computer-use-settings.md) has the full behavior of each option.
+Every option on **Settings → Computer Use** (`v0.7.2`, 2026-12-22; website [computeruse.win](https://computeruse.win/)), card by card, with defaults and when to use it. For standalone Windows AI clients (Antigravity, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, and others), run `wcu-settings web --harness <id>` to open a matching local Web Settings UI. The repository document [Computer Use settings](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/computer-use-settings.md) has the full behavior of each option.
 
 ![Computer Use settings overview](https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/desktop-settings-overview-hd-en.png)
 
@@ -10,21 +10,21 @@ Open DSH **Settings** and click **Computer Use** (the item with the monochrome o
 
 - **Changes save automatically**; there is no Save button. An action that is running is not affected: the page says the change takes effect after the current action. Browser-related changes also close an open Dedicated DSH browser.
 - Each option's details sit behind an `ⓘ` icon; hover or click it to read them.
-- To the right of the title are **Check for updates** and **Report a problem** (exports a diagnostics TXT, see [Reporting Issues](Reporting-Issues)). When a newer release is available, a soft-blue **Update** button appears in the title bar and opens a compact menu with equal-width **Enable Auto-update** and **Update now** buttons, alongside a new-version badge in the plugin list summary.
+- To the right of the title are **Check for updates** and **Report a problem** (exports a diagnostics TXT, see [Reporting Issues](Reporting-Issues)). When a newer release is available, a soft-blue **Update** button appears in the title bar to install in one click (`#199`), with an **Auto-update** option in the progress card and completion dialog, alongside a new-version badge in the plugin list summary.
 - **Restore defaults** at the bottom right: after you confirm, it clears the values you changed instead of writing the defaults again, so future default changes still reach you. It is greyed out when nothing differs from the defaults. Saved VM credentials, site sign-ins and per-chat choices are not affected.
 
 ### Top bar, quick command palette, and Connection diagnostics
 
 - **Quick command palette (`Ctrl+Shift+K`)**: Press `Ctrl+Shift+K` anywhere in DSH (IME-composition safe) to run **Connection diagnostics**, pause or resume control, export the latest offline HTML turn report (**Export Replay Report**), open notes and workflows, or launch saved workflows.
-- **Persistent Service status bar & 4-layer Connection diagnostics**: A persistent top **Service status** bar displays status dots (green: Connected; gray: Not connected or idle; red: Status unavailable) with **Refresh** and **Show details / Hide details**. Expanding it (as well as non-settings diagnostics panels and `/wincu doctor`) checks 4 layers live—**1. Desktop service & permissions**, **2. Local extension connection**, **3. Browser extension connection**, and **4. Tab status**—with **Recheck**, **Copy troubleshooting summary**, and 8 per-layer fix actions (restart bridge, restore control directory, repair native host pipe config, register custom browser, view install instructions, open extension store, **Clear stale browser connections**, and recheck tab status):
+- **Persistent Service status bar & 4-layer Connection diagnostics**: A persistent top **Service status** bar displays status dots (green: Connected; gray: Not connected or idle; red: Status unavailable) with **Refresh** and **Show details / Hide details**. Expanding it (as well as non-settings diagnostics panels and `/wincu doctor`) checks 4 layers live—**1. Desktop service & permissions**, **2. Local extension connection**, **3. Browser extension connection**, and **4. Tab status**—with **Recheck**, **Copy troubleshooting summary**, deterministic L1–L4 upstream guidance with static allowlisted **Copy prompt for DSH** buttons (`#224`), and per-layer fix actions (restart desktop service, restore control directory, repair local connection config, confirmed **Reset folder permissions**, register browser, view install instructions, open extension store, **Clear stale browser connections**, and recheck tab status):
   - **Four distinct check entry points**:
-    - **Settings → Service status → Show details**: live service status and 4-layer Connection diagnostics inside DSH Settings.
+    - **Settings → Service status → Show details**: live service status and 4-layer Connection diagnostics inside DSH Settings (caches invalidate immediately when settings apply, `#229`; Firefox diagnostics stay synchronized, `#227`).
     - **`/wincu doctor`**: full **Connection diagnostics** in chat (uses zero model tokens).
     - **`wcu-settings doctor` & standalone Web UI "Environment check"**: static **Environment check** (Node.js version, desktop component files, settings, and extension connection files), separate from live browser connection status.
     - **`wcu-install doctor`**: checks MCP configuration status across standalone AI clients.
-  - `v0.7.1` fixes same-user `EACCES` named-pipe denials between elevated primary servers and standard-privilege browser extension hosts (`#187`, `#188`) by appending only the minimal current-user client read/write ACE `0x0012019B` to elevated primary pipes (excluding `FILE_CREATE_PIPE_INSTANCE`, `DELETE`, `WRITE_DAC`, and `WRITE_OWNER`, and never granting `Everyone`/`Anonymous` write access). Layer 2 (**Local extension connection**) retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED` without modifying NTFS directory ACLs.
+  - `v0.7.1` fixes same-user `EACCES` named-pipe denials between elevated primary servers and standard-privilege browser extension hosts (`#187`, `#188`) by appending only the minimal current-user client read/write ACE `0x0012019B` to elevated primary pipes (excluding `FILE_CREATE_PIPE_INSTANCE`, `DELETE`, `WRITE_DAC`, and `WRITE_OWNER`, and never granting `Everyone`/`Anonymous` write access). Layer 2 (**Local extension connection**) retains boolean elevation status and surfaces redacted privilege-mismatch and Step 2 NTFS ACL denial details (`#208`, `#219`, `#220`).
   - **Copy troubleshooting summary** copies a redacted diagnostic summary with machine/domain/Entra account SIDs automatically redacted to `<sid>`.
-  - On private-folder NTFS ACL errors (`storage_untrusted`, #180), diagnostics display read-only sanitized `[unresolved SID]` hints and manual `icacls` verification steps without modifying NTFS ACLs.
+  - On private-folder NTFS ACL errors (`storage_untrusted`, `#180`), diagnostics display read-only sanitized `[unresolved SID]` hints, manual `icacls` verification steps, and (in `v0.7.2`, `#222`, `#225`) an explicit, confirmation-gated **Reset folder permissions** action that tightens **only** the CUWin data folder itself to the current user, `SYSTEM`, and Administrators—never modifying parent `AppData` or user profile folders—and never runs automatically without your confirmation. New data folders are created with an atomic private DACL.
   - Under WSL2, diagnostics automatically show a **WSL2 Diagnostics** card reporting NAT vs. Mirrored networking, WSLg graphics readiness, and the Windows Named Pipe boundary, along with copyable setup guidance for the two recommended paths (see [Work Modes and VMs](Work-Modes-and-VMs#wsl2-environment)).
 
 The "Key" column below is the field name in the configuration, which also appears in the diagnostics TXT and `wcu-settings`.
@@ -39,18 +39,18 @@ Arranged in a 2×2 illustrated layout (**Desktop control**, **Browser control**,
 | Browser control | On | `browserEnabled` | When off, tools no longer expose `browserTab`, no browser process starts, and web calls return `WCU_BROWSER_DISABLED`. |
 | Show control button in chat | On | `showChatControls` (and UI hide state) | Controls whether the neutral control button appears beside the chat composer across chats. Choosing **Hide composer button…** (`#190`) in its menu hides it without changing permissions or engine selection; restore it anytime under **Settings → Computer Use → Main switches → Show control button in chat**. |
 | New chat | Last used | `chatDefault`, `chatDefaultSince` | **Last used** (default: starts on initially and remembers your last control state and engine for new chats without changing existing chats) or **Always off** (`chatDefault: off`, recording `chatDefaultSince` so existing chats keep their prior state). `v0.7.1` runs a one-time upgrade migration from legacy `off` / follow-global settings to **Last used**, preserving global permissions, hide preferences, and explicit per-chat choices, and never resetting later switches back to **Always off**. |
-| Default control engine | CUWin Plugin (`wincu`) | `desktopEngine` | Shown only when DSH built-in CUA coexists or is selected; chooses `wincu` (CUWin Plugin) or `official` (DSH Official) for new chats, switchable per chat from the composer button. |
+| Default control engine | CUWin Plugin (`wincu`) | `desktopEngine` | Shown as a segmented control when DSH built-in CUA coexists or is selected (`#205`, `#233`); chooses `wincu` (CUWin Plugin) or `official` (DSH Official) for new chats, switchable per chat from the composer button. |
 
-### DSH 0.3.0-rc.3 mutual exclusion and permanent `/wincu` commands
+### DSH `0.3.0-rc.4` mutual exclusion and permanent `/wincu` commands
 
-DSH `0.3.0-rc.3` enables its built-in Computer Use by default. Within each chat, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run simultaneously:
+DSH `0.3.0-rc.3` and `0.3.0-rc.4` enable built-in Computer Use by default. Within each chat, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run simultaneously:
 
 - Clicking the neutral composer button opens the top-level **Computer Use** toggle (states: **On** / **Nothing selected** / **Off** / **Inactive**), the segmented **CUWin Plugin / DSH Official** switcher, and **Hide composer button…** (restorable under **Settings → Computer Use → Main switches → Show control button in chat**).
 - Under **CUWin Plugin**, Desktop and Browser can be toggled independently. Turning off both sub-switches shows **Nothing selected** and **keeps the menu open** so either option can be turned back on directly. A prior-setup note appears only when verifiable local usage history exists.
 - Selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~16.5 KB `computer-use:dsh-cua` system prompt section via `tools.guard` and `system-prompt/assemble` without editing official settings (uninstalling restores official CUA cleanly).
 - Selecting **DSH Official** pauses and hides all plugin tools, prompts, task-note recall, and plugin-only quick actions while remembering the previous plugin control combination across reloads and restarts without escalating globally disabled controls; if official CUA is disabled, it displays **Inactive** instead of falling back to the plugin.
 - **Exact scope of `WCU_ENGINE_BUSY`**: blocks only **overlapping cross-engine tool calls within the same chat session** while a call from the previous engine is still running. It does **not** lock the entire turn or prevent clicking the UI toggle.
-- DSH `0.3.0-rc.3`'s built-in **Chat** preset allows web search only; use a standard or agent mode for Computer Use. A capability turned off globally cannot be enabled inside a chat.
+- DSH `0.3.0-rc.4`'s built-in **Chat** preset allows web search only; use a standard or agent mode for Computer Use. A capability turned off globally cannot be enabled inside a chat.
 - **Permanent `/wincu` local commands**: starting in `v0.7.0`, `/wincu` remains registered even when **Show control button in chat** is turned off, providing 6 local subcommands that consume zero model tokens: `/wincu status` (status and hibernation state), `/wincu doctor` (**Connection diagnostics**), `/wincu pause` (human handoff pause), `/wincu resume` (resume task), `/wincu workflows` (alias `wf`), and `/wincu save-workflow` (alias `save-wf`, creates a workflow draft from the session). With per-chat control active, `/wincu on|off|toggle|desktop|browser|engine` also switches per-chat controls (see [Usage Guide](Usage-Guide#per-chat-control-and-engine-selection)).
 
 ## Work mode and tools
@@ -66,7 +66,7 @@ Switching presets keeps your custom list. The agent cannot turn back on a tool y
 
 ### Tool context budget (`v0.7.0`)
 
-Exact serialized UTF-16 character counts from `docs/tool-context-sizes.json` (`v0.7.0`–`v0.7.1`, not token estimates; actual token counts depend on the target model tokenizer):
+Exact serialized UTF-16 character counts from `docs/tool-context-sizes.json` (`v0.7.0`–`v0.7.2`, not token estimates; actual token counts depend on the target model tokenizer):
 
 | Mode | Tools | `tools/list` chars | `instructions` chars | Notes |
 |---|---:|---:|---:|---|
@@ -82,22 +82,22 @@ Exact serialized UTF-16 character counts from `docs/tool-context-sizes.json` (`v
 
 ![Web and browser settings](https://raw.githubusercontent.com/Yu-tao-Li/dsh-computer-use-win/main/assets/desktop-settings-browser-hd-en.png)
 
-At the top of this card sits **Prefer web controls** (`browserFirst`, on by default): steps a page can handle go through browser control first; native apps and the browser toolbar fall back to UI Automation, then screenshots, OCR, and coordinates.
+With **Browser control** on, web tasks use the browser first and can fall back to desktop control if enabled. With browser control off, DSH can still operate the browser window like any other app if desktop control is on. The legacy `browserFirst` preference no longer applies.
 
 ### Local browser (recommended)
 
 | Option | Default | Key | Notes |
 |---|---|---|---|
-| Browser extension | On | `browserExtension` | Supports **Edge / Chrome / Firefox 142+** (Firefox MV3 add-on added in `v0.7.1`). Takes effect once **Computer Use Win Browser Connector** is installed; web tasks then run in your own browser first. The card provides separate setup guidance for Edge, Chrome, and Firefox and shows where the extension is installed and whether it is connected. |
-| Remote debugging | Off | `browserAttachUser`, `browserAttachApp` | Under **Can't install the extension? See alternatives**, as a fallback (and for WSL2 mirrored-networking connections to the host Windows browser). Every new connection must be allowed in the browser. |
+| Browser extension | On | `browserExtension` | Supports **Edge / Chrome / Firefox 142+** (Firefox MV3 add-on added in `v0.7.1`). Takes effect once **Computer Use Win Browser Connector** is installed; web tasks then run in your own browser first. Choose Edge, Chrome or Firefox under **Install in** to switch local instructions without saving a setting or restarting the dedicated browser. |
+| Remote debugging | Off | `browserAttachUser`, `browserAttachApp` | Under **Remote debugging**, choose **Auto-detect**, **Edge** or **Chrome**. This also supports WSL2 mirrored networking. Every new connection must be allowed in the browser. |
 
 **Browser Connector `0.2.0` availability and browser differences**:
 
 - **Microsoft Edge Add-ons**: **`0.2.0`** is live and available directly from the store.
-- **Chrome Web Store**: **`0.2.0`** is in review (`0.1.2` is served until approved; you can wait for the store update or load unpacked from the plugin folder).
+- **Chrome Web Store**: **`0.2.0`** is live and available directly from the store (also installable on Brave; `v0.7.2` registers the Brave native host automatically under Chrome's HKCU key, `#197`/`#198`). Offline Chromium ZIP downloads stay pinned to `v0.7.1/dsh-computer-use-win-extension-0.2.0.zip`; the bundled `browser-extension\` developer-mode folder in `v0.7.2` also includes the `#189` Activity history view.
 - **Firefox 142+ (MV3, Gecko ID `computer-use-win@computeruse.win`)**: added in `v0.7.1` (`#186`); **`0.2.0` is live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** (also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for persistent offline install; unsigned ZIP / `about:debugging` temporary loading is for development/testing only). Registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`, declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), and is distinct from experimental headless Firefox WebDriver BiDi under **Dedicated DSH browser**.
 
-Existing Chrome `0.1.2` installs remain compatible for single-client control; the following features require **`0.2.0`**:
+If an older `0.1.2` install is still present, it remains compatible for single-client control; the following features require **`0.2.0`**:
 
 - 3-tier access modes (**Strict single-tab / Balanced borrow / Trusted sites**) and **Allow this site (session)** (#178, an in-memory same-origin grant lasting up to 30 minutes that never grants close rights on user tabs).
 - Extension **sidebar** (Chrome / Edge 4-tab side panel: **Live Tasks / Demo recording / Library / Access & Diagnostics**, including read-only inspection of page-provided tool metadata (`webMcpTools`, never auto-invoked) and `Ctrl+K` palette; Firefox 3-tab sidebar: **Live Tasks / Library / Access & Diagnostics** with Demo recording hidden), Privacy curtain, and Class A/B risk gates.
@@ -109,7 +109,7 @@ Existing Chrome `0.1.2` installs remain compatible for single-client control; th
 | Option | Default | Key | Notes |
 |---|---|---|---|
 | Browser | Default | `browserApp` | Default (follows the Windows default browser; when that is not Edge or Chrome, uses an installed Chrome or Edge), Edge, Chrome, Firefox (experimental headless WebDriver BiDi) or Custom. |
-| Browser path | Empty | `browserPath` | With **Custom**, the full `.exe` path of a Chromium-family browser (including **Chrome++ portable**, #159, with isolated launch flags and UNC-safe `Data` directory discovery) or Firefox-family browser. **Check** starts it once in the background and explains the result; Connection diagnostics can also register custom paths. |
+| Browser path | Empty | `browserPath` | With **Custom**, the full `.exe` path of a Chromium-family browser (including **Chrome++ portable**, `#159` and `#195`/`#196` `version-<arch>.dll` setdll detection, with isolated launch flags and UNC-safe `Data` directory discovery) or Firefox-family browser. **Check** starts it once in the background and explains the result; Connection diagnostics can also register custom paths. |
 | Show dedicated browser window | On | `browserVisible` | When off, the browser runs in the background without a window (headless). |
 | Keep sign-ins | Off | `browserSignIn` | When on, sites you signed in to in the Dedicated DSH browser stay signed in (unsupported in WSL, returns `BROWSER_KEPT_PROFILE_UNSUPPORTED_IN_WSL`). |
 | Keep scope | All sites | `browserSignInMode` | All sites (`all`) or Selected sites (`allowlist`). Firefox BiDi does not support site-allowlist isolation (`BROWSER_SIGNIN_ALLOWLIST_UNSUPPORTED_IN_FIREFOX`). |
@@ -156,8 +156,9 @@ Since `v0.7.0`, DSH and all standalone clients share a **compact takeover capsul
 | Overlay position | Top right (any corner; becomes custom after dragging) | `progressOverlayPosition` |
 | Lock overlay | On (click through the overlay when locked) | `progressOverlayLocked` |
 | Overlay lock shortcut | Empty | `progressLockShortcut` |
+| Ignore injected Esc | Off | `physicalEscOnly` |
 
-While **Visible in remote sessions and recordings** is on, remote-control tools, screen sharing and recorders can capture the cues and the progress overlay, including the model's reasoning and replies shown in it. When off, the plugin asks Windows to exclude them on the capture paths that support it. Click **Preview** to see the cues on screen.
+With **Ignore injected Esc** (`physicalEscOnly`, added in `v0.7.2`, `#201`) enabled, Esc events marked as software-injected by Windows do not interrupt takeover; before remote desktop use, set and test an extra stop shortcut. While **Visible in remote sessions and recordings** is on, remote-control tools, screen sharing and recorders can capture the cues and the progress overlay, including the model's reasoning and replies shown in it. When off, the plugin asks Windows to exclude them on the capture paths that support it. Click **Preview** to see the cues on screen.
 
 ## Updates
 
@@ -166,7 +167,7 @@ While **Visible in remote sessions and recordings** is on, remote-control tools,
 | Auto-check for updates | On | `updateCheck` | Automatically checks npm for the latest version when DSH starts. |
 | Auto-update | Off | `autoUpdate` | Installs a new version found at startup; it takes effect after a restart. Not available under `dsh web`. |
 
-When a newer release is available, a soft-blue **Update** button appears in the settings title bar and opens a compact menu with equal-width **Enable Auto-update** and **Update now** buttons, alongside a new-version badge in the plugin list summary. See [Installation and Updates](Installation-and-Updates#updating).
+When a newer release is available, a soft-blue **Update** button appears in the settings title bar to install in one click (`#199`), with an **Auto-update** prompt offered in the progress card and completion dialog, alongside a new-version badge in the plugin list summary. See [Installation and Updates](Installation-and-Updates#updating).
 
 ## Advanced
 
@@ -189,11 +190,11 @@ Click **Settings → Computer Use → Advanced → View notes and workflows** to
 
 ### Use in other AI clients and standalone Web Settings UI
 
-In `v0.7.1`, the standalone bottom multi-client card is titled **Configure other AI clients** (`22 presets · Any MCP`):
+The standalone bottom multi-client card is titled **Configure other AI clients** (`22 presets · Any MCP`, with an alphabetical searchable client picker added in `v0.7.2`, `#230`):
 
-- **Strictly dormant by default (zero scanning, zero network, zero external writes):** The single `dsh-computer-use-win@0.7.1` package ships `wcu-mcp`, `wcu-settings`, and `wcu-install` together, yet never loads setup scripts, never scans installed clients, makes zero network calls, and never edits external configs when installing, starting DeepSeek Harness or MCP, opening Settings, or expanding this card. Quick picks highlight **Antigravity**, **OpenClaw**, **Cursor**, **WorkBuddy**, **TRAE**, and **Qoder**, with all **22 presets** (15 snippet-only + 7 safe JSON auto-merge) selectable in the dropdown; any MCP client can also connect directly via `wcu-mcp`.
+- **Strictly dormant by default (zero scanning, zero network, zero external writes):** The single `dsh-computer-use-win@0.7.2` package ships `wcu-mcp`, `wcu-settings`, and `wcu-install` together, yet never loads setup scripts, never scans installed clients, makes zero network calls, and never edits external configs when installing, starting DeepSeek Harness or MCP, opening Settings, or expanding this card. Quick picks highlight **Antigravity**, **OpenClaw**, **Cursor**, **WorkBuddy**, **TRAE**, and **Qoder**, with all **22 presets** (15 snippet-only + 7 safe JSON auto-merge) searchable in A–Z order; any MCP client can also connect directly via `wcu-mcp`.
 - **Read-only commands and copyable prompt:** The card displays the single-package install command (`npm install -g dsh-computer-use-win`), `wcu-install install <id> --dry-run` preview commands, and a copyable setup prompt for DSH. Adapters run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
-- **Standalone Web Settings UI and CLI**: For standalone harnesses, run `wcu-settings web --harness <id>` to launch a localhost (`127.0.0.1`) Web Settings UI (exact `Host` check, one-time `#pair=` exchanged for an in-memory `X-WCU-Token`, zero CORS, strict CSP, and idle auto-exit) with static **Environment check** (checks local Node.js version, desktop component files, settings, and extension connection files—distinct from DSH's live browser **Connection diagnostics**), shortcut recorder, and progress overlay controls (saves display **Local settings saved**). CLI subcommands (`wcu-settings get|set|reset|resume|doctor|check-update`, where `wcu-settings doctor` runs the static Environment check and `wcu-install doctor` checks standalone client MCP configs) are detailed in [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables).
+- **Standalone Web Settings UI and CLI**: For standalone harnesses, run `wcu-settings web --harness <id>` to launch a localhost (`127.0.0.1`) Web Settings UI (exact `Host` check, one-time `#pair=` exchanged for an in-memory `X-WCU-Token`, zero CORS, strict CSP, owner ACL gating, safe corrupt-config backup and recovery in `v0.7.2` `#228`, and idle auto-exit) with static **Environment check** (checks local Node.js version, desktop component files, settings, and extension connection files—distinct from DSH's live browser **Connection diagnostics**), shortcut recorder, and progress overlay controls (saves display **Local settings saved**). CLI subcommands (`wcu-settings get|set|reset|resume|doctor|check-update`, where `wcu-settings doctor` runs the static Environment check and `wcu-install doctor` checks standalone client MCP configs) are detailed in [Standalone MCP and Environment Variables](Standalone-MCP-and-Environment-Variables).
 
 ### Local icon detection
 

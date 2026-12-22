@@ -1,6 +1,6 @@
 **简体中文** | [English](Standalone-MCP-and-Environment-Variables)
 
-除原生支持 **DeepSeek Harness**（DSH）外，Computer Use Win（`dsh-computer-use-win` `v0.7.1`）本身也是一个零第三方运行时依赖的标准本地 `stdio` MCP 服务，可接入 **22+ 款 Windows AI 客户端**（例如 **Antigravity**、OpenClaw、Cursor、WorkBuddy、TRAE、Qoder，以及 OpenCode、Windsurf、Cline、VS Code、Gemini CLI、ZCode、Kimi Code、AutoClaw、LobsterAI、Hermes Agent、Goose、Kilo Code、GitHub Copilot 等任意本地 `stdio` MCP 客户端）。
+除原生支持 **DeepSeek Harness**（DSH）外，Computer Use Win（`dsh-computer-use-win` `v0.7.2`）本身也是一个零第三方运行时依赖的标准本地 `stdio` MCP 服务，可接入 **22+ 款 Windows AI 客户端**（例如 **Antigravity**、OpenClaw、Cursor、WorkBuddy、TRAE、Qoder，以及 OpenCode、Windsurf、Cline、VS Code、Gemini CLI、ZCode、Kimi Code、AutoClaw、LobsterAI、Hermes Agent、Goose、Kilo Code、GitHub Copilot 等任意本地 `stdio` MCP 客户端）。
 
 本页说明单包分发与默认隔离边界、多客户端接入（`wcu-install`）、独立设置与按实例急停（`wcu-settings`）、与 DSH 使用的区别，以及全部环境变量。完整多端接入指南与可复制提示词也可查看仓库 [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md)。
 
@@ -8,7 +8,7 @@
 
 环境要求：Windows 10/11 + Node.js 22 或更新版本。
 
-- **唯一 npm 包 `dsh-computer-use-win@0.7.1`**：同时提供 DSH 插件以及三条 CLI 命令：`wcu-mcp`（本地 `stdio` MCP 服务，入口 `mcp/server.mjs`）、`wcu-settings`（独立设置与按实例恢复，入口 `mcp/settings-web.mjs`）和 `wcu-install`（22+ 款 Windows AI 客户端接入与 Antigravity 插件模板）。
+- **唯一 npm 包 `dsh-computer-use-win@0.7.2`**：同时提供 DSH 插件以及三条 CLI 命令：`wcu-mcp`（本地 `stdio` MCP 服务，入口 `mcp/server.mjs`）、`wcu-settings`（独立设置与按实例恢复，入口 `mcp/settings-web.mjs`）和 `wcu-install`（22+ 款 Windows AI 客户端接入与 Antigravity 插件模板）。
 - **默认完全不运行**：多端适配脚本与模板随主包分发，但在安装插件、启动 DeepSeek Harness、启动 MCP、打开设置页或展开设置页底部的 **配置其他 AI 客户端** 卡片（`内置 22 款 · MCP 通用`）时**零加载、零探测本机软件、零网络请求、零外部写入**；仅当你显式执行 `wcu-install` 或 `wcu-settings web --harness <id>` 时才按需运行。
 
 推荐使用一条命令全局安装，避免写入临时的 `_npx` 缓存路径；以后只需执行 `npm install -g dsh-computer-use-win@latest` 并重启各客户端即可原地升级，无需重新改配置：
@@ -18,7 +18,7 @@
 npm install -g dsh-computer-use-win
 ```
 
-如果你已使用 DeepSeek Harness Desktop，也可打开 **设置 → 电脑操控** 底部的 **配置其他 AI 客户端** 独立卡片（标注 `内置 22 款 · MCP 通用`，零扫描、零联网、零外部写入），通过快捷选项（Antigravity、OpenClaw、Cursor、WorkBuddy、TRAE、Qoder）或下拉菜单查看全部 22 款内置客户端、复制单包安装与 `--dry-run` 预览命令，或一键复制发给 DSH 的配置提示词；任意其他 MCP 客户端也可直接通过 `wcu-mcp` 接入。
+如果你已使用 DeepSeek Harness Desktop，也可打开 **设置 → 电脑操控** 底部的 **配置其他 AI 客户端** 独立卡片（标注 `内置 22 款 · MCP 通用`，支持按 A–Z 搜索客户端 `#230`，零扫描、零联网、零外部写入），通过快捷选项（Antigravity、OpenClaw、Cursor、WorkBuddy、TRAE、Qoder）或 A–Z 搜索选择器查看全部 22 款内置客户端、复制单包安装与 `--dry-run` 预览命令，或一键复制发给 DSH 的配置提示词；任意其他 MCP 客户端也可直接通过 `wcu-mcp` 接入。
 
 ### 手动配置标准 `stdio` MCP
 
@@ -105,7 +105,7 @@ wcu-settings reset --harness antigravity
 wcu-settings resume --harness antigravity --pid <PID>
 wcu-settings resume --harness antigravity --all
 
-# 启动短时本机加固 Web 设置页（仅监听 127.0.0.1，含「环境检查」与本机设置，保存后显示「本机设置已保存」，空闲自动退出）
+# 启动短时本机加固 Web 设置页（仅监听 127.0.0.1，含「环境检查」、所有者 ACL 门禁、损坏配置安全备份恢复 #228，保存后显示「本机设置已保存」，空闲自动退出）
 wcu-settings web --harness antigravity
 
 # 独立环境检查与按需检查更新
@@ -126,12 +126,12 @@ wcu-settings check-update
 
 当本机当前用户已完成 **Computer Use Win 浏览器连接扩展** 的原生宿主登记（共享 `browser-host/secret` 存在且路径无符号链接/目录联接）时，独立运行的 `wcu-mcp` 会在启动时自动发现并连接每用户 Named Pipe Broker，无需重复手工配对（如需关闭自动连接，可设 `WCU_BROWSER_EXTENSION=0`）。
 
-- **扩展版本与浏览器状态（`v0.7.1` / `0.2.0`）**：
+- **扩展版本与浏览器状态（`v0.7.2` / `0.2.0`）**：
   - **Microsoft Edge 加载项商店**：**`0.2.0`** 已上线，可直接安装或更新。
-  - **Chrome 应用商店**：**`0.2.0`** 审核中（过审前线上仍提供 **`0.1.2`**，也可从插件目录本地加载未打包扩展）。
+  - **Chrome 应用商店**：**`0.2.0`** 已上线，可直接安装或更新（亦适用于 Brave `#197`/`#198`；Chromium 离线 ZIP 固定指向 `v0.7.1/dsh-computer-use-win-extension-0.2.0.zip`，`v0.7.2` 随包开发者模式 `browser-extension\` 目录还附带 `#189` 操作记录视图）。
   - **Firefox 142+ MV3 扩展 `0.2.0`**（`v0.7.1` 新增，`#186`，Gecko ID `computer-use-win@computeruse.win`）：**已在 [Firefox 附加组件商店（Mozilla AMO）](https://addons.mozilla.org/firefox/addon/computer-use-win/) 上线**，亦支持 Mozilla 签名 [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) 离线持久安装（未签名 ZIP / `about:debugging` 仅限临时调试）；注册 `com.dsh.computer_use.firefox.json` 至 `HKCU\Software\Mozilla\NativeMessagingHosts`，支持三档权限、30 分钟内存同源授权、3 页签侧栏（**实时任务 / 资料库 / 权限与诊断**，不含示范录制）、隐私幕布、A/B 类门禁与多客户端会话隔离，声明 `browsingActivity`、`websiteContent` 与可选 `bookmarksInfo`（无可选 `notifications`），与实验性无头 Firefox WebDriver BiDi 相互独立。
-- **提权命名管道修复（`#187`、`#188`）**：当独立客户端或主服务以管理员权限运行、而浏览器在普通权限下启动扩展宿主时，`v0.7.1` 仅为提权主监听管道按当前用户 SID 追加最小客户端读写 ACE `0x0012019B`（不含创建管道实例、删除、`WRITE_DAC`、`WRITE_OWNER`，绝不向 `Everyone`/`Anonymous` 开放写权限）；`wcu-settings doctor` 第 2 层保留布尔型提权状态，并在 `PIPE_ACCESS_DENIED` 时给出脱敏排查指引且不修改 NTFS ACL。
-- 旧版 Chrome `0.1.2` 仍兼容单客户端基础操控，但在多个客户端/会话通过 Named Pipe Broker 共享复用时会返回 `EXTENSION_UPGRADE_REQUIRED`，调用 `browser_borrow` / `browser_return` 会返回 `BROWSER_EXTENSION_UPGRADE_REQUIRED`；升级到 **`0.2.0`** 后即可完整支持多客户端并发共享与任务级标签页借还。
+- **提权命名管道修复（`v0.7.1`，`#187`、`#188`）与 ACL 门禁（`v0.7.2`，`#222`、`#228`）**：当独立客户端或主服务以管理员权限运行、而浏览器在普通权限下启动扩展宿主时，`v0.7.1` 仅为提权主监听管道按当前用户 SID 追加最小客户端读写 ACE `0x0012019B`（不含创建管道实例、删除、`WRITE_DAC`、`WRITE_OWNER`，绝不向 `Everyone`/`Anonymous` 开放写权限）；`wcu-settings doctor` 第 2 层保留布尔型提权状态，并在 `PIPE_ACCESS_DENIED` 时给出脱敏排查指引且不修改 NTFS ACL。`v0.7.2` 为独立 `wcu-settings web` 新增所有者 ACL 门禁与损坏配置安全备份恢复（`#228`）。
+- 旧版 `0.1.2` 仍兼容单客户端基础操控，但在多个客户端/会话通过 Named Pipe Broker 共享复用时会返回 `EXTENSION_UPGRADE_REQUIRED`，调用 `browser_borrow` / `browser_return` 会返回 `BROWSER_EXTENSION_UPGRADE_REQUIRED`；直接从商店升级到 **`0.2.0`** 后即可完整支持多客户端并发共享与任务级标签页借还。
 
 ## 和在 DSH 里用的区别
 

@@ -11,14 +11,14 @@ When something fails to connect or run, use the diagnostic entry point that matc
 - **Standalone Environment check (`wcu-settings doctor` / `wcu-settings web`)**: for standalone AI clients (Antigravity, Cursor, OpenClaw, etc.), run `wcu-settings doctor` in PowerShell or open the local Web Settings UI via `wcu-settings web --harness <id>` and view **Environment check** (**Recheck**). This checks static local prerequisites — Node.js version, desktop helper files, client settings state, and extension connection files — **distinct from live browser connection diagnostics** (CLI `wcu-settings doctor` also reports named-pipe elevation status).
 - **Client setup check (`wcu-install doctor`)**: run `wcu-install doctor` in PowerShell to verify standalone AI client MCP configs and manifest state.
 
-**Connection diagnostics** (and **Service status → Show details** in DSH) runs **4 checks** with **8 fix actions** and one-click **Copy troubleshooting summary**:
+**Connection diagnostics** (and **Service status → Show details** in DSH) runs **4 checks** with deterministic L1–L4 upstream guidance, static allowlisted **Copy prompt for DSH** buttons (`#224`), per-layer fix actions (including confirmed CUWin-only **Reset folder permissions**, `#222`), and one-click **Copy troubleshooting summary**:
 
 | Check | What it verifies | Available fix actions |
 |---|---|---|
-| **1. Desktop service & permissions** | Desktop backend health, control folder, `#180` private NTFS ACLs, and UIPI boundaries | Reconnect bridge, Restore control dir |
-| **2. Local extension connection** | Native Messaging Host registration, named-pipe listener, boolean elevation status, and privilege match (redacted guidance on `PIPE_ACCESS_DENIED`, never auto-modifying NTFS ACLs) | Repair local connection config |
-| **3. Browser extension connection** | Edge / Chrome / Firefox extension enabled state, `0.1.2` vs `0.2.0` version, custom browser path (including `firefox.exe`), and connection lock state | Register browser, View install instructions, Open extension store (View update instructions) |
-| **4. Tab status** | Active browser connection liveness and detected or authorized tab status | Clear stale browser connections, Recheck |
+| **1. Desktop service & permissions** | Desktop backend health, control folder, `#180` private NTFS ACLs, and UIPI boundaries | Restart desktop service, Restore control dir, Copy prompt for DSH |
+| **2. Local extension connection** | Native Messaging Host registration (including Brave `#197`/`#198`), named-pipe listener, boolean elevation status, Step 2 NTFS ACL denial details (`#220`), and privilege match | Repair local connection config, Reset folder permissions (with confirmation), Copy prompt for DSH |
+| **3. Browser extension connection** | Edge / Chrome / Brave / Firefox extension enabled state, `0.1.2` vs `0.2.0` version, custom browser path (including Chrome++ `#195`/`#196` and `firefox.exe`), and connection lock state | Register browser, View install instructions, Open extension store (View update instructions), Copy prompt for DSH |
+| **4. Tab status** | Active browser connection liveness and detected or authorized tab status | Clear stale browser connections, Recheck tab status, Copy prompt for DSH |
 
 If the issue persists:
 
@@ -31,7 +31,7 @@ If the issue persists:
 | Symptom | Cause and fix |
 |---|---|
 | The new version does not appear after installing or updating | DSH is usually still running the old version in the tray. Right-click the tray icon → **Quit**, reopen, and confirm you installed into the active profile (`desktop` for DSH Desktop), see [Installation and Updates](Installation-and-Updates#check-the-installed-version). For standalone clients, run `npm install -g dsh-computer-use-win@latest` and restart the client |
-| **Update** in Settings keeps waiting for the plugin market | `0.6.4` and earlier wait for the plugin market listing (24 hours after release). Run the install command in DSH Terminal instead, see [Installation and Updates](Installation-and-Updates#064-and-earlier); in `v0.7.1`, when an update is available, a soft-blue **Update** button appears in the title bar opening a compact menu (**Enable Auto-update** / **Update now**) |
+| **Update** in Settings keeps waiting for the plugin market | `0.6.4` and earlier wait for the plugin market listing (24 hours after release). Run the install command in DSH Terminal instead, see [Installation and Updates](Installation-and-Updates#064-and-earlier); in `v0.7.2`, clicking the soft-blue **Update** button in the title bar installs in one click (`#199`), with **Auto-update** offered in the progress card and completion dialog |
 | Update fails with folder in use (`UPDATE_LOCKED`) | Quit and reopen DSH, close File Explorer windows open on the plugin folder, and retry |
 | Checking for updates fails (`NPM_CHECK_FAILED`) | Check network access and retry, or [update from the terminal](Installation-and-Updates#update-from-the-terminal-and-in-place-standalone-upgrades) |
 | **Auto-update** is greyed out | `dsh web` started from a CLI has no host package manager; update from the terminal |
@@ -41,11 +41,11 @@ If the issue persists:
 
 Check in order:
 
-1. **DSH `0.3.0-rc.3` Chat preset**: the built-in **Chat** preset allows web search only. Switch to a standard or agent mode for Computer Use.
+1. **DSH `0.3.0-rc.3` / `0.3.0-rc.4` Chat preset**: the built-in **Chat** preset allows web search only. Switch to a standard or agent mode for Computer Use.
 2. **Engine choice and composer button**: click the composer menu beside the input box and confirm **CUWin Plugin** is selected (mutually exclusive with **DSH Official**):
    - If both **Desktop control** and **Browser control** sub-switches are turned off under **CUWin Plugin**, the top-level toggle displays **`No control enabled`** / **`No lane selected`** and keeps the menu open so you can re-enable either control directly.
    - If **DSH Official** is selected while official built-in Computer Use is disabled, the toggle displays **`Inactive`** without falling back to Computer Use Win.
-   - If you chose **Hide composer button…** in the menu or turned off **Show control button in chat**, the button stays hidden across all chats without changing permissions or engine selection—restore it under **Settings → Computer Use → Main switches → Show control button in chat**. If **New chat** is set to **Always off** (default in `v0.7.1` is **Last used**), click the composer button or send `/wincu desktop on` / `/wincu browser on`.
+   - If you chose **Hide composer button…** in the menu or turned off **Show control button in chat**, the button stays hidden across all chats without changing permissions or engine selection—restore it under **Settings → Computer Use → Main switches → Show control button in chat**. If **New chat** is set to **Always off** (default since `v0.7.1` is **Last used**), click the composer button or send `/wincu desktop on` / `/wincu browser on`.
 3. **Cross-engine overlap (`WCU_ENGINE_BUSY`)**: returned when a cross-engine tool call overlaps an **in-flight tool call from the previous engine in the same chat session**. It does **not** lock the entire turn or prevent clicking the UI switch—wait for the running call to finish and retry.
 4. **Main switches & tool loading**: globally disabled controls cannot be enabled in chat; **On demand** (`lazy`) starts with 1 management tool and loads others on demand (expected); under **Custom**, verify the needed tools are ticked.
 5. **Plugin not loaded**: fully quit and reopen DSH from the tray.
@@ -70,7 +70,7 @@ Cause: both Node and PowerShell verify that the plugin data directory (`%USERPRO
 
 How to troubleshoot safely:
 
-1. **Read the read-only hints**: **Connection diagnostics** (or **Service status → Show details**) and host logs report the offending ACE source (`inherited` vs `explicit`), rights, and SID markers such as `S-1-1-0 (Everyone)`, `S-1-5-32-545 (BUILTIN\Users)`, or **`[unresolved SID]`**. Diagnostics **never silently modify your NTFS ACLs**.
+1. **Read the read-only hints & optional confirmed reset (`v0.7.2`, `#208`, `#219`, `#222`, `#225`)**: **Connection diagnostics** (or **Service status → Show details**) and host logs report the offending ACE source (`inherited` vs `explicit`), rights, and SID markers such as `S-1-1-0 (Everyone)`, `S-1-5-32-545 (BUILTIN\Users)`, or **`[unresolved SID]`**. Diagnostics **never silently modify your NTFS ACLs**. In `v0.7.2`, you can use **Copy prompt for DSH** for read-only guided checks or explicitly confirm **Reset folder permissions** to tighten **only** the CUWin data folder itself to your user account, `SYSTEM`, and Administrators (never touching parent `AppData` or profile folders) and retry native-host registration.
 2. **Inspect ACLs read-only in PowerShell or cmd** (avoid Git Bash / MSYS, which can rewrite Windows paths and `/` flags):
 
    ```powershell
@@ -124,7 +124,7 @@ wcu-settings resume --harness <id> --pid <PID>
 1. **Check version and elevation status (`Win32 Error 5` / `EACCES` / `PIPE_ACCESS_DENIED`)**:
    - In `v0.7.0` and earlier, running the primary server **as Administrator** while Chrome, Edge, or Firefox launched its extension host under a standard Medium-IL split-admin token caused Windows to reject the named-pipe connection.
    - Starting in **`v0.7.1`** (`#187`, `#188`), elevated primary servers append only the minimal current-user client read/write ACE (`0x0012019B`, excluding `FILE_CREATE_PIPE_INSTANCE`, `DELETE`, `WRITE_DAC`, `WRITE_OWNER`, and never granting `Everyone` or `Anonymous` write access; standard non-elevated servers short-circuit), fixing same-user elevated-server connections to standard-privilege browser extension hosts.
-   - If `PIPE_ACCESS_DENIED` still occurs on `v0.7.1`, inspect **Service status → Show details → Local extension connection** (or Layer 2 of `/wincu doctor` / `wcu-settings doctor`) for boolean elevation status and redacted privilege-mismatch guidance (never exposing account names/SIDs and never auto-modifying NTFS directory ACLs). Fully quit any elevated or cross-account processes, then restart the browser and client under the same standard user account—**never loosen named-pipe ACLs to `Everyone` or run the browser elevated**.
+   - If `PIPE_ACCESS_DENIED` still occurs on `v0.7.1+`, inspect **Service status → Show details → Local extension connection** (or Layer 2 of `/wincu doctor` / `wcu-settings doctor`) for boolean elevation status and redacted privilege-mismatch guidance (never exposing account names/SIDs and never silently modifying NTFS directory ACLs). Fully quit any elevated or cross-account processes, then restart the browser and client under the same standard user account—**never loosen named-pipe ACLs to `Everyone` or run the browser elevated**.
 2. **Reconnect and repair connection config**: click **Reconnect now** in the **Computer Use Win Browser Connector** popup (`0.2.0`), verify **Allow AI clients to control this browser** (labeled **Let DSH control this browser** in published `0.2.0` store builds) is on, and run **Service status → Show details → Local extension connection** repair.
 3. **Pipe in use (`EADDRINUSE`)**: exit any stale DSH or host process and retry.
 4. **If `ERROR_ACCESS_DENIED` persists with matching privilege levels (`#154`)**: while the popup shows "Waiting for connection" (or "Waiting for DSH"), click **Copy troubleshooting summary** in **Connection diagnostics** or export a diagnostics TXT via **Report a problem**, and post only `listener.state`, `stage`, `reason`, `errorCode`, and `lastHandshakeError` in [#154](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues/154) (never post pipe names or keys). Use the **Dedicated DSH browser** meanwhile.
@@ -137,16 +137,16 @@ With **Computer Use Win Browser Connector `0.2.0`** on Chrome or Edge, clicking 
 
 ### `EXTENSION_UPGRADE_REQUIRED` or `BROWSER_EXTENSION_UPGRADE_REQUIRED`
 
-- **Cause**: **Microsoft Edge Add-ons** now serves **`0.2.0`**, while **Chrome Web Store** `0.2.0` is in review (`0.1.2` currently served until approved). `0.1.2` on Chrome/Edge still works for basic single-client tasks, but multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
-- **Fix**: Edge users can update directly from Edge Add-ons to **`0.2.0`**; Firefox 142+ users can install **`0.2.0`** directly from [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) or install the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) offline (`#186`, Gecko ID `computer-use-win@computeruse.win`; unsigned ZIP / `about:debugging` is for temporary debugging only); Chrome users can wait for store approval or temporarily load the bundled `0.2.0` unpacked extension via **Settings → Computer Use → Web and browser → Use the local extension** (or **View install instructions / View update instructions** in **Connection diagnostics**).
+- **Cause**: **Microsoft Edge Add-ons**, **Chrome Web Store**, and **Firefox Add-ons** all serve **`0.2.0`**. An older `0.1.2` install on Chrome/Edge still works for basic single-client tasks, but multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
+- **Fix**: Edge and Chrome (including Brave) users can update directly from Edge Add-ons or Chrome Web Store to **`0.2.0`** (or load the bundled `browser-extension\` folder in developer mode if store access is unavailable); Firefox 142+ users can install **`0.2.0`** directly from [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) or install the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) offline (`#186`, Gecko ID `computer-use-win@computeruse.win`; unsigned ZIP / `about:debugging` is for temporary debugging only).
 
 ### Windows 11 Smart App Control blocking the native host
 
 On Windows 11 systems with Smart App Control enabled, OS policy may block the locally compiled `.NET` `browser-host` executable. Computer Use Win **automatically falls back to the Node-host (`host.mjs`)** bridge so you do not need to disable Smart App Control. If Layer 2 (**Local extension connection**) still flags an error, run the local connection repair action and confirm the DSH runtime (or Node.js 22+ in standalone mode) is intact.
 
-### Portable or non-standard Chromium browsers including Chrome++ (`#159`)
+### Portable or non-standard Chromium browsers including Chrome++ and Brave (`#159`, `#195`/`#196`, `#197`/`#198`)
 
-For Chrome++, Chromium in a custom directory, or a custom `firefox.exe` (`#186`), enter the `.exe` path under **Settings → Computer Use → Web and browser** or click **Register browser** under **Connection diagnostics** Layer 3 (**Browser extension connection**) so Native Messaging Host registration and browser launch both recognize it.
+For Chrome++ (including `version-<arch>.dll` setdll builds detected in `v0.7.2`), Brave (native host automatically registered under Chrome's HKCU key in `v0.7.2`), Chromium in a custom directory, or a custom `firefox.exe` (`#186`), enter the `.exe` path under **Settings → Computer Use → Web and browser** or click **Register browser** under **Connection diagnostics** Layer 3 (**Browser extension connection**) so Native Messaging Host registration and browser launch both recognize it.
 
 ### WSL2 browser connection (NAT vs Mirrored diagnostics card)
 

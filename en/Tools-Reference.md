@@ -1,8 +1,8 @@
 [简体中文](工具参考) | **English**
 
-**Computer Use Win** (`dsh-computer-use-win` `v0.7.1`) provides **26 MCP tools**: 25 action tools plus 1 management tool, `tools`, keeping tool counts and names backward-compatible. This page is an overview; `tools/list` returned by the server is authoritative for each tool's full schema and bounds, see the repository document [MCP tools](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.1/docs/wiki/mcp-tools.md).
+**Computer Use Win** (`dsh-computer-use-win` `v0.7.2`) provides **26 MCP tools**: 25 action tools plus 1 management tool, `tools`, keeping tool counts and names backward-compatible. This page is an overview; `tools/list` returned by the server is authoritative for each tool's full schema and bounds, see the repository document [MCP tools](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.2/docs/wiki/mcp-tools.md).
 
-On **DeepSeek Harness** (DSH) `0.3.0-rc.3+`, each chat chooses either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive): selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~`16.5 KB` official `computer-use:dsh-cua` system prompt section; switching to **DSH Official** hides all plugin tools, prompts, and recall so the two context footprints never stack.
+On **DeepSeek Harness** (DSH) `0.3.0-rc.3` / `0.3.0-rc.4`, each chat chooses either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive): selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~`16.5 KB` official `computer-use:dsh-cua` system prompt section; switching to **DSH Official** hides all plugin tools, prompts, and recall so the two context footprints never stack.
 
 ## Naming
 
@@ -78,7 +78,7 @@ Choose under **Settings → Computer Use → Work mode and tools → Tool loadin
 
 ### `v0.7.0` tool-definition size baseline
 
-`v0.7.1` matches this `v0.7.0` baseline verbatim. Measured with `node test/measure-tool-context.mjs --write` (UTF-16 characters, not model tokens); authoritative data is in [`docs/tool-context-sizes.json`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.1/docs/tool-context-sizes.json) (`version: "0.7.1"`):
+`v0.7.2` matches this `v0.7.0`–`v0.7.1` baseline verbatim. Measured with `node test/measure-tool-context.mjs --write` (UTF-16 characters, not model tokens); authoritative data is in [`docs/tool-context-sizes.json`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.2/docs/tool-context-sizes.json):
 
 | Scenario | Mode | Tools | `tools/list` chars | `instructions` chars |
 |---|---|---:|---:|---:|
@@ -90,11 +90,11 @@ Choose under **Settings → Computer Use → Work mode and tools → Tool loadin
 | Desktop control only | `desktopOnly` | 26 | 38,585 | 1,038 |
 | Both off | `disabled` | 1 | 666 | 0 |
 
-- **DSH `0.3.0-rc.3` mutual-exclusion savings**: selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips ~`16.5 KB` of the official `computer-use:dsh-cua` system prompt section. Setting **Task notes** to **Off** further omits `experience` descriptions.
+- **DSH `0.3.0-rc.3` / `0.3.0-rc.4` mutual-exclusion savings**: selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips ~`16.5 KB` of the official `computer-use:dsh-cua` system prompt section. Setting **Task notes** to **Off** further omits `experience` descriptions.
 
 ### Runtime observation compaction (`v0.7.0`)
 
-In multi-step tasks, per-step observations and screenshots dominate context usage more than static schemas. Introduced in `v0.7.0` and kept in `v0.7.1`:
+In multi-step tasks, per-step observations and screenshots dominate context usage more than static schemas. Introduced in `v0.7.0` and kept in `v0.7.2`:
 
 - **Desktop and browser outline folding**: desktop `detailLevel: "outline"`, linear O(N) pruning, bilingual `focusQuery` subtree expansion, and unchanged static-chrome folding (-69% to -71% on repeat File Explorer/Notepad reads); browser outline compaction (-61.0% on complex pages) with same-document shell folding; lossless `@repeat(N)` homogeneous-sibling folding on both lanes; and `list_windows` noise trimming (-70.7%+).
 - **Whole-response multi-item collection budget**: `batch.collectObservations` traverses multiple same-origin list/email items in one call under a `<10 KiB` UTF-8 budget, keeping short bodies intact, applying 7:3 head+tail truncation to long items, and folding repeated headers/footers.
@@ -104,7 +104,7 @@ In multi-step tasks, per-step observations and screenshots dominate context usag
 
 ## Management tool `tools` (12 operations)
 
-In `v0.7.1`, `windows_computer_use_tools` exposes **12 operations** across four groups:
+In `v0.7.2`, `windows_computer_use_tools` exposes **12 operations** across four groups:
 
 ### 1. Tool discovery and on-demand loading (5)
 
@@ -137,7 +137,7 @@ In `v0.7.1`, `windows_computer_use_tools` exposes **12 operations** across four 
 | `browser_borrow` | Takes `taskId` (1–128 chars), optional `browserId`, and `tabs` (1–20 entries of `{ browserTab \| tabId, access?: "read_only" \| "read_write" }`, default `read_only`) to request user-approved borrowing of already-open non-incognito tabs. Blocks downloads on `read_only` leases and never closes user-owned tabs |
 | `browser_return` | Takes `taskId` (and optional `browserId`) to return all tabs borrowed by that task |
 
-- Both operations are omitted when **Browser control** is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED` (**Computer Use Win Browser Connector `0.2.0`** is live on Microsoft Edge Add-ons and [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) for Firefox 142+ `computer-use-win@computeruse.win`—also available as a signed `.xpi`, with unsigned ZIP/`about:debugging` for temporary debugging only—and in review on Chrome Web Store).
+- Both operations are omitted when **Browser control** is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED` (**Computer Use Win Browser Connector `0.2.0`** is live across Microsoft Edge Add-ons, Chrome Web Store, and [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) for Firefox 142+ `computer-use-win@computeruse.win`—also available as a signed `.xpi`, with unsigned ZIP/`about:debugging` for temporary debugging only).
 
 ### 3. Cross-lane artifact management (4)
 
