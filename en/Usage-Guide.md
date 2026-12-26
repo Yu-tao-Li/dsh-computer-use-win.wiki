@@ -122,7 +122,7 @@ Record an extra **Stop shortcut** with **Add key** on the **Takeover cues and st
 
 ## Per-chat control and engine selection
 
-### Default-on composer switch and mutual exclusion (DSH `0.3.0-rc.3` / `0.3.0-rc.4`)
+### Default-on composer switch and mutual exclusion (DSH `0.3.0-rc.3`–`0.3.0-rc.5`)
 
 Under **Settings → Computer Use → Main switches**, per-chat control splits into **Show control button in chat** and **New chat** (`#190`, `#191`):
 
@@ -130,13 +130,13 @@ Under **Settings → Computer Use → Main switches**, per-chat control splits i
 - **New chat:** Defaults to **Last used** (new chats carry forward the last control state and engine, starting on initially without affecting existing chats), with **Always off** optional. Upgrading to `v0.7.1` runs a one-time migration from legacy `off` or follow-global settings to **Last used** while preserving existing desktop/browser permissions, button-hide preferences, and explicit per-chat choices—and never resets later changes back to **Always off**.
 - **Default control engine** (`desktopEngine`, default `wincu`) appears as a segmented switcher (`#205`, `#233`) when DSH built-in Computer Use coexists or is selected.
 
-Because DSH `0.3.0-rc.3` and `0.3.0-rc.4` enable built-in Computer Use by default, each chat chooses **one engine only**—either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive):
+Because DSH `0.3.0-rc.3` through `0.3.0-rc.5` enable built-in Computer Use by default, each chat chooses **one engine only**—either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive):
 
 - **Top-level master toggle (`Computer Use`) states:** `On`, `No control enabled` (`No lane selected`), `Off`, `Inactive`.
 - **Selecting CUWin Plugin:** Automatically hides official `cua_run_code`/`cua` tools and the ~16.5 KB official prompt without editing official config, and exposes separate **Desktop control** and **Browser control** sub-switches. Turning off both sub-switches keeps the menu open so you can turn either control back on directly.
 - **Switching to DSH Official:** Pauses and hides all Computer Use Win tools, prompts, task note recall, and plugin-only quick actions while remembering your previous selection across reloads and restarts (without ever re-enabling globally disabled controls). If official Computer Use is disabled in DSH, the switch displays **Inactive** explicitly instead of falling back to the plugin.
 - **`WCU_ENGINE_BUSY` scope:** Only blocks overlapping cross-engine tool calls within the same chat session while a tool call from the previous engine is still running; it does not lock the whole turn or prevent clicking the engine switch.
-- **Chat preset note:** DSH `0.3.0-rc.4`'s built-in **Chat** preset allows web search only—switch to a standard or agent mode for Computer Use.
+- **Chat preset note:** DSH `0.3.0`'s (`0.3.0-rc.3`–`0.3.0-rc.5`) built-in **Chat** preset allows web search only—switch to a standard or agent mode for Computer Use.
 
 Other options:
 

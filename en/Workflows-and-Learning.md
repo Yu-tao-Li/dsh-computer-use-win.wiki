@@ -1,6 +1,6 @@
 [简体中文](固定工作流与自我学习) | **English**
 
-Repeatable browser, desktop, or cross-lane procedures can be saved as **workflows** and replayed with one sentence or one click. Common read-only public-site lookups are covered out of the box by built-in **site recipes**. **Task notes** save short local notes per app or site for future turns. Updated for `v0.7.2`; everything stays on this PC (isolated per `WCU_HARNESS_ID` in standalone MCP clients).
+Repeatable browser, desktop, or cross-lane procedures can be saved as **workflows** and replayed with one sentence or one click. Common read-only public-site lookups are covered out of the box by built-in **site recipes**. **Task notes** save short local notes per app or site for future turns. Updated for `v0.7.3`; everything stays on this PC (isolated per `WCU_HARNESS_ID` in standalone MCP clients).
 
 ## Saved workflows (`v0.7.0` / `version: 2`)
 
@@ -107,7 +107,7 @@ Workflows and drafts live in `test-cases` (`WCU_TEST_CASE_DIR`), local/override 
 
 ## Historical upgrade note (0.6.10 → 0.6.11+)
 
-If you are upgrading directly from `0.6.10` or earlier to `0.6.11+` (including `v0.7.0`–`v0.7.2`), note that `0.6.11` rewrote the concurrency lock of the note store. To avoid old and new locks writing note files at the same time:
+If you are upgrading directly from `0.6.10` or earlier to `0.6.11+` (including `v0.7.0`–`v0.7.3`), note that `0.6.11` rewrote the concurrency lock of the note store. To avoid old and new locks writing note files at the same time:
 
 1. Before upgrading, **fully quit the old DSH Desktop** (right-click the tray icon → Quit) and make sure no `server.mjs` process remains.
 2. The note store requires a local file system that supports hard links (for example, a local NTFS drive).

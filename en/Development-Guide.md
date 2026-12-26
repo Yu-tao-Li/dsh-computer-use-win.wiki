@@ -48,7 +48,7 @@ The plugin has no third-party runtime dependencies. `npm ci` installs test-only 
 
 ## Tests
 
-- `npm test` runs each suite in its own process and temporary directory. `v0.7.2` contains **293** isolated suites (run `node test/run-tests.mjs --list` to print all suite names) and checks full parity across all **1,326** locale keys in `client/strings/en.json` and `zh.json`.
+- `npm test` runs each suite in its own process and temporary directory. `v0.7.3` contains **297** isolated suites (run `node test/run-tests.mjs --list` to print all suite names) and checks full parity across all **1,341** locale keys in `client/strings/en.json` and `zh.json`.
 - Isolated suites send no real mouse or keyboard input; UI suites open and close only their own fixture windows. The one check that sends real input, `test/input-hold-live.mjs`, runs separately.
 - To run specific suites, pass a comma-separated list in `WCU_TEST_SUITES`:
 
@@ -67,7 +67,7 @@ The plugin has no third-party runtime dependencies. `npm ci` installs test-only 
 
 ## CI
 
-GitHub Actions runs **26 jobs** on `windows-latest` (10 host-integration jobs + 16 desktop regression shards), defined in [`.github/workflows/ci.yml`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.2/.github/workflows/ci.yml).
+GitHub Actions runs **27 jobs** on `windows-latest` (11 host-integration jobs + 16 desktop regression shards), defined in [`.github/workflows/ci.yml`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.3/.github/workflows/ci.yml).
 
 **`selftest` desktop shards (16 jobs)**: runs 8 parallel shards (`WCU_TEST_SHARD` `1/8` through `8/8`, planned by `test/ci-shards.mjs`) under both Windows PowerShell 5.1 (`powershell.exe`) and PowerShell 7 (`pwsh.exe`):
 
@@ -80,7 +80,7 @@ GitHub Actions runs **26 jobs** on `windows-latest` (10 host-integration jobs + 
 
 **`host-integration` matrix (10 jobs)**: installs real host fixtures and verifies compatibility metadata, real MCP bridge approvals, settings matrices, conversation replay, engine mutual exclusion, task-note recall, and the plugin hub across these 10 DSH versions:
 
-`0.1.0-rc.6`, `0.1.0-rc.7`, `0.2.1-rc.2`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5`, `0.3.0-alpha.1`, `0.3.0-rc.2`, `0.3.0-rc.3`, `0.3.0-rc.4`
+`0.1.0-rc.6`, `0.1.0-rc.7`, `0.2.1-rc.2`, `0.2.2-rc.1`, `0.2.2-rc.3`, `0.2.2-rc.5`, `0.3.0-alpha.1`, `0.3.0-rc.2`, `0.3.0-rc.3`, `0.3.0-rc.4`, `0.3.0-rc.5`
 
 ## Releasing
 
@@ -89,7 +89,7 @@ GitHub Actions runs **26 jobs** on `windows-latest` (10 host-integration jobs + 
 3. Run `npm pack --dry-run --json --ignore-scripts` to confirm only allowlisted runtime files are packaged with no test artifacts, credentials, or local machine paths.
 4. Push a `vX.Y.Z` tag. The release workflow runs full CI on that commit first, then publishes to npm with npm trusted publishing (OIDC with provenance) and attaches the npm tgz to the GitHub Release.
 
-The full checklist and plugin market listing process are in [PUBLISH.md](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.2/PUBLISH.md).
+The full checklist and plugin market listing process are in [PUBLISH.md](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.3/PUBLISH.md).
 
 ## Development conventions
 
@@ -100,7 +100,7 @@ The full checklist and plugin market listing process are in [PUBLISH.md](https:/
 - **Safety first and no local path leaks**: route new actions through `mcp/policy.mjs` (including `hardGate` rules enforced under Full Access) and `mcp/camel-taint.mjs`, never bypass stop, read-only, or disabled states, and never commit personal profiles or local machine paths.
 - **Evidence-backed outcomes**: report unified four-state `v7` outcomes (`confirmed`, `unconfirmed`, `pending`, `rejected`); dispatched input alone never proves business completion without observation or assertions.
 
-Background, pitfalls, and performance notes are in [docs/dev-notes.md](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.2/docs/dev-notes.md) (Chinese).
+Background, pitfalls, and performance notes are in [docs/dev-notes.md](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.3/docs/dev-notes.md) (Chinese).
 
 ## Related pages
 

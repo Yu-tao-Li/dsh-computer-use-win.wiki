@@ -1,6 +1,6 @@
 [简体中文](工作方式与虚拟机) | **English**
 
-**Computer Use Win** (`v0.7.2`, 2026-12-22) can work in the background on your desktop, take over the foreground, or work inside a virtual machine. Switch under **DeepSeek Harness** (DSH) **Settings → Computer Use → Work mode and tools → Desktop mode** (or via `wcu-settings web --harness <id>` for standalone AI clients); changes take effect immediately without a restart.
+**Computer Use Win** (`v0.7.3`, 2026-12-26) can work in the background on your desktop, take over the foreground, or work inside a virtual machine. Switch under **DeepSeek Harness** (DSH) **Settings → Computer Use → Work mode and tools → Desktop mode** (or via `wcu-settings web --harness <id>` for standalone AI clients); changes take effect immediately without a restart.
 
 ## Three desktop modes
 

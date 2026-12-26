@@ -1,8 +1,8 @@
 [简体中文](工具参考) | **English**
 
-**Computer Use Win** (`dsh-computer-use-win` `v0.7.2`) provides **26 MCP tools**: 25 action tools plus 1 management tool, `tools`, keeping tool counts and names backward-compatible. This page is an overview; `tools/list` returned by the server is authoritative for each tool's full schema and bounds, see the repository document [MCP tools](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.2/docs/wiki/mcp-tools.md).
+**Computer Use Win** (`dsh-computer-use-win` `v0.7.3`) provides **26 MCP tools**: 25 action tools plus 1 management tool, `tools`, keeping tool counts and names backward-compatible. This page is an overview; `tools/list` returned by the server is authoritative for each tool's full schema and bounds, see the repository document [MCP tools](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.3/docs/wiki/mcp-tools.md).
 
-On **DeepSeek Harness** (DSH) `0.3.0-rc.3` / `0.3.0-rc.4`, each chat chooses either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive): selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~`16.5 KB` official `computer-use:dsh-cua` system prompt section; switching to **DSH Official** hides all plugin tools, prompts, and recall so the two context footprints never stack.
+On **DeepSeek Harness** (DSH) `0.3.0-rc.3`–`0.3.0-rc.5`, each chat chooses either **CUWin Plugin** or **DSH Official** (strictly mutually exclusive): selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~`16.5 KB` official `computer-use:dsh-cua` system prompt section; switching to **DSH Official** hides all plugin tools, prompts, and recall so the two context footprints never stack.
 
 ## Naming
 
@@ -18,13 +18,13 @@ The **Essentials** column marks the 12 tools in the **Essentials** (`lite`) pres
 
 | Tool | Settings name | What it does | Essentials |
 |---|---|---|---|
-| `health` | Check connection | Checks desktop/browser lane status, monitor DPI layout, and failsafe configuration | |
+| `health` | Check connection | Checks desktop/browser lane status, monitor DPI layout, and failsafe configuration (does not mutate turn plan tracking in `v0.7.3`) | |
 | `snapshot` | Screen and controls | Captures image and UI controls together; supports `detailLevel: "outline"`, `focusQuery`, `scope: "web_content"`, `viewMode: "content"` (merging same-origin `<iframe>` body text), `grid: "coords"`, and `#32770` `nativeDialog` | |
 | `accessibility_tree` | Read UI controls | Reads window or page control structure; supports `outline`, incremental `treeDeltaBase`, and `viewMode: "content"` same-origin `<iframe>` merging | |
 | `find` | Find controls | Finds controls by text or type (automatic OCR fallback when desktop UIA is sparse) | ✓ |
 | `element_info` | Inspect a control | Reads properties by `elementId` or coordinate `(x, y)`, including nearby interactive items, cursor kind, and bounded table/Office COM excerpts | |
 | `ocr` | Read screen text | Recognizes text and physical screen coordinates, with optional normalized `region` crop (desktop only) | ✓ |
-| `screenshot` | Take a screenshot | Captures a window, monitor, desktop, or tab; supports `elementId` + `padding` crops, `clip` + `zoom` (1–4×), `grid: "coords"` coordinate rulers, and exact frame-hash `skipIfUnchanged` | ✓ |
+| `screenshot` | Take a screenshot | Captures a window, monitor, desktop, or tab; supports `elementId` + `padding` crops, `clip` + `zoom` (1–4×), `grid: "coords"` coordinate rulers, exact frame-hash `skipIfUnchanged`, and (in `v0.7.3`, `#235`/`#237`) per-monitor HDR DXGI FP16 tone-mapped capture to sRGB | ✓ |
 
 ### Mouse and keyboard
 
@@ -76,25 +76,25 @@ Choose under **Settings → Computer Use → Work mode and tools → Tool loadin
 - Tools you turn off do not appear in `tools/list`, and direct calls return `TOOL_DISABLED_IN_SETTINGS`. The agent cannot re-enable them through `tools`.
 - Switching presets keeps your custom ticks, and changes take effect after the current action finishes.
 
-### `v0.7.0` tool-definition size baseline
+### `v0.7.3` tool-definition size baseline
 
-`v0.7.2` matches this `v0.7.0`–`v0.7.1` baseline verbatim. Measured with `node test/measure-tool-context.mjs --write` (UTF-16 characters, not model tokens); authoritative data is in [`docs/tool-context-sizes.json`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.2/docs/tool-context-sizes.json):
+Measured with `node test/measure-tool-context.mjs --write` (UTF-16 characters, not model tokens; `full` stays at 26 tools, +6 `tools/list` chars and +20 `instructions` chars vs. `v0.7.2`); authoritative data is in [`docs/tool-context-sizes.json`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/v0.7.3/docs/tool-context-sizes.json):
 
 | Scenario | Mode | Tools | `tools/list` chars | `instructions` chars |
 |---|---|---:|---:|---:|
-| All | `full` | 26 | 43,281 | 1,968 |
-| Essentials | `lite` | 12 | 24,247 | 1,968 |
-| On demand | `lazy` | 1 | 1,785 | 2,166 |
+| All | `full` | 26 | 43,287 | 1,988 |
+| Essentials | `lite` | 12 | 24,253 | 1,988 |
+| On demand | `lazy` | 1 | 1,785 | 2,186 |
 | Browser control only | `browserOnly` | 23 | 31,944 | 1,339 |
 | Browser control only + On demand | `browserOnlyLazy` | 1 | 1,493 | 1,533 |
-| Desktop control only | `desktopOnly` | 26 | 38,585 | 1,038 |
+| Desktop control only | `desktopOnly` | 26 | 38,651 | 1,155 |
 | Both off | `disabled` | 1 | 666 | 0 |
 
-- **DSH `0.3.0-rc.3` / `0.3.0-rc.4` mutual-exclusion savings**: selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips ~`16.5 KB` of the official `computer-use:dsh-cua` system prompt section. Setting **Task notes** to **Off** further omits `experience` descriptions.
+- **DSH `0.3.0-rc.3`–`0.3.0-rc.5` mutual-exclusion savings**: selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips ~`16.5 KB` of the official `computer-use:dsh-cua` system prompt section. Setting **Task notes** to **Off** further omits `experience` descriptions.
 
-### Runtime observation compaction (`v0.7.0`)
+### Runtime observation compaction (`v0.7.0`–`v0.7.3`)
 
-In multi-step tasks, per-step observations and screenshots dominate context usage more than static schemas. Introduced in `v0.7.0` and kept in `v0.7.2`:
+In multi-step tasks, per-step observations and screenshots dominate context usage more than static schemas. Introduced in `v0.7.0` and kept in `v0.7.3`:
 
 - **Desktop and browser outline folding**: desktop `detailLevel: "outline"`, linear O(N) pruning, bilingual `focusQuery` subtree expansion, and unchanged static-chrome folding (-69% to -71% on repeat File Explorer/Notepad reads); browser outline compaction (-61.0% on complex pages) with same-document shell folding; lossless `@repeat(N)` homogeneous-sibling folding on both lanes; and `list_windows` noise trimming (-70.7%+).
 - **Whole-response multi-item collection budget**: `batch.collectObservations` traverses multiple same-origin list/email items in one call under a `<10 KiB` UTF-8 budget, keeping short bodies intact, applying 7:3 head+tail truncation to long items, and folding repeated headers/footers.
@@ -104,7 +104,7 @@ In multi-step tasks, per-step observations and screenshots dominate context usag
 
 ## Management tool `tools` (12 operations)
 
-In `v0.7.2`, `windows_computer_use_tools` exposes **12 operations** across four groups:
+In `v0.7.3`, `windows_computer_use_tools` exposes **12 operations** across four groups:
 
 ### 1. Tool discovery and on-demand loading (5)
 
@@ -137,7 +137,7 @@ In `v0.7.2`, `windows_computer_use_tools` exposes **12 operations** across four 
 | `browser_borrow` | Takes `taskId` (1–128 chars), optional `browserId`, and `tabs` (1–20 entries of `{ browserTab \| tabId, access?: "read_only" \| "read_write" }`, default `read_only`) to request user-approved borrowing of already-open non-incognito tabs. Blocks downloads on `read_only` leases and never closes user-owned tabs |
 | `browser_return` | Takes `taskId` (and optional `browserId`) to return all tabs borrowed by that task |
 
-- Both operations are omitted when **Browser control** is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED` (**Computer Use Win Browser Connector `0.2.0`** is live across Microsoft Edge Add-ons, Chrome Web Store, and [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) for Firefox 142+ `computer-use-win@computeruse.win`—also available as a signed `.xpi`, with unsigned ZIP/`about:debugging` for temporary debugging only).
+- Both operations are omitted when **Browser control** is disabled. Older `0.1.2` extensions return `BROWSER_EXTENSION_UPGRADE_REQUIRED` (**Computer Use Win Browser Connector `0.2.1`** is live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) for Firefox 142+ `computer-use-win@computeruse.win`—also available as a signed `.xpi`, with unsigned ZIP/`about:debugging` for temporary debugging only—and rolling out on Microsoft Edge Add-ons and the Chrome Web Store, where `0.2.0` remains compatible with `v0.7.3`).
 
 ### 3. Cross-lane artifact management (4)
 
@@ -195,6 +195,7 @@ In `v0.7.2`, `windows_computer_use_tools` exposes **12 operations** across four 
 - **Element cropping**: `elementId` with optional `padding` crops directly around a desktop or browser element (mutually exclusive with `fullPage`/`gridCell`); `clip` + `zoom` (1–4×) provides lossless ROI zoom.
 - **Pixel coordinate grid `grid: "coords"` (`#165`)**: draws translucent pixel-coordinate ruler lines (`gridStep` 4–1000 default 50, `gridMajorStep` 4–4000 default 200, `gridLabels` default `true`, 400 lines/axis union cap prioritizing major lines) for pure-bitmap windows (VMware, Hyper-V, VirtualBox, RDP, VNC) or browser viewports. Drawn only on the PNG returned to the model (never fed to OCR/`vision`) and live-masks visible password/OTP fields even on a first direct screenshot.
 - **Exact frame-hash dedup**: `skipIfUnchanged: true` skips image bytes when the exact frame hash matches the previous capture, attaching 64-bit `dHash` similarity metadata.
+- **Per-monitor HDR DXGI FP16 tone mapping (`v0.7.3`, `#235`/`#237`)**: detects true Windows HDR monitors individually (`IDXGIOutput6::GetDesc1`, distinguishing HDR from Win11 ACM SDR) with SDR content white-level calibration, captures FP16 linear frames via DXGI `DuplicateOutput1` on demand only for confirmed HDR displays (replacing only HDR regions in multi-monitor captures), suppresses the washed-out HDR warning on success, and enforces fresh privacy-curtain, credential-window, and topology (`WCU_DISPLAY_TOPOLOGY_CHANGED`) checks.
 
 ### Same-origin `<iframe>` body merging (`viewMode: "content"`)
 
@@ -219,7 +220,9 @@ On browser `snapshot` and `accessibility_tree`, `viewMode: "content"` extracts D
 
 `batch` runs 1–20 steps in one explicit desktop window or connected browser tab (Chromium or Firefox extension), supporting `click`, `double_click`, `move`, `drag`, `scroll`, `type_text`, `keypress`, `focus`, `invoke`, `set_value`, `wait`, `expect`, `scroll_until`, `backtrack`, and `bridge_wait_dialog`.
 
-### Key execution and guard features (`v0.7.0`)
+### Key execution and guard features (`v0.7.0`–`v0.7.3`)
+
+- **Same-window desktop `batch` (`v0.7.3`, `#238`/`#245`)**: chains 1–20 steps inside one desktop window (find, click, input, tab switches, waits, and value readbacks) with `target.within` scoped lookups and `expect` state checks. Stops immediately on ambiguous targets, unmet checks, or interrupting modal dialogs and reports completed steps without automatically rolling them back; submissions, sends, deletions, payments, and app launches remain separate calls.
 
 - **Whole-plan pre-validation**: validates schemas, settings restrictions, and CaMeL taint checks before the first action; stops on error, cancellation, or uncertain dispatch while keeping the completed prefix.
 - **Read-only multi-item collection (`collectObservations: "content" | "outline"`)**: traverses multiple same-origin list or email items in a single browser call (supporting `Alt+ArrowLeft`/`Alt+ArrowRight` history navigation) under a `<10 KiB` UTF-8 budget, forbidding writes, downloads, and cross-origin transitions.

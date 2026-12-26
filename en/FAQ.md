@@ -6,11 +6,11 @@ For specific errors, see [Troubleshooting](Troubleshooting) and [Error Codes](Er
 
 ### What does this plugin do?
 
-**Computer Use Win** (`dsh-computer-use-win`, `v0.7.2`, 2026-12-22) lets DeepSeek Harness (DSH) and 22+ other Windows AI clients (any MCP-compatible client can connect via `wcu-mcp`) read and operate your Windows desktop apps and web pages: inspect controls, click, type, switch windows, fill web forms, bridge verified files and snippets between desktop and browser, and confirm each step. It is open source under the MIT license and adapted from [cgissing/windows-computer-use](https://github.com/cgissing/windows-computer-use).
+**Computer Use Win** (`dsh-computer-use-win`, `v0.7.3`, 2026-12-26) lets DeepSeek Harness (DSH) and multiple other Windows AI clients (any MCP-compatible client can connect via `wcu-mcp`) read and operate your Windows desktop apps and web pages: inspect controls, click, type, switch windows, fill web forms, bridge verified files and snippets between desktop and browser, and confirm each step. It is open source under the MIT license and adapted from [cgissing/windows-computer-use](https://github.com/cgissing/windows-computer-use).
 
-### How does CUWin Plugin work with DSH `0.3.0-rc.4`'s built-in Computer Use?
+### How does CUWin Plugin work with DSH `0.3.0-rc.5`'s built-in Computer Use?
 
-DSH `0.3.0-rc.3` and `0.3.0-rc.4` enable built-in Computer Use by default. Starting in `v0.7.0`, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run simultaneously:
+DSH `0.3.0-rc.3` through `0.3.0-rc.5` enable built-in Computer Use by default. Starting in `v0.7.0`, **CUWin Plugin** and **DSH Official** are **strictly mutually exclusive (choose one per chat)** and never run simultaneously:
 
 - The neutral composer button beside the message box is shown by default; starting in `v0.7.1`, **New chat** defaults to **Last used** (initially on with **CUWin Plugin** `desktopEngine: "wincu"`, with a one-time upgrade migration from legacy `off` / follow-global settings). You can switch per chat at any time, or choose **Hide composer button…** in its menu to hide the entry across all chats without changing permissions or engine selection (restore anytime under **Settings → Computer Use → Main switches → Show control button in chat**).
 - Selecting **CUWin Plugin** hides official `cua_run_code`/`cua` tools and strips the ~16.5 KB `computer-use:dsh-cua` system prompt section via `tools.guard` and `system-prompt/assemble` without editing official settings (uninstalling restores official CUA cleanly).
@@ -18,9 +18,9 @@ DSH `0.3.0-rc.3` and `0.3.0-rc.4` enable built-in Computer Use by default. Start
 
 For a side-by-side comparison of technical focus, see [discussion #175](https://github.com/Yu-tao-Li/dsh-computer-use-win/discussions/175) (Chinese).
 
-### Why are Computer Use tools unavailable in DSH `0.3.0-rc.4`'s Chat preset?
+### Why are Computer Use tools unavailable in DSH `0.3.0`'s Chat preset?
 
-DSH `0.3.0-rc.4`'s built-in **Chat** preset allows web search only. Switch to a standard or agent mode to use Computer Use.
+DSH `0.3.0`'s (`0.3.0-rc.3`–`0.3.0-rc.5`) built-in **Chat** preset allows web search only. Switch to a standard or agent mode to use Computer Use.
 
 ### Why does turning off both Desktop and Browser under CUWin Plugin show "No lane selected" and keep the menu open?
 
@@ -28,7 +28,7 @@ Under **CUWin Plugin**, Desktop and Browser can be toggled independently. The to
 
 ### Can I use it outside DSH? Which Windows AI clients are supported?
 
-Yes. `v0.7.2` ships **22 curated Windows AI client presets** (and works with any MCP client via `wcu-mcp`) from the single `dsh-computer-use-win` package—providing the local `stdio` MCP server (`wcu-mcp`), local Web Settings UI (**`wcu-settings web --harness <id>`**), and on-demand setup CLI (`wcu-install`, strictly dormant by default until explicitly run):
+Yes. `v0.7.3` ships **22 curated Windows AI client presets** (and works with any MCP client via `wcu-mcp`) from the single `dsh-computer-use-win` package—providing the local `stdio` MCP server (`wcu-mcp`), local Web Settings UI (**`wcu-settings web --harness <id>`**), and on-demand setup CLI (`wcu-install`, strictly dormant by default until explicitly run):
 
 - **Snippet-only clients (`snippet_only`, 15)**: **Antigravity** (`antigravity`, also supporting `wcu-install plugin antigravity --prefer-external-browser on` to install the native plugin and prefer your external browser), `openclaw`, `workbuddy` (CodeBuddy), `trae`, `qoder`, `opencode`, `zcode`, `kimi-code`, `autoclaw`, `lobsterai`, `hermes`, `goose`, `kilocode`, `copilot`, and more; the overlay also recognizes QwenWork (`qwen-work`) and Doubao Work (`doubao-work`).
 - **Auto-merge JSON clients (7)**: `cursor`, `vscode`, `gemini-cli`, `windsurf`, `cline`, and 2 additional JSON clients (run `wcu-install list` for the full ID table).
@@ -93,8 +93,8 @@ Apps running as administrator and UAC prompts are out of reach. See the reposito
 Current distribution status for **Computer Use Win Browser Connector** `0.2.0`:
 
 - **Microsoft Edge Add-ons**: **`0.2.0` is live** for direct install or update.
-- **Chrome Web Store**: **`0.2.0` is live** for direct install or update (also works on Brave, `#197`/`#198`; offline Chromium ZIP stays pinned to `v0.7.1/dsh-computer-use-win-extension-0.2.0.zip`, and `v0.7.2`'s bundled developer-mode `browser-extension\` folder also includes the `#189` Activity history view).
-- **Firefox 142+ (added in `v0.7.1`, `#186`)**: MV3 add-on **`0.2.0`** (Gecko ID `computer-use-win@computeruse.win`) is **live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** and also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for persistent offline install (unsigned ZIP / `about:debugging` is for temporary debugging only).
+- **Chrome Web Store & Edge Add-ons**: **`0.2.1`** is rolling out via store review while **`0.2.0` remains live and compatible with `v0.7.3`** (also works on Brave, `#197`/`#198`; offline Chromium ZIP is available at `v0.7.3/dsh-computer-use-win-extension-0.2.1.zip`, and `v0.7.3`'s bundled developer-mode `browser-extension\` folder includes `0.2.1` with `#189` Activity history).
+- **Firefox 142+ (`#186`, `#246`/`#247`, `#249`)**: MV3 add-on **`0.2.1`** (Gecko ID `computer-use-win@computeruse.win`) is **live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** and also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5472261/computer_use_win-0.2.1.xpi) for persistent offline install (unsigned ZIP / `about:debugging` is for temporary debugging only; `v0.7.3` also detects official Firefox installed in non-default local drive folders automatically).
 
 Compatibility and capabilities:
 
@@ -107,7 +107,7 @@ See [Browser Use](Browser-Use).
 
 **Yes, via two distinct paths:**
 
-1. **Firefox 142+ Browser Connector `0.2.0` (added in `v0.7.1`, `#186`)**: the MV3 **Computer Use Win Browser Connector** add-on (Gecko ID `computer-use-win@computeruse.win`) connects directly to your visible, signed-in Firefox tabs. Install `0.2.0` from [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) or install the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) offline for persistent use (unsigned ZIP / `about:debugging` is for temporary debugging only and resets on restart). It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Demo recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages (`addons.mozilla.org`, `accounts.firefox.com`), and reports `trustedClick: false` for synthetic WebExtension events.
+1. **Firefox 142+ Browser Connector `0.2.1` (`#186`, `#246`/`#247`, `#249`)**: the MV3 **Computer Use Win Browser Connector** add-on (Gecko ID `computer-use-win@computeruse.win`) connects directly to your visible, signed-in Firefox tabs (starting in `v0.7.3`, official Firefox installed in non-default folders such as `D:\Firefox` is detected automatically). Install `0.2.1` from [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) or install the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5472261/computer_use_win-0.2.1.xpi) offline for persistent use (unsigned ZIP / `about:debugging` is for temporary debugging only and resets on restart). It provides a 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics**; no Demo recording), declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`), blocks restricted Mozilla pages (`addons.mozilla.org`, `accounts.firefox.com`), and reports `trustedClick: false` for synthetic WebExtension events.
 2. **Dedicated DSH browser (experimental headless WebDriver BiDi)**: separate from the Firefox extension above, this background-only lane runs headless with no per-site sign-in allowlist isolation. If a site requires native `isTrusted` clicks or demo recording, use Chrome/Edge or the dedicated lane.
 
 ### Are portable or non-standard Chromium browsers like Chrome++ supported?
@@ -130,17 +130,17 @@ Yes. Click **Create workflow draft** on a completed turn summary (or send `/winc
 
 ### Do the tools take up a lot of context?
 
-You can pick a tool loading preset. Exact `v0.7.0`–`v0.7.2` measurements from `docs/tool-context-sizes.json`:
+You can pick a tool loading preset. Exact `v0.7.3` measurements from `docs/tool-context-sizes.json`:
 
 | Preset | Tools | `tools/list` (UTF-16 chars) | `instructions` (UTF-16 chars) |
 |---|---:|---:|---:|
-| `full` (**All**, default) | 26 | 43,281 | 1,968 |
-| `lite` (**Essentials**) | 12 | 24,247 | 1,968 |
-| `lazy` (**On demand**) | 1 | 1,785 | 2,166 |
+| `full` (**All**, default) | 26 | 43,287 | 1,988 |
+| `lite` (**Essentials**) | 12 | 24,253 | 1,988 |
+| `lazy` (**On demand**) | 1 | 1,785 | 2,186 |
 | `browserOnly` (**Browser control** only) | 23 | 31,944 | 1,339 |
-| `desktopOnly` (**Desktop control** only) | 26 | 38,585 | 1,038 |
+| `desktopOnly` (**Desktop control** only) | 26 | 38,651 | 1,155 |
 
-In addition, selecting **CUWin Plugin** on DSH `0.3.0-rc.4` strips the ~16.5 KB official CUA prompt so the two prompts never stack, and runtime compaction (static-chrome outline folding, `@repeat(N)` sibling folding, `observeAfter` inline deltas, and `batch.collectObservations` under a `<10 KiB` whole-response budget) keeps per-turn payloads small. See [Tools Reference](Tools-Reference#loading-presets-and-context-budget).
+In addition, selecting **CUWin Plugin** on DSH `0.3.0-rc.3`–`0.3.0-rc.5` strips the ~16.5 KB official CUA prompt so the two prompts never stack, and runtime compaction (static-chrome outline folding, `@repeat(N)` sibling folding, `observeAfter` inline deltas, and `batch.collectObservations` under a `<10 KiB` whole-response budget) keeps per-turn payloads small. See [Tools Reference](Tools-Reference#loading-presets-and-context-budget).
 
 ### Will screenshots flood the chat?
 
@@ -154,7 +154,7 @@ UI reading, OCR, icon detection, screenshots, and input all run on the Windows d
 
 ### Could it pay for or delete something on its own?
 
-Even under DSH's **Full Access** preset, `v0.7.2` enforces Class A password/OTP/payment human blind takeover, desktop high-risk `hardGate` (such as `Shift+Delete`, destructive terminal commands, and admin/script hosts), CaMeL cross-origin taint and secret-egress blocking, and Computer Use Win Browser Connector `0.2.0` site approvals and Class B 6-factor confirmations. Because automated checks still cannot infer the business meaning of every ordinary web button, state "confirm with me first" in your prompt for sends, payments, or deletions, and run risky work in a sandbox or VM. See [Two layers of confirmation](Safety-and-Privacy#two-layers-of-confirmation).
+Even under DSH's **Full Access** preset, `v0.7.3` enforces Class A password/OTP/payment human blind takeover, desktop high-risk `hardGate` (such as `Shift+Delete`, destructive terminal commands, and admin/script hosts), CaMeL cross-origin taint and secret-egress blocking, and Computer Use Win Browser Connector `0.2.0+` site approvals and Class B 6-factor confirmations. Because automated checks still cannot infer the business meaning of every ordinary web button, state "confirm with me first" in your prompt for sends, payments, or deletions, and run risky work in a sandbox or VM. See [Two layers of confirmation](Safety-and-Privacy#two-layers-of-confirmation).
 
 ### Are passwords recorded?
 

@@ -1,6 +1,6 @@
 [简体中文](独立-MCP-与环境变量) | **English**
 
-In addition to native **DeepSeek Harness** (DSH) integration, Computer Use Win (`dsh-computer-use-win` `v0.7.2`) is a zero-third-party-dependency local `stdio` MCP server supporting **22+ Windows AI Harnesses** — including **Antigravity**, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, as well as OpenCode, Windsurf, Cline, VS Code, Gemini CLI, ZCode, Kimi Code, AutoClaw, LobsterAI, Hermes Agent, Goose, Kilo Code, GitHub Copilot, and any local `stdio` MCP client.
+In addition to native **DeepSeek Harness** (DSH) integration, Computer Use Win (`dsh-computer-use-win` `v0.7.3`) is a zero-third-party-dependency local `stdio` MCP server supporting **multiple Windows AI Harnesses** — including **Antigravity**, OpenClaw, Cursor, WorkBuddy, TRAE, Qoder, as well as OpenCode, Windsurf, Cline, VS Code, Gemini CLI, ZCode, Kimi Code, AutoClaw, LobsterAI, Hermes Agent, Goose, Kilo Code, GitHub Copilot, and any local `stdio` MCP client.
 
 This page covers the single-package layout and default isolation guarantee, multi-harness setup (`wcu-install`), standalone settings and per-instance stop (`wcu-settings`), differences from running in DSH, and environment variables. For full bilingual prompts and setup notes, see [`docs/multi-harness.md`](https://github.com/Yu-tao-Li/dsh-computer-use-win/blob/main/docs/multi-harness.md).
 
@@ -8,7 +8,7 @@ This page covers the single-package layout and default isolation guarantee, mult
 
 Requirements: Windows 10/11 and Node.js 22 or newer.
 
-- **One npm package (`dsh-computer-use-win@0.7.2`)**: ships the DSH plugin together with three CLI commands—`wcu-mcp` (local `stdio` MCP server, `mcp/server.mjs`), `wcu-settings` (standalone settings and recovery, `mcp/settings-web.mjs`), and `wcu-install` (setup helper and Antigravity templates for 22+ Windows AI harnesses).
+- **One npm package (`dsh-computer-use-win@0.7.3`)**: ships the DSH plugin together with three CLI commands—`wcu-mcp` (local `stdio` MCP server, `mcp/server.mjs`), `wcu-settings` (standalone settings and recovery, `mcp/settings-web.mjs`), and `wcu-install` (setup helper and Antigravity templates for multiple Windows AI harnesses).
 - **Strictly dormant by default**: bundled multi-harness adapters and templates are **never loaded, never probe installed software, make zero network requests, and never write external configs** when installing the plugin, starting DeepSeek Harness, starting MCP, opening Settings, or expanding the bottom **Configure other AI clients** card (`22 presets · Any MCP`). They run only when you explicitly invoke `wcu-install` or `wcu-settings web --harness <id>`.
 
 Install globally with one command so volatile `_npx` cache paths are avoided; future `npm install -g dsh-computer-use-win@latest` upgrades all configured clients in place after restart without editing any client config:
@@ -41,7 +41,7 @@ Any local `stdio` MCP client can also invoke the globally installed `wcu-mcp` bi
 
 > Using `npx -y dsh-computer-use-win` still works for quick trials, but global installation is recommended for stable paths and in-place upgrades.
 
-## Multi-harness setup (`wcu-install`, 22+ Windows AI Harnesses)
+## Multi-harness setup (`wcu-install`, multiple Windows AI Harnesses)
 
 `wcu-install` separates stable single-schema JSON configs from complex formats so it never performs lossy rewrites:
 
@@ -122,16 +122,15 @@ wcu-settings check-update
 | Standalone Web UI **Environment check** (**Recheck**) / **`wcu-settings doctor`** | Static local environment & permissions | Checks Node.js (`>=22`), local desktop helper files, client settings state, and extension connection files (optional) — **distinct from live browser connection diagnostics**; CLI `wcu-settings doctor` also reports named-pipe elevation status |
 | **`wcu-install doctor`** | Standalone client setup configs | Checks installed MCP client configuration files, manifests, and setup status |
 
-### Automatic Browser Connector (`0.2.0`) connection in standalone mode
+### Automatic Browser Connector (`0.2.0` / `0.2.1`) connection in standalone mode
 
 When the per-user Native Messaging host for **Computer Use Win Browser Connector** is already registered (`browser-host/secret` present with no symlinks/junctions), standalone `wcu-mcp` automatically discovers and connects to the shared per-user Named Pipe Broker (set `WCU_BROWSER_EXTENSION=0` to opt out).
 
-- **Extension version & browser status (`v0.7.2` / `0.2.0`)**:
-  - **Microsoft Edge Add-ons**: **`0.2.0`** is live and available directly from the store.
-  - **Chrome Web Store**: **`0.2.0`** is live and available directly from the store (also works on Brave, `#197`/`#198`; offline Chromium ZIP stays pinned to `v0.7.1/dsh-computer-use-win-extension-0.2.0.zip`, and `v0.7.2`'s bundled developer-mode `browser-extension\` folder also includes the `#189` Activity history view).
-  - **Firefox 142+ MV3 add-on `0.2.0`** (added in `v0.7.1`, `#186`, Gecko ID `computer-use-win@computeruse.win`): **live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** and also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) for persistent offline install (unsigned ZIP / `about:debugging` is for temporary debugging only); registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts`; supports 3 access tiers, 30-min in-memory same-origin grants, 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics** — Demo recording excluded), Privacy curtain, Class A/B gates, and multi-client session isolation; declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`); distinct from experimental headless Firefox WebDriver BiDi.
+- **Extension version & browser status (`v0.7.3` / `0.2.1`, zero new browser permissions)**:
+  - **Firefox 142+ MV3 add-on `0.2.1`** (`#186`, `#246`/`#247`, `#249`, Gecko ID `computer-use-win@computeruse.win`): **live on [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/)** and also available as a Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5472261/computer_use_win-0.2.1.xpi) for persistent offline install (unsigned ZIP / `about:debugging` is for temporary debugging only); registers `com.dsh.computer_use.firefox.json` under `HKCU\Software\Mozilla\NativeMessagingHosts` (`v0.7.3` detects official non-default drive Firefox installs automatically); supports 3 access tiers, 30-min in-memory same-origin grants, boolean cross-session `leasedElsewhere` tab status, 3-tab sidebar (**Live Tasks / Library / Access & Diagnostics** — Demo recording excluded), Privacy curtain, Class A/B gates, and multi-client session isolation; declares `browsingActivity`, `websiteContent`, and optional `bookmarksInfo` (no optional `notifications`); distinct from experimental headless Firefox WebDriver BiDi.
+  - **Microsoft Edge Add-ons & Chrome Web Store**: **`0.2.1`** is rolling out via store review (updating automatically with `leasedElsewhere` and `#189` Activity history), while **`0.2.0` remains live and compatible with `v0.7.3`** (also works on Brave, `#197`/`#198`; offline Chromium ZIP is available at `v0.7.3/dsh-computer-use-win-extension-0.2.1.zip`, and `v0.7.3`'s bundled developer-mode `browser-extension\` folder ships `0.2.1`; `v0.7.3` brokers also track `leasedElsewhere` bidirectionally for `0.2.0`).
 - **Elevated named pipe fix (`v0.7.1`, `#187`, `#188`) & ACL gating (`v0.7.2`, `#222`, `#228`)**: when an elevated primary server creates a local Windows named pipe while the browser runs the native host under standard privileges, `v0.7.1` appends only the minimal current-user client read/write ACE `0x0012019B` to elevated primary pipes (excluding `FILE_CREATE_PIPE_INSTANCE`, `DELETE`, `WRITE_DAC`, and `WRITE_OWNER`, and never granting `Everyone`/`Anonymous` write access); `wcu-settings doctor` Layer 2 retains boolean elevation status and surfaces redacted privilege-mismatch guidance on `PIPE_ACCESS_DENIED` without modifying NTFS ACLs. In `v0.7.2`, standalone `wcu-settings web` also adds owner ACL gating and safe corrupt-config backup and recovery (`#228`).
-- Older `0.1.2` installations stay compatible for basic single-client control, but multi-client Named Pipe Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and `browser_borrow` / `browser_return` return `BROWSER_EXTENSION_UPGRADE_REQUIRED` until upgraded to **`0.2.0`** from the store.
+- Older `0.1.2` installations stay compatible for basic single-client control, but multi-client Named Pipe Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and `browser_borrow` / `browser_return` return `BROWSER_EXTENSION_UPGRADE_REQUIRED` until upgraded to **`0.2.0+`** (**`0.2.1`** recommended) from the store.
 
 ## How it differs from using it in DSH
 

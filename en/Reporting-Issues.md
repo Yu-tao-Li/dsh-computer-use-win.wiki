@@ -1,11 +1,11 @@
 [简体中文](反馈问题指南) | **English**
 
-Clear diagnostics and reproduction steps help the maintainer pinpoint and fix problems faster. This page covers the diagnostic tools available in **Computer Use Win** (`v0.7.2`), the issue template, privacy checks before posting, and where to submit feedback.
+Clear diagnostics and reproduction steps help the maintainer pinpoint and fix problems faster. This page covers the diagnostic tools available in **Computer Use Win** (`v0.7.3`), the issue template, privacy checks before posting, and where to submit feedback.
 
 ## Check first
 
 - You checked **Service status → Show details** in Settings (or clicked **Copy prompt for DSH**) or ran `/wincu doctor` (**Connection diagnostics**), and fully quit and reopened DeepSeek Harness (DSH) (see [Troubleshooting](Troubleshooting); for standalone clients, run `wcu-settings doctor` for **Environment check** and restart your client), and the problem persists.
-- You are on the latest version (`v0.7.2`). When an update is available, click the soft-blue **Update** button in the **Settings → Computer Use** title bar to install in one click (`#199`), click **Check for updates**, or run `npm install -g dsh-computer-use-win@latest`; see [Releases and Compatibility](Releases-and-Compatibility).
+- You are on the latest version (`v0.7.3`). When an update is available, click the soft-blue **Update** button in the **Settings → Computer Use** title bar to install in one click (`#199`), click **Check for updates**, or run `npm install -g dsh-computer-use-win@latest`; see [Releases and Compatibility](Releases-and-Compatibility).
 - You searched the [FAQ](FAQ), [Troubleshooting](Troubleshooting), and [existing issues](https://github.com/Yu-tao-Li/dsh-computer-use-win/issues?q=is%3Aissue). If a matching issue exists, add your environment and redacted diagnostics as a comment there.
 
 ## Diagnostic tools
@@ -67,8 +67,8 @@ Copy, fill in, and submit:
 ```markdown
 ## Environment
 - Windows version: (e.g. Windows 11 Pro 24H2)
-- Client / Host version: (e.g. DeepSeek Harness Desktop 0.3.0-rc.4 / Antigravity / OpenClaw / Cursor)
-- Computer Use Win version: (e.g. 0.7.2)
+- Client / Host version: (e.g. DeepSeek Harness Desktop 0.3.0-rc.5 / Antigravity / OpenClaw / Cursor)
+- Computer Use Win version: (e.g. 0.7.3)
 - Engine & desktop mode: CUWin Plugin / DSH Official; Low disruption / Foreground / Virtual machine (connection)
 - Browser (required for web issues): browser name & version, Computer Use Win Browser Connector version (Edge/Chrome 0.1.2 / 0.2.0, Firefox 142+ 0.2.0 `computer-use-win@computeruse.win` from AMO / signed `.xpi` or temporary `about:debugging`) or dedicated DSH browser
 

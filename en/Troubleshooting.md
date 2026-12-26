@@ -17,7 +17,7 @@ When something fails to connect or run, use the diagnostic entry point that matc
 |---|---|---|
 | **1. Desktop service & permissions** | Desktop backend health, control folder, `#180` private NTFS ACLs, and UIPI boundaries | Restart desktop service, Restore control dir, Copy prompt for DSH |
 | **2. Local extension connection** | Native Messaging Host registration (including Brave `#197`/`#198`), named-pipe listener, boolean elevation status, Step 2 NTFS ACL denial details (`#220`), and privilege match | Repair local connection config, Reset folder permissions (with confirmation), Copy prompt for DSH |
-| **3. Browser extension connection** | Edge / Chrome / Brave / Firefox extension enabled state, `0.1.2` vs `0.2.0` version, custom browser path (including Chrome++ `#195`/`#196` and `firefox.exe`), and connection lock state | Register browser, View install instructions, Open extension store (View update instructions), Copy prompt for DSH |
+| **3. Browser extension connection** | Edge / Chrome / Brave / Firefox extension enabled state, `0.1.2` vs `0.2.0` / `0.2.1` version, custom/non-default browser path (including Chrome++ `#195`/`#196` and non-default official `firefox.exe` `#246`/`#247`), and connection lock state | Register browser, View install instructions, Open extension store (View update instructions), Copy prompt for DSH |
 | **4. Tab status** | Active browser connection liveness and detected or authorized tab status | Clear stale browser connections, Recheck tab status, Copy prompt for DSH |
 
 If the issue persists:
@@ -41,7 +41,7 @@ If the issue persists:
 
 Check in order:
 
-1. **DSH `0.3.0-rc.3` / `0.3.0-rc.4` Chat preset**: the built-in **Chat** preset allows web search only. Switch to a standard or agent mode for Computer Use.
+1. **DSH `0.3.0-rc.3`–`0.3.0-rc.5` Chat preset**: the built-in **Chat** preset allows web search only. Switch to a standard or agent mode for Computer Use.
 2. **Engine choice and composer button**: click the composer menu beside the input box and confirm **CUWin Plugin** is selected (mutually exclusive with **DSH Official**):
    - If both **Desktop control** and **Browser control** sub-switches are turned off under **CUWin Plugin**, the top-level toggle displays **`No control enabled`** / **`No lane selected`** and keeps the menu open so you can re-enable either control directly.
    - If **DSH Official** is selected while official built-in Computer Use is disabled, the toggle displays **`Inactive`** without falling back to Computer Use Win.
@@ -137,16 +137,16 @@ With **Computer Use Win Browser Connector `0.2.0`** on Chrome or Edge, clicking 
 
 ### `EXTENSION_UPGRADE_REQUIRED` or `BROWSER_EXTENSION_UPGRADE_REQUIRED`
 
-- **Cause**: **Microsoft Edge Add-ons**, **Chrome Web Store**, and **Firefox Add-ons** all serve **`0.2.0`**. An older `0.1.2` install on Chrome/Edge still works for basic single-client tasks, but multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
-- **Fix**: Edge and Chrome (including Brave) users can update directly from Edge Add-ons or Chrome Web Store to **`0.2.0`** (or load the bundled `browser-extension\` folder in developer mode if store access is unavailable); Firefox 142+ users can install **`0.2.0`** directly from [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) or install the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5422706/computer_use_win-0.2.0.xpi) offline (`#186`, Gecko ID `computer-use-win@computeruse.win`; unsigned ZIP / `about:debugging` is for temporary debugging only).
+- **Cause**: **[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/computer-use-win/)** serves **`0.2.1`**, and **Microsoft Edge Add-ons** and **Chrome Web Store** serve **`0.2.0`** while rolling out **`0.2.1`**. An older `0.1.2` install on Chrome/Edge still works for basic single-client tasks, but multi-client Broker reuse returns `EXTENSION_UPGRADE_REQUIRED` and task-scoped tab borrowing (`browser_borrow` / `browser_return`) returns `BROWSER_EXTENSION_UPGRADE_REQUIRED`.
+- **Fix**: Edge and Chrome (including Brave) users can update directly from Edge Add-ons or Chrome Web Store (`0.2.0` works with `v0.7.3` and updates automatically to `0.2.1` after store review; or load the bundled `browser-extension\` folder in developer mode if store access is unavailable); Firefox 142+ users can install **`0.2.1`** directly from [Firefox Add-ons (Mozilla AMO)](https://addons.mozilla.org/firefox/addon/computer-use-win/) or install the Mozilla-signed [`.xpi`](https://addons.mozilla.org/firefox/downloads/file/5472261/computer_use_win-0.2.1.xpi) offline (`#186`, Gecko ID `computer-use-win@computeruse.win`; unsigned ZIP / `about:debugging` is for temporary debugging only).
 
 ### Windows 11 Smart App Control blocking the native host
 
 On Windows 11 systems with Smart App Control enabled, OS policy may block the locally compiled `.NET` `browser-host` executable. Computer Use Win **automatically falls back to the Node-host (`host.mjs`)** bridge so you do not need to disable Smart App Control. If Layer 2 (**Local extension connection**) still flags an error, run the local connection repair action and confirm the DSH runtime (or Node.js 22+ in standalone mode) is intact.
 
-### Portable or non-standard Chromium browsers including Chrome++ and Brave (`#159`, `#195`/`#196`, `#197`/`#198`)
+### Portable or non-standard browsers including Chrome++, Brave, and non-default Firefox (`#159`, `#195`/`#196`, `#197`/`#198`, `#246`/`#247`)
 
-For Chrome++ (including `version-<arch>.dll` setdll builds detected in `v0.7.2`), Brave (native host automatically registered under Chrome's HKCU key in `v0.7.2`), Chromium in a custom directory, or a custom `firefox.exe` (`#186`), enter the `.exe` path under **Settings → Computer Use → Web and browser** or click **Register browser** under **Connection diagnostics** Layer 3 (**Browser extension connection**) so Native Messaging Host registration and browser launch both recognize it.
+Starting in `v0.7.3`, official Mozilla Firefox installed in a non-default local drive folder (such as `D:\Firefox`) is detected automatically via read-only 64/32-bit registry lookup (`#246`/`#247`). For Chrome++ (including `version-<arch>.dll` setdll builds detected in `v0.7.2`), Brave (native host automatically registered under Chrome's HKCU key in `v0.7.2`), Chromium in a custom directory, or a portable `firefox.exe` (`#186`), enter the `.exe` path under **Settings → Computer Use → Web and browser** or click **Register browser** under **Connection diagnostics** Layer 3 (**Browser extension connection**) so Native Messaging Host registration and browser launch both recognize it.
 
 ### WSL2 browser connection (NAT vs Mirrored diagnostics card)
 
@@ -166,7 +166,7 @@ Windows Named Pipes cannot cross the WSL2 VM boundary, so the Windows Chrome/Edg
 
 - **Extension off in Edge**: Edge may turn off unpacked extensions on startup; click **Turn on** in Settings to re-enable it.
 - **The local browser extension is unavailable in virtual machine mode**: expected behavior—VM modes do not connect the host browser extension.
-- **Firefox 142+ add-on `0.2.0` (`#186`) restricted pages and synthetic clicks**: the Firefox MV3 add-on (Gecko ID `computer-use-win@computeruse.win`, live on [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/computer-use-win/) and available as a signed `.xpi`; unsigned ZIP / `about:debugging` is for temporary debugging only) blocks restricted Mozilla pages (`addons.mozilla.org`, `accounts.firefox.com`, returning `RESTRICTED_PAGE`), uses a 3-tab sidebar (no Demo recording), and reports `trustedClick: false` for synthetic WebExtension events. If a site rejects non-`isTrusted` clicks, use Chrome/Edge or the **Dedicated DSH browser**.
+- **Firefox 142+ add-on `0.2.1` (`#186`, `#249`) restricted pages and synthetic clicks**: the Firefox MV3 add-on (Gecko ID `computer-use-win@computeruse.win`, live on [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/computer-use-win/) and available as a signed `.xpi`; unsigned ZIP / `about:debugging` is for temporary debugging only) blocks restricted Mozilla pages (`addons.mozilla.org`, `accounts.firefox.com`, returning `RESTRICTED_PAGE`), uses a 3-tab sidebar (no Demo recording), and reports `trustedClick: false` for synthetic WebExtension events. If a site rejects non-`isTrusted` clicks, use Chrome/Edge or the **Dedicated DSH browser**.
 - **Dedicated DSH browser won't start**: choose **Custom**, enter the path, and click **Check**; for `BROWSER_PROCESS_EXITED`, open a new tab (kept sign-ins are preserved); see [Browser Use](Browser-Use#firefox-family-experimental) for the dedicated browser's experimental headless Firefox WebDriver BiDi mode (distinct from the Firefox 142+ Browser Connector add-on).
 - **Remote debugging prompts "Allow" every time**: browser security design that the plugin cannot bypass; prefer Browser Connector.
 
@@ -179,7 +179,7 @@ Windows Named Pipes cannot cross the WSL2 VM boundary, so the Windows Chrome/Edg
 ## OCR and screenshots
 
 - OCR uses built-in Windows WinRT OCR in memory (Raw BGRA) and is tested end-to-end under the default Windows PowerShell 5.1.
-- Screenshots return local PNG paths and may carry `occludedPossible` when the window is covered.
+- Screenshots return local PNG paths and may carry `occludedPossible` when the window is covered. Starting in `v0.7.3` (`#235`/`#237`), confirmed Windows HDR monitors are captured on demand via DXGI FP16 tone mapping to standard sRGB (multi-monitor captures replace only HDR regions); if display topology changes mid-capture, retry after `WCU_DISPLAY_TOPOLOGY_CHANGED`.
 
 ## Still stuck
 
